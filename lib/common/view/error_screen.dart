@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:hairbe_front/common/component/custom_text_button.dart';
+import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/layout/default_layout.dart';
+
+class ErrorScreen extends StatelessWidget {
+  final String errorText;
+  final bool? offPageMove;
+  final bool? goHomeScreen;
+
+  const ErrorScreen({
+    required this.errorText,
+    this.offPageMove,
+    this.goHomeScreen,
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final screenW = MediaQuery.of(context).size.width;
+
+    return DefaultLayout(
+      appbar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
+        leading: offPageMove != true
+            ? IconButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: const Icon(
+                  Icons.arrow_back_ios_outlined,
+                  color: Colors.black,
+                ),
+              )
+            : null,
+      ),
+      child: SafeArea(
+        bottom: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22.0),
+          child: Column(
+            children: [
+              // const SizedBox(height: 24.0,),
+              Expanded(
+                child: ListView(
+                  children: [
+                    SizedBox(
+                      width: screenW,
+                      child: Text(
+                        errorText,
+                        style: const TextStyle(
+                          fontSize: 24.0,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12.0),
+                    Image.asset(
+                      'asset/img/error_image.png',
+                      width: screenW,
+                      fit: BoxFit.fitWidth,
+                    ),
+                  ],
+                ),
+              ),
+              if (goHomeScreen == true)
+                GestureDetector(
+                  onTap: () {
+                    Navigator.popUntil(
+                      context,
+                      (route) => route.isFirst,
+                    );
+                  },
+                  child: CustomTextButton(
+                    buttonName: '홈화면으로 가기',
+                    buttonColor: PRIMARY_BLUE,
+                    fontSize: 17.0,
+                    width: screenW,
+                    height: 68,
+                    fontColor: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 12.0),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

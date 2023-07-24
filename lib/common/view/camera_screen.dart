@@ -1,0 +1,318 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:camera/camera.dart';
+import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/view/error_screen.dart';
+import 'package:hairbe_front/faceshape/view/after_shoot_screen.dart';
+import 'dart:math' as math;
+import 'package:image/image.dart' as img;
+
+
+class CameraScreen extends StatefulWidget {
+
+  const CameraScreen({
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  State<CameraScreen> createState() => _CameraScreenState();
+}
+
+class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver{
+  List<CameraDescription>? cameras;
+  CameraController? controller;
+  bool isRotating = false;
+  String? _errorState;
+
+  // 1 -> front camera, 0 -> rear camera
+  int currentCameraIndex = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    initCamera();
+  }
+
+  @override
+  void dispose() {
+    if(controller!=null){
+      controller!.dispose();
+    }
+    super.dispose();
+  }
+
+  Future initCamera() async {
+    try{
+      await availableCameras().then((value) {
+        if (value.isEmpty) {
+          /// 사용 가능한 카메라가 존재하지 않을 때
+          setState(() {
+            _errorState = '촬영가능한 카메라가\n존재하지 않습니다.';
+          });
+        } else {
+          cameras = value;
+          setCameraController();
+        }
+      });
+    } catch(e){
+      /// 예기치 못한 에러
+      setState(() {
+        _errorState = '카메라 접근과정에서\n에러가 발생했어요.';
+      });
+    }
+  }
+
+  Future setCameraController() async {
+    /// initialize the controller.
+    try {
+      if(controller!=null) {
+        await controller!.dispose();
+      }
+      if(cameras!.length==1){
+        setState(() {
+          currentCameraIndex = 0;
+        });
+        controller = CameraController(
+          cameras![0],
+          ResolutionPreset.high,
+          imageFormatGroup: ImageFormatGroup.jpeg,
+          enableAudio: false,
+        );
+      } else{
+        controller = CameraController(
+          cameras![currentCameraIndex],
+          ResolutionPreset.high,
+          imageFormatGroup: ImageFormatGroup.jpeg,
+          enableAudio: false,
+        );
+      }
+      await controller!.initialize().then((_) {
+        if (mounted) {
+          setState(() {
+            isRotating = false;
+          });
+        }
+      });
+    } on CameraException catch (e) {
+      setState(() {
+        _errorState = e.code;
+      });
+    }
+  }
+
+
+
+  @override
+  Widget build(BuildContext context) {
+    if(_errorState!=null){
+      return ErrorScreen(errorText: _errorState!);
+    } else{
+      return DefaultLayout(
+        backgroundColor: Colors.black,
+        child: cameraView(),
+      );
+    }
+  }
+
+  Widget cameraView() {
+    var platformSize = MediaQuery.of(context).size;
+    final screenH = math.max(platformSize.height, platformSize.width);
+    final screenW = math.min(platformSize.height, platformSize.width);
+    final ovalW = screenW*0.54;
+    final ovalH = ovalW*1.3;
+
+    return Stack(
+      children: [
+        if (!isRotating && controller!=null && controller!.value.isInitialized)
+          Positioned(
+            top: 0,
+            child: SizedBox(
+              width: screenW,
+              child: CameraPreview(controller!),
+            ),
+          ),
+        if (!isRotating && controller != null && controller!.value.isInitialized)
+          Positioned(
+            top: screenH*0.75>ovalH ? (screenH*0.75-ovalH)/2 : screenH * 0.125,
+            left: screenW * 0.23,
+            child: Container(
+              width: ovalW,
+              height: screenH*0.75>ovalH ? ovalH : screenH*0.5,
+              decoration: const ShapeDecoration(
+                shape: OvalBorder(
+                  side: BorderSide(
+                    color: PRIMARY_BLUE,
+                    width: 3.0,
+                  ),
+                ),
+                color: Colors.transparent,
+              ),
+            ),
+          ),
+        Positioned(
+          bottom: 0,
+          child: cameraControlBar(screenW, screenH),
+        ),
+      ],
+    );
+  }
+
+  Widget cameraControlBar(screenW, screenH) {
+    return Container(
+      width: screenW,
+      height: screenH * 0.25,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+            },
+            child: Container(
+              width: (screenW / 4.5) / 2,
+              height: (screenW / 4.5) / 2,
+              decoration: const BoxDecoration(
+                color: LIGHT_GREY,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.close),
+            ),
+          ),
+
+          /// Take photo button
+          GestureDetector(
+            onTap: () async {
+              if(controller==null || isRotating){
+                return;
+              }
+              takePicture(screenW, screenH);
+            },
+            child: Container(
+              width: screenW / 4.5,
+              height: screenW / 4.5,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.black,
+                  width: 4.0,
+                ),
+              ),
+            ),
+          ),
+
+          /// Rotate camera button
+          GestureDetector(
+            onTap: () {
+              if(controller==null || isRotating){
+                return;
+              }
+              rotateCamera();
+            },
+            child: Container(
+              width: (screenW / 4.5) / 2,
+              height: (screenW / 4.5) / 2,
+              decoration: const BoxDecoration(
+                color: LIGHT_GREY,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.flip_camera_android_outlined),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void moveNextPage(File imgFile) {
+    Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) => AfterShootScreen(imageFile: imgFile),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            // 애니메이션 없이 새로운 route로 이동합니다.
+            // 이동 전후의 화면을 투명하게 만들어 반짝임을 제거합니다.
+            var begin = Offset.zero;
+            var end = Offset.zero;
+            // var curve = Curves.ease;
+
+            var tween = Tween(begin: begin, end: end);
+            // .chain(CurveTween(curve: curve))
+
+            return SlideTransition(
+              position: animation.drive(tween),
+              child: child,
+            );
+          },
+        ),
+    );
+  }
+
+  void takePicture(double screenW, double screenH) async {
+    /// A capture is already pending, do nothing.
+    if (controller!.value.isTakingPicture) {
+      return;
+    }
+    XFile imgFile;
+
+    /// Take a photo
+    try {
+      await controller!.setFlashMode(FlashMode.off);
+      imgFile = await controller!.takePicture();
+    } catch (e) {
+      setState(() {
+        _errorState = '카메라 촬영에 오류가 있습니다.';
+      });
+      return;
+    }
+
+    /// Flip image
+    /// If take photo with selfie camera, need to flip result image
+    File originFile = File(imgFile.path);
+    try{
+      Uint8List imageBytes = await originFile.readAsBytes();
+      img.Image? image = img.decodeImage(imageBytes);
+
+      if (image == null) {
+        setState(() {
+          _errorState = '파일 변환과정에서 오류가 있습니다.';
+        });
+        return;
+      }
+      if (currentCameraIndex == 1) {
+        img.Image flippedImage = img.flipHorizontal(image);
+        File flippedFile = await originFile.writeAsBytes(img.encodeJpg(flippedImage));
+        setState(() {
+          isRotating=false;
+        });
+        moveNextPage(flippedFile);
+
+      } else {
+        File imgFile = await originFile.writeAsBytes(img.encodeJpg(image));
+        moveNextPage(File(imgFile.path));
+      }
+    } catch(e){
+      setState(() {
+        _errorState = '파일 변환과정에서 오류가 있습니다.';
+      });
+      return;
+    }
+  }
+
+  void rotateCamera() async {
+    setState(() {
+      isRotating = true;
+      currentCameraIndex = (currentCameraIndex + 1) % 2;
+    });
+    await setCameraController();
+    setState(() {
+      isRotating = false;
+    });
+  }
+}

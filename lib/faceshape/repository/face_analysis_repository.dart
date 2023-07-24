@@ -1,0 +1,42 @@
+import 'dart:io';
+
+import 'package:hairbe_front/common/dio/dio.dart';
+import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/faceshape/model/analysis_photo_model.dart';
+import 'package:hairbe_front/faceshape/model/report_id_model.dart';
+import 'package:http_parser/http_parser.dart';
+import 'package:retrofit/retrofit.dart';
+import 'package:dio/dio.dart' hide Headers;
+import 'package:riverpod/riverpod.dart';
+
+part 'face_analysis_repository.g.dart';
+
+final faceAnalysisRepositoryProvider = Provider((ref) {
+  final dio = ref.watch(dioProvider);
+  final repository = FaceAnalysisRepository(
+    dio,
+    baseUrl: 'http://${Env.instance.getHost()}/face',
+  );
+
+  return repository;
+});
+
+@RestApi()
+abstract class FaceAnalysisRepository {
+  factory FaceAnalysisRepository(Dio dio, {String baseUrl}) = _FaceAnalysisRepository;
+
+  @POST('/analysis')
+  @MultiPart()
+  Future<Model<ReportIdModel?>> requestPhotoId({
+    @Part(contentType: "image/jpg") required File file,
+    @Part() required String username,
+    @Part() required String cheekbone,
+    @Part() required String jawShape,
+  });
+
+  @GET('/analysis/{faceAnalysisId}')
+  Future<Model<AnalysisPhotoModel?>> getAnalysisPhoto({
+    @Path() required int faceAnalysisId,
+  });
+}

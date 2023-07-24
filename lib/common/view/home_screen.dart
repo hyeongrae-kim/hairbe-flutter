@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/common/view/private_agreement_screen.dart';
+import 'package:hairbe_front/common/view/terms_screen.dart';
+import 'package:hairbe_front/faceshape/view/before_shoot_screen.dart';
+import 'package:hairbe_front/user/provider/user_history_provider.dart';
+import 'package:hairbe_front/user/view/reservation_screen.dart';
+import 'package:hairbe_front/user/view/user_face_history_screen.dart';
+
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final screenW = MediaQuery.of(context).size.width;
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 28.0),
+      children: [
+        Container(
+          width: screenW,
+          height: 360,
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.all(Radius.circular(22.0)),
+            color: Colors.white,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 22.0, left: 22.0, right: 22.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '사진을 촬영하고,\n나의 얼굴형을 분석해보세요',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 17,
+                    height: 1.8,
+                  ),
+                ),
+                Expanded(
+                  child: Center(child: Image.asset('asset/img/main_image.png')),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18.0),
+        GestureDetector(
+          onTap: () {
+            logScreenView("BeforeShootScreen");
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) {
+                  return const BeforeShootScreen();
+                },
+              ),
+            );
+          },
+          child: menuButton(
+            screenW,
+            '얼굴형 분석하러 가기',
+            PRIMARY_RED,
+            Icons.face_3_outlined,
+          ),
+        ),
+        const SizedBox(height: 18.0),
+        GestureDetector(
+          onTap: () {
+            ref.read(userHistoryProvider.notifier).getUserFaceHistory();
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) {
+                  return const UserFaceHistoryScreen();
+                },
+              ),
+            );
+          },
+          child: menuButton(
+            screenW,
+            '나의 검사지 확인하기',
+            PRIMARY_BLUE,
+            Icons.history_outlined,
+          ),
+        ),
+        const SizedBox(height: 18.0),
+        GestureDetector(
+          onTap: () {
+            logScreenView("ReservationScreen");
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) {
+                  return const ReservationScreen();
+                },
+              ),
+            );
+          },
+          child: menuButton(
+            screenW,
+            '헤어 스타일 체험하기',
+            PRIMARY_GREEN,
+            Icons.content_cut_outlined,
+          ),
+        ),
+        const SizedBox(height: 32.0),
+        Center(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return const TermsScreen();
+                        },
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    '이용약관',
+                    style: TextStyle(fontSize: 10.0),
+                  )),
+              const SizedBox(width: 10.0),
+              const Text(
+                '|',
+                style: TextStyle(fontSize: 10.0),
+              ),
+              const SizedBox(width: 10.0),
+              GestureDetector(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return const PrivateAgreementScreen();
+                      },
+                    ),
+                  );
+                },
+                child: const Text(
+                  '개인정보 처리방침',
+                  style: TextStyle(fontSize: 10.0),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 32),
+      ],
+    );
+  }
+
+  Widget menuButton(double screenW, String title, Color iconColor, IconData icon) {
+    return Container(
+      width: screenW,
+      height: 72,
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(22.0)),
+        color: Colors.white,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Icon(
+              icon,
+              size: 22,
+              color: iconColor,
+            ),
+            const SizedBox(width: 24.0),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 17,
+                ),
+              ),
+            ),
+            const Icon(
+              Icons.keyboard_arrow_right,
+              size: 24,
+              color: DARK_GREY,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
