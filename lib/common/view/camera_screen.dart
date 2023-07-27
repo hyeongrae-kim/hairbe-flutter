@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/view/after_shoot_screen.dart';
 import 'dart:math' as math;
@@ -120,7 +121,10 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
   Widget cameraView() {
     var platformSize = MediaQuery.of(context).size;
     final screenH = math.max(platformSize.height, platformSize.width);
-    final screenW = math.min(platformSize.height, platformSize.width);
+    double screenW = math.min(platformSize.height, platformSize.width);
+
+    screenW = screenW > BreakPoint.tablet ? BreakPoint.tablet : screenW;
+
     final ovalW = screenW*0.54;
     final ovalH = ovalW*1.3;
 

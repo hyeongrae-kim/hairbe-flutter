@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/faceshape/model/face_report_data_model.dart';
 import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
@@ -20,7 +21,7 @@ class RenderStyleOne extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
 
     /// 추후 view가 아닌 viewmodel로 옮기야함.
     for (final hairPickDetail in hairPickDetails) {
@@ -71,7 +72,7 @@ class RenderStyleTwo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
 
     /// Todo: 추후 view가 아닌 viewmodel로 옮기야함.
     for (final hairPickDetail in hairPickDetails) {
@@ -163,7 +164,7 @@ class RenderStyleThree extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
 
     /// Todo: 추후 view가 아닌 viewmodel로 옮기야함.
     for (final hairPickDetail in hairPickDetails) {
@@ -260,7 +261,7 @@ class RenderStyleFour extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
 
     /// Todo: 추후 view가 아닌 viewmodel로 옮기야함.
     for (final hairPickDetail in hairPickDetails) {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
 
@@ -20,7 +21,7 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
   @override
   Widget build(BuildContext context) {
     File cheekImageFile = ref.read(faceFromUserProvider).cheekImageFile!;
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
 
     return DefaultLayout(
       appbar: renderAppBar(),

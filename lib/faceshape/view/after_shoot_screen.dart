@@ -7,6 +7,7 @@ import 'package:flutter_native_image/flutter_native_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
@@ -30,8 +31,10 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
+    double screenW = MediaQuery.of(context).size.width;
     final screenH = MediaQuery.of(context).size.height;
+
+    screenW = screenW > BreakPoint.tablet ? BreakPoint.tablet : screenW;
 
     return DefaultLayout(
       backgroundColor: Colors.white,

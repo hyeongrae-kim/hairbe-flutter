@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/component/report_paragraph.dart';
@@ -101,7 +102,8 @@ class SelectedStyleReason extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
+
     return Column(
       children: [
         renderMainImage(
@@ -327,7 +329,7 @@ class ImagesList extends ConsumerWidget {
       hasImage = false;
     }
 
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
     return Padding(
       padding: const EdgeInsets.only(left: 32.0),
       child: Column(
