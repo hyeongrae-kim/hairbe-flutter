@@ -52,7 +52,6 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 18.0),
         GestureDetector(
           onTap: () {
-            logScreenView("BeforeShootScreen");
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) {
@@ -90,7 +89,6 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 18.0),
         GestureDetector(
           onTap: () {
-            logScreenView("ReservationScreen");
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) {

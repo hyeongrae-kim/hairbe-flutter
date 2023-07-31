@@ -7,6 +7,7 @@ import 'package:hairbe_front/common/component/init_agree_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
 import 'package:hairbe_front/env/Env.dart';
@@ -29,6 +30,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
 
   @override
   void initState() {
+    logScreenView('HomeScreen');
     /// Foreground 상태에서 메시지 받기위한 함수
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       RemoteNotification? notification = message.notification;

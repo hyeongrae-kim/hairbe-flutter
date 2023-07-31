@@ -7,6 +7,8 @@ import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/hair/model/hairbook_model.dart';
 import 'package:hairbe_front/hair/provider/hairbook_provider.dart';
 
+import '../../common/utills/ga_log_event.dart';
+
 class HairBookScreen extends ConsumerWidget {
   const HairBookScreen({Key? key}) : super(key: key);
 
@@ -28,6 +30,8 @@ class HairBookScreen extends ConsumerWidget {
     final hairStyles = hairStylesModel.data!;
 
     final double screenW = MediaQuery.of(context).size.width;
+
+    logScreenView("HairBookScreen");
 
     return DefaultLayout(
       appbar: renderAppBar(context),

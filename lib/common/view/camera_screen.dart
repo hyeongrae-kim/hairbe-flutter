@@ -6,6 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/view/after_shoot_screen.dart';
 import 'dart:math' as math;
@@ -33,6 +34,9 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
   @override
   void initState() {
+    /// GA log screen
+    logScreenView('CameraScreen');
+
     super.initState();
     initCamera();
   }
@@ -196,6 +200,12 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               if(controller==null || isRotating){
                 return;
               }
+
+              /// Todo delete
+              gaEvent('TakePhotoButton', null);
+
+              logButtonClick('TakePhotoButton');
+
               takePicture(screenW, screenH);
             },
             child: Container(
@@ -218,6 +228,11 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               if(controller==null || isRotating){
                 return;
               }
+              /// Todo delete
+              gaEvent('RotateCameraButton', null);
+
+              logButtonClick('RotateCameraButton');
+
               rotateCamera();
             },
             child: Container(

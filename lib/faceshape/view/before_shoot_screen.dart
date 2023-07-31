@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -18,6 +19,9 @@ class _BeforeShootScreenState extends State<BeforeShootScreen> {
 
   @override
   Widget build(BuildContext context) {
+    /// GA log
+    logScreenView("BeforeShootScreen");
+
     final screenW = MediaQuery.of(context).size.width;
 
     return DefaultLayout(

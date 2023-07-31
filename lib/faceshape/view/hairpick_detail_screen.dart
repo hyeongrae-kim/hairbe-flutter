@@ -32,6 +32,12 @@ class HairPickDetailScreen extends StatelessWidget {
       return const ErrorScreen(errorText: '잘못된 접근입니다.');
     }
 
+    if(isRecommend){
+      logScreenView("HairStyleRecommendScreen");
+    } else{
+      logScreenView("HairStyleAvoidScreen");
+    }
+
     return DefaultLayout(
       child: SafeArea(
         bottom: false,
@@ -390,7 +396,10 @@ class ImagesList extends ConsumerWidget {
                 } else if (hairStyleCode!.contains("BANG")) {
                   hairBookParams = hairBookParams.copyWith(bang: hairStyleCode);
                 }
-                logScreenView("HairBookScreen");
+                /// Todo delete
+                gaEvent('MoreHairImageButton', null);
+
+                logButtonClick('MoreHairImageButton');
                 ref.read(hairBookParamsProvider.notifier).update((state) => hairBookParams);
                 Navigator.of(context).push(
                   MaterialPageRoute(

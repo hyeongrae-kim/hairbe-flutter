@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/user/provider/user_reservatioin_provider.dart';
 
@@ -22,6 +23,7 @@ class ReservationCompleteScreen extends ConsumerWidget {
       return ErrorScreen(errorText: data.message);
     }
 
+    logScreenView('ReservationCompleteScreen');
     return DefaultLayout(
       appbar: renderAppBar(context),
       child: Padding(

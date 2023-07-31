@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
 
@@ -17,6 +18,13 @@ class CheekboneSelectScreen extends ConsumerStatefulWidget {
 }
 
 class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
+  @override
+  void initState() {
+    /// GA log screen
+    logScreenView('CheekboneSelectScreen');
+    super.initState();
+  }
+
 
   @override
   Widget build(BuildContext context) {

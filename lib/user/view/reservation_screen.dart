@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/reservation_agreement_screen.dart';
 import 'package:hairbe_front/user/provider/user_reservatioin_provider.dart';
 import 'package:hairbe_front/user/view/reservation_complete_screen.dart';
@@ -18,6 +19,12 @@ class _ReservationScreenState extends ConsumerState<ReservationScreen> {
   String phoneNumber = '';
   bool isChecked = false;
   bool loading = false;
+
+  @override
+  void initState() {
+    logScreenView("ReservationScreen");
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +94,10 @@ class _ReservationScreenState extends ConsumerState<ReservationScreen> {
                       setState(() {
                         loading = false;
                       });
+                      logButtonClick('ReservationButton');
+
+                      /// Todo delete
+                      gaEvent('ReservationButton', null);
                       movePage();
                     },
                     child: CustomTextButton(

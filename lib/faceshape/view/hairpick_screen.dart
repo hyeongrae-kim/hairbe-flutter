@@ -413,7 +413,10 @@ class RenderRecommendStyleButton extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: () {
-            logScreenView("HairStyleRecommendScreen");
+            /// Todo delete
+            gaEvent('HairStyleRecommendButton', null);
+
+            logButtonClick('HairStyleRecommendButton');
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) {
@@ -450,7 +453,10 @@ class RenderAvoidStyleButtons extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: () {
-            logScreenView("HairStyleAvoidScreen");
+            /// Todo delete
+            gaEvent('HairStyleAvoidButton', null);
+
+            logButtonClick('HairStyleAvoidButton');
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) {
@@ -470,7 +476,11 @@ class RenderAvoidStyleButtons extends StatelessWidget {
         const SizedBox(height: 10),
         GestureDetector(
           onTap: () {
-            gaEvent("checkAIImage", null);
+            /// Todo delete
+            gaEvent("CheckHairOverlayImageButton", null);
+
+            logButtonClick('CheckHairOverlayImageButton');
+
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) {

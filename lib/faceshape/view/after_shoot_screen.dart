@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
@@ -28,6 +29,13 @@ class AfterShootScreen extends ConsumerStatefulWidget {
 
 class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
   bool loading = false;
+
+  @override
+  void initState() {
+    logScreenView('AfterShootScreen');
+
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +75,10 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
               children: [
                 GestureDetector(
                   onTap: () {
+                    /// Todo delete
+                    gaEvent('TakePhotoAgainButton', null);
+
+                    logButtonClick('TakePhotoAgainButton');
                     Navigator.pushReplacement(
                       context,
                       PageRouteBuilder(

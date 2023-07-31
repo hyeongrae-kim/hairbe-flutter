@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/provider/report_provider.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
@@ -30,6 +31,8 @@ class UserFaceHistoryScreen extends ConsumerWidget {
     data as Model<List<UserFaceHistoryModel>?>;
     final userHistoryList = data.data;
 
+    logScreenView('UserHistoryScreen');
+
     return DefaultLayout(
       appbar: renderAppBar(context),
       child: Padding(
@@ -40,6 +43,10 @@ class UserFaceHistoryScreen extends ConsumerWidget {
                 itemBuilder: (BuildContext context, int index) {
                   return GestureDetector(
                     onTap: () {
+                      logButtonClick('UserHistoryReportButton');
+
+                      /// Todo delete
+                      gaEvent('UserHistoryButton', null);
                       ref.read(reportProvider.notifier).getPreviousReport(userHistoryList[index].id);
                       Navigator.of(context).push(
                         MaterialPageRoute(

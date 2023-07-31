@@ -72,6 +72,8 @@ class AnalysisReportScreen extends ConsumerWidget {
       );
     }
 
+    logScreenView('FaceReportScreen');
+
     final faceShapeReport = report.faceShapeReportDto;
     final faceRatioReport = report.faceRatioReportDto;
     final faceFeatureReport = report.faceEyesReportDto;
@@ -265,7 +267,10 @@ class RenderFaceShapeReport extends ConsumerWidget {
           const SizedBox(height: 24.0),
           GestureDetector(
             onTap: () {
-              logScreenView("FaceAnalysisPhotoScreen");
+              /// Todo delete
+              gaEvent('FaceAnalysisPhotoButton', null);
+
+              logButtonClick('FaceAnalysisPhotoButton');
               if (isCreateReport == false) {
                 ref
                     .read(faceAnalysisProvider.notifier)
@@ -289,7 +294,11 @@ class RenderFaceShapeReport extends ConsumerWidget {
                 if (faceShapeReport.faceShapeType != null &&
                     faceShapeReport.faceShapeType!.isNotEmpty) {
                   Share.share(webLink);
-                  gaEvent("shareReport", null);
+
+                  /// Todo delete
+                  gaEvent("ShareReportButton", null);
+
+                  logButtonClick('ShareReportButton');
                 }
               }
             },

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/faceshape/model/analysis_photo_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_analysis_provider.dart';
 
@@ -57,6 +58,7 @@ class AnalysisPhotoDialog extends ConsumerWidget {
     const height = 256.0;
     const horizontalPaddingSize = 54.0;
 
+    logScreenView("FaceAnalysisPhotoScreen");
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22.0),

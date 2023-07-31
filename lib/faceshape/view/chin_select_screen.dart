@@ -32,6 +32,14 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
     'asset/img/diamond_chin_'
   ];
   int selectedIndex = -1;
+  @override
+  void initState() {
+    /// GA log screen
+    logScreenView('ChinSelectScreen');
+
+    super.initState();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +106,11 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
                       bottom: 24.0,
                       child: GestureDetector(
                         onTap: () {
-                          logScreenView("FaceReportScreen");
+                          /// Todo delete
+                          gaEvent('ReportButton', null);
+
+                          logButtonClick('ReportButton');
+
                           sendData();
                           Navigator.of(context).push(
                             MaterialPageRoute(

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/repository/user_repository.dart';
 
@@ -47,6 +48,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
     try {
       String? name = await storage.read(key: "name");
       if (name == null) {
+        logFirstUser('InitUserOpen');
         state = ModelError(message: 'First Login');
         return;
       }
@@ -59,6 +61,8 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
         return;
       }
       name = await storage.read(key: "name");
+
+      /// GA set user
       FirebaseAnalytics.instance.setUserId(id: name!);
       state = resp;
     } catch (e) {

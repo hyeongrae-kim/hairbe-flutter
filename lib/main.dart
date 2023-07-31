@@ -70,6 +70,12 @@ void main() async {
   Env.newInstance(BuildType.prod);
   WidgetsFlutterBinding.ensureInitialized();
 
+  /// System ui
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]); // 세로모드만 지원
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.white,
+  ));
+
   /// Firebase Init
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -77,12 +83,6 @@ void main() async {
 
   /// Fcm init
   initializeNotification();
-
-  /// System ui
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]); // 세로모드만 지원
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.white,
-  ));
 
   /// firebase crashlytics
   // Pass all uncaught "fatal" errors from the framework to Crashlytics

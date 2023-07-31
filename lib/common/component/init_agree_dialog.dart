@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/private_agreement_screen.dart';
 import 'package:hairbe_front/common/view/root_tab.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
@@ -79,6 +80,13 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                       .read(userCreateParamsProvider.notifier)
                       .update((state) => userCreateParams);
                   await ref.read(userProvider.notifier).getUserName();
+                  if(essentialCheck){
+                    logFirstUser('InitUserEssentialCheck');
+                  }
+                  if(selectCheck){
+                    logFirstUser('InitUserSelectCheck');
+                  }
+                  logFirstUser('InitUserEnterService');
                   moveRootTab();
                 },
                 child: Container(
