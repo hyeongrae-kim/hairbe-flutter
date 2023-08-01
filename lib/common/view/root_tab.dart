@@ -24,38 +24,43 @@ class RootTab extends ConsumerStatefulWidget {
   ConsumerState<RootTab> createState() => _RootTabState();
 }
 
-class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStateMixin {
+class _RootTabState extends ConsumerState<RootTab>
+    with SingleTickerProviderStateMixin {
   late TabController controller;
   int index = 0;
 
   @override
   void initState() {
     logScreenView('HomeScreen');
-    /// Foreground 상태에서 메시지 받기위한 함수
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-      RemoteNotification? notification = message.notification;
 
-      if (notification != null) {
-        FlutterLocalNotificationsPlugin().show(
-          notification.hashCode,
-          notification.title,
-          notification.body,
-          const NotificationDetails(
-            android: AndroidNotificationDetails(
-              'high_importance_channel',
-              'high_importance_notification',
-              importance: Importance.max,
+    /// Foreground 상태에서 메시지 받기위한 함수
+    FirebaseMessaging.onMessage.listen(
+          (RemoteMessage message) async {
+        RemoteNotification? notification = message.notification;
+
+        if (notification != null) {
+          FlutterLocalNotificationsPlugin().show(
+            notification.hashCode,
+            notification.title,
+            notification.body,
+            const NotificationDetails(
+              android: AndroidNotificationDetails(
+                'high_importance_channel',
+                'high_importance_notification',
+                importance: Importance.max,
+              ),
+              // iOS: DarwinNotificationDetails(
+              // ),
             ),
-            // iOS: DarwinNotificationDetails(
-            // ),
-          ),
-        );
-        setState(() {
-          // messageString = message.notification!.body!;
-          // print("Foreground 메시지 수신: $messageString");
-        });
-    }
-    });
+          );
+          setState(() {
+            // messageString = message.notification!.body!;
+            // print("Foreground 메시지 수신: $messageString");
+          });
+        }
+      },
+    );
+
     super.initState();
     controller = TabController(
       length: 1,

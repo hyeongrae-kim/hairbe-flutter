@@ -75,9 +75,6 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
               children: [
                 GestureDetector(
                   onTap: () {
-                    /// Todo delete
-                    gaEvent('TakePhotoAgainButton', null);
-
                     logButtonClick('TakePhotoAgainButton');
                     Navigator.pushReplacement(
                       context,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
-import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/private_agreement_screen.dart';
 import 'package:hairbe_front/common/view/terms_screen.dart';
 import 'package:hairbe_front/faceshape/view/before_shoot_screen.dart';

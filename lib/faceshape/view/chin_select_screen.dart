@@ -106,9 +106,6 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
                       bottom: 24.0,
                       child: GestureDetector(
                         onTap: () {
-                          /// Todo delete
-                          gaEvent('ReportButton', null);
-
                           logButtonClick('ReportButton');
 
                           sendData();

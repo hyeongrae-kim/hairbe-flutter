@@ -64,6 +64,9 @@ dependencies:
   firebase_crashlytics: ^3.3.4
   firebase_messaging: ^14.6.5
   flutter_local_notifications: ^15.1.0+1
+  firebase_remote_config: ^4.2.4
+  yaml: ^3.1.2
+  store_redirect: ^2.0.1
 
 dev_dependencies:
   flutter_test:
@@ -91,6 +94,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - pubspec.yaml
     - asset/img/
     - asset/img/report_faceshape_img/
     - asset/img/report_faceshapedetail_img/
