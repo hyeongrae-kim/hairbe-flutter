@@ -396,8 +396,6 @@ class ImagesList extends ConsumerWidget {
                 } else if (hairStyleCode!.contains("BANG")) {
                   hairBookParams = hairBookParams.copyWith(bang: hairStyleCode);
                 }
-                /// Todo delete
-                gaEvent('MoreHairImageButton', null);
 
                 logButtonClick('MoreHairImageButton');
                 ref.read(hairBookParamsProvider.notifier).update((state) => hairBookParams);

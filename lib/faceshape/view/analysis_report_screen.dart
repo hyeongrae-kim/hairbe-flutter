@@ -267,9 +267,6 @@ class RenderFaceShapeReport extends ConsumerWidget {
           const SizedBox(height: 24.0),
           GestureDetector(
             onTap: () {
-              /// Todo delete
-              gaEvent('FaceAnalysisPhotoButton', null);
-
               logButtonClick('FaceAnalysisPhotoButton');
               if (isCreateReport == false) {
                 ref
@@ -294,9 +291,6 @@ class RenderFaceShapeReport extends ConsumerWidget {
                 if (faceShapeReport.faceShapeType != null &&
                     faceShapeReport.faceShapeType!.isNotEmpty) {
                   Share.share(webLink);
-
-                  /// Todo delete
-                  gaEvent("ShareReportButton", null);
 
                   logButtonClick('ShareReportButton');
                 }

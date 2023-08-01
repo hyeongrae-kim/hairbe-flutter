@@ -201,9 +201,6 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                 return;
               }
 
-              /// Todo delete
-              gaEvent('TakePhotoButton', null);
-
               logButtonClick('TakePhotoButton');
 
               takePicture(screenW, screenH);
@@ -228,8 +225,6 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               if(controller==null || isRotating){
                 return;
               }
-              /// Todo delete
-              gaEvent('RotateCameraButton', null);
 
               logButtonClick('RotateCameraButton');
 

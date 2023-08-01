@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/repository/user_repository.dart';
 
@@ -47,12 +48,15 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
   checkUserState() async {
     try {
       String? name = await storage.read(key: "name");
+
       if (name == null) {
         logFirstUser('InitUserOpen');
         state = ModelError(message: 'First Login');
         return;
       }
+
       final resp = await repository.getUserExistence(name);
+
       if (resp.data == null) {
         state = ModelError(message: 'Login Error');
         return;
@@ -62,8 +66,11 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       }
       name = await storage.read(key: "name");
 
-      /// GA set user
-      FirebaseAnalytics.instance.setUserId(id: name!);
+      if(Env.instance==BuildType.prod){
+        /// GA set user
+        FirebaseAnalytics.instance.setUserId(id: name!);
+      }
+
       state = resp;
     } catch (e) {
       state = ModelError(message: 'Login Error');

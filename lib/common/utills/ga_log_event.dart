@@ -12,7 +12,7 @@ Future<void> gaEvent(
   );
 }
 
-logScreenView(String screenName) {
+void logScreenView(String screenName) {
   if (Env.instance == BuildType.dev) {
     return;
   }
@@ -25,10 +25,7 @@ Future<void> logButtonClick(String buttonName) async {
   }
 
   await FirebaseAnalytics.instance.logEvent(
-    name: 'button_click',
-    parameters: {
-      'button_name': buttonName,
-    },
+    name: buttonName,
   );
 }
 
@@ -38,9 +35,6 @@ Future<void> logFirstUser(String eventName) async {
   }
 
   await FirebaseAnalytics.instance.logEvent(
-    name: 'init_user_log',
-    parameters: {
-      'event_name': eventName,
-    },
+    name: eventName,
   );
 }
