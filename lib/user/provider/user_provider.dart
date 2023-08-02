@@ -66,8 +66,8 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       }
       name = await storage.read(key: "name");
 
+      /// GA set user
       if(Env.instance==BuildType.prod){
-        /// GA set user
         FirebaseAnalytics.instance.setUserId(id: name!);
       }
 
@@ -85,12 +85,14 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
           false) {
         return;
       }
+
       UserCreateModel userCreateDataSend = userCreateData.copyWith(
         deviceInfoRequest:
             DeviceInfoRequestModel(registrationToken: fcmToken ?? ''),
       );
 
       final resp = await repository.getNewUserId(userCreateDataSend);
+
       if (resp.data == null) {
         state = ModelError(message: 'Login Error');
         return;

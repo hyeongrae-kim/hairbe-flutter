@@ -182,7 +182,7 @@ class AnalysisReportScreen extends ConsumerWidget {
                     Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(
-                            builder: (BuildContext context) => const RootTab()),
+                            builder: (BuildContext context) => const RootTab(isForceUpdate: null,)),
                         (route) => false);
                   }
                 },

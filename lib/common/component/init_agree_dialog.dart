@@ -121,7 +121,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
     // Navigator.of(context).pop();
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (_) => const RootTab(),
+        builder: (_) => const RootTab(isForceUpdate: null,),
       ),
       (route) => false,
     );

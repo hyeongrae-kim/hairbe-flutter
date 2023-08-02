@@ -1,22 +1,21 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/init_agree_dialog.dart';
+import 'package:hairbe_front/common/component/update_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
-import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 
-import 'error_screen.dart';
-
 class RootTab extends ConsumerStatefulWidget {
+  final bool? isForceUpdate;
   const RootTab({
+    required this.isForceUpdate,
     Key? key,
   }) : super(key: key);
 
@@ -31,6 +30,7 @@ class _RootTabState extends ConsumerState<RootTab>
 
   @override
   void initState() {
+    super.initState();
     logScreenView('HomeScreen');
 
     /// Foreground 상태에서 메시지 받기위한 함수
@@ -61,7 +61,6 @@ class _RootTabState extends ConsumerState<RootTab>
       },
     );
 
-    super.initState();
     controller = TabController(
       length: 1,
       vsync: this,
@@ -83,6 +82,10 @@ class _RootTabState extends ConsumerState<RootTab>
 
   @override
   Widget build(BuildContext context) {
+    if(widget.isForceUpdate!=null){
+      return UpdateDialog(isForceUpdate: widget.isForceUpdate!);
+    }
+
     final resp = ref.watch(userProvider);
 
     if (resp is ModelLoading) {

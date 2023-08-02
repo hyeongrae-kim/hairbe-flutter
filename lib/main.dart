@@ -12,7 +12,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/view/root_tab.dart';
 import 'package:hairbe_front/env/Env.dart';
-import 'package:store_redirect/store_redirect.dart';
 import 'package:yaml/yaml.dart';
 import 'firebase_options.dart';
 
@@ -69,10 +68,10 @@ void initializeNotification() async {
 }
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   /// Setting BuildType
   Env.newInstance(BuildType.dev);
-
-  WidgetsFlutterBinding.ensureInitialized();
 
   /// System ui
   SystemChrome.setPreferredOrientations(
@@ -89,24 +88,61 @@ void main() async {
   /// Fcm init
   initializeNotification();
 
-  /// firebase crashlytics
-  // Pass all uncaught "fatal" errors from the framework to Crashlytics
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-  // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
-  PlatformDispatcher.instance.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    return true;
-  };
+  if (Env.instance == BuildType.prod) {
+    /// firebase crashlytics
+    // Pass all uncaught "fatal" errors from the framework to Crashlytics
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+  }
 
-
-  await getMinAppVersion();
-  getCurrentAppVersion();
+  /// App version Check
+  bool? isForceUpdate = await checkAppVersion();
 
   /// Check version and show Update Dialog when app version is lower than minimum version
-  runApp(_App());
+  runApp(_App(
+    isForceUpdate: isForceUpdate,
+  ));
 }
 
-Future<void> getMinAppVersion() async {
+class _App extends StatelessWidget {
+  final bool? isForceUpdate;
+
+  _App({
+    required this.isForceUpdate,
+    Key? key,
+  }) : super(key: key);
+
+  /// GA setting
+  final FirebaseAnalytics? analytics =
+      Env.instance == BuildType.prod ? FirebaseAnalytics.instance : null;
+
+  @override
+  Widget build(BuildContext context) {
+    return ProviderScope(
+      child: MaterialApp(
+        title: 'HairBe',
+        theme: ThemeData(
+          fontFamily: 'NotoSans',
+        ),
+        debugShowCheckedModeBanner: false,
+        navigatorObservers: analytics != null
+            ? [
+                FirebaseAnalyticsObserver(analytics: analytics!),
+              ]
+            : [],
+        home: RootTab(
+          isForceUpdate: isForceUpdate,
+        ),
+      ),
+    );
+  }
+}
+
+Future<bool?> checkAppVersion() async {
   final remoteConfig = FirebaseRemoteConfig.instance;
 
   /// 가져오기 간격을 최솟값으로 설정. 상시적으로 새로고침
@@ -118,73 +154,28 @@ Future<void> getMinAppVersion() async {
   await remoteConfig.fetchAndActivate();
 
   String minAppVersion = remoteConfig.getString('min_version');
-  // String latestAppVersion = remoteConfig.getString('latest_version');
-}
+  String latestAppVersion = remoteConfig.getString('latest_version');
 
-getCurrentAppVersion() {
-  rootBundle.loadString("pubspec.yaml").then((yamlValue) {
+  final firstMin = int.parse(minAppVersion[0]);
+  final secondMin = int.parse(minAppVersion[2]);
+  final thirdMin = int.parse(minAppVersion[4]);
+
+  final firstLatest = int.parse(latestAppVersion[0]);
+  final secondLatest = int.parse(latestAppVersion[2]);
+  final thirdLatest = int.parse(latestAppVersion[4]);
+
+  String currentVersion = '';
+  try {
+    var yamlValue = await rootBundle.loadString("pubspec.yaml");
     var yaml = loadYaml(yamlValue);
-    final version = yaml['version'];
-  });
-}
-
-void showForceUpdateDialog(bool forceUpdate, BuildContext context) {
-  showDialog(
-    barrierDismissible: false,
-    context: context,
-    builder: (context) {
-      return WillPopScope(
-        onWillPop: () async => false,
-        child: AlertDialog(
-          title: Text(forceUpdate ? '업데이트가 필요' : '새로운 버전 출시'),
-          content: Text(forceUpdate
-              ? '중요한 변경으로 인해 업데이트를 해야만 앱을 이용할 수 있어요.'
-              : '업데이트를 하고 새로운 기능을 만나보세요.'),
-          actions: [
-            if (!forceUpdate)
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('나중에'),
-              ),
-            TextButton(
-                onPressed: () async {
-                  // Navigator.pop(context);
-                  // 앱 업데이트
-                  StoreRedirect.redirect(
-                    androidAppId: 'com.atowner.hairbe',
-                    iOSAppId: 'com.atowner.hairbe',
-                  );
-                },
-                child: const Text('업데이트'))
-          ],
-        ),
-      );
-    },
-  );
-}
-
-class _App extends StatelessWidget {
-  _App({Key? key}) : super(key: key);
-
-  /// GA setting
-  final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
-
-  @override
-  Widget build(BuildContext context) {
-    return ProviderScope(
-      child: MaterialApp(
-        title: 'HairBe',
-        theme: ThemeData(
-          fontFamily: 'NotoSans',
-        ),
-        debugShowCheckedModeBanner: false,
-        navigatorObservers: [
-          FirebaseAnalyticsObserver(analytics: analytics),
-        ],
-        home: const RootTab(),
-      ),
-    );
+    currentVersion = yaml['version'];
+  } catch (e) {
+    return null;
   }
+
+  if (currentVersion.isEmpty) {
+    return null;
+  }
+
+  return true;
 }

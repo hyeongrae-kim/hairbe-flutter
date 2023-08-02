@@ -12,7 +12,7 @@ Future<void> gaEvent(
   );
 }
 
-void logScreenView(String screenName) {
+logScreenView(String screenName) {
   if (Env.instance == BuildType.dev) {
     return;
   }
