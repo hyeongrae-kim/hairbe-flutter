@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/component/camera_guide_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/view/private_agreement_screen.dart';
 import 'package:hairbe_front/common/view/terms_screen.dart';
@@ -17,6 +18,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final screenW = MediaQuery.of(context).size.width;
+    final screenH = MediaQuery.of(context).size.height;
 
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 28.0),
@@ -51,13 +53,12 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 18.0),
         GestureDetector(
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) {
-                  return const BeforeShootScreen();
-                },
-              ),
-            );
+            showDialog(
+                context: context,
+                // barrierDismissible: false,
+                builder: (BuildContext context) {
+                  return CameraGuideDialog(height: screenH/5*3 < screenW ? screenW : screenH/5*3);
+                });
           },
           child: menuButton(
             screenW,
@@ -151,7 +152,8 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget menuButton(double screenW, String title, Color iconColor, IconData icon) {
+  Widget menuButton(
+      double screenW, String title, Color iconColor, IconData icon) {
     return Container(
       width: screenW,
       height: 72,
