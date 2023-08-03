@@ -4,7 +4,6 @@ import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
-import 'package:hairbe_front/faceshape/view/before_shoot_screen.dart';
 
 class InputNameScreen extends ConsumerStatefulWidget {
   const InputNameScreen({Key? key}) : super(key: key);
@@ -80,13 +79,6 @@ class _InputNameScreenState extends ConsumerState<InputNameScreen> {
                       onTap: (){
                         FocusScope.of(context).unfocus();
                         ref.read(faceFromUserProvider.notifier).changeUserName(username);
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) {
-                              return const BeforeShootScreen();
-                            },
-                          ),
-                        );
                       },
                       child: CustomTextButton(
                         buttonName: '다음',

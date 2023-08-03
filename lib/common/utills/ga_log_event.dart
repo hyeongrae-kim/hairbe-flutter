@@ -3,7 +3,7 @@ import 'package:hairbe_front/env/Env.dart';
 
 Future<void> gaEvent(
     String eventName, Map<String, dynamic>? eventParams) async {
-  if (Env.instance == BuildType.dev) {
+  if (Env.instance.getType() == BuildType.dev) {
     return;
   }
   await FirebaseAnalytics.instance.logEvent(
@@ -13,14 +13,15 @@ Future<void> gaEvent(
 }
 
 logScreenView(String screenName) {
-  if (Env.instance == BuildType.dev) {
+  if (Env.instance.getType() == BuildType.dev) {
     return;
   }
+
   FirebaseAnalytics.instance.logScreenView(screenName: screenName);
 }
 
 Future<void> logButtonClick(String buttonName) async {
-  if (Env.instance == BuildType.dev) {
+  if (Env.instance.getType() == BuildType.dev) {
     return;
   }
 
@@ -30,7 +31,7 @@ Future<void> logButtonClick(String buttonName) async {
 }
 
 Future<void> logFirstUser(String eventName) async {
-  if (Env.instance == BuildType.dev) {
+  if (Env.instance.getType() == BuildType.dev) {
     return;
   }
 

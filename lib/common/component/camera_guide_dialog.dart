@@ -99,6 +99,8 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                     duration: const Duration(milliseconds: 300),
                     curve: Curves.ease,
                   );
+                } else{
+                  Navigator.pop(context);
                 }
               },
               child: Container(
@@ -118,7 +120,7 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17.0,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],

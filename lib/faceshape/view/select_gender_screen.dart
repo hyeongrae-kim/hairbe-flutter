@@ -4,7 +4,6 @@ import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
-import 'package:hairbe_front/faceshape/view/before_shoot_screen.dart';
 
 class SelectGenderScreen extends ConsumerWidget {
   const SelectGenderScreen({Key? key}) : super(key: key);
@@ -72,13 +71,6 @@ class SelectGenderScreen extends ConsumerWidget {
         }
         Gender gender = isMale ? Gender.male : Gender.female;
         ref.read(faceFromUserProvider.notifier).changeGender(gender);
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) {
-              return const BeforeShootScreen();
-            },
-          ),
-        );
       },
       child: Container(
         width: (pageWidth - 66) / 2,

@@ -67,7 +67,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       name = await storage.read(key: "name");
 
       /// GA set user
-      if(Env.instance==BuildType.prod){
+      if(Env.instance.getType() == BuildType.prod){
         FirebaseAnalytics.instance.setUserId(id: name!);
       }
 

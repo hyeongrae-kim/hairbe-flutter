@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:hairbe_front/common/component/camera_guide_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
@@ -27,6 +28,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
   List<CameraDescription>? cameras;
   CameraController? controller;
   bool isRotating = false;
+  bool endDialog = false;
   String? _errorState;
 
   // 1 -> front camera, 0 -> rear camera
@@ -39,6 +41,13 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
     super.initState();
     initCamera();
+
+    /// initState중에 dialog를 실행하면, widget이 전부 render되지않았는데 실행되어 에러를 일으킬 수 있음.
+    /// 이를 막기위해 render 끝나자마자 호출하도록 설정.
+    // Call your function to show the dialog with a slight delay
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      showCameraGuideDialog();
+    });
   }
 
   @override
@@ -68,6 +77,25 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         _errorState = '카메라 접근과정에서\n에러가 발생했어요.';
       });
     }
+  }
+
+  void showCameraGuideDialog(){
+    final screenH = MediaQuery.of(context).size.height;
+    final screenW = MediaQuery.of(context).size.width;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return CameraGuideDialog(
+            height:
+            screenH / 5 * 3 < screenW ? screenW : screenH / 5 * 3);
+      },
+    );
+
+    setState(() {
+      endDialog = true;
+    });
   }
 
   Future setCameraController() async {

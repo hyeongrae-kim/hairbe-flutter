@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/component/camera_guide_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
-import 'package:hairbe_front/common/view/private_agreement_screen.dart';
+import 'package:hairbe_front/common/view/camera_screen.dart';
+import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/terms_screen.dart';
-import 'package:hairbe_front/faceshape/view/before_shoot_screen.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
 import 'package:hairbe_front/user/view/reservation_screen.dart';
 import 'package:hairbe_front/user/view/user_face_history_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
@@ -53,12 +53,13 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 18.0),
         GestureDetector(
           onTap: () {
-            showDialog(
-                context: context,
-                // barrierDismissible: false,
-                builder: (BuildContext context) {
-                  return CameraGuideDialog(height: screenH/5*3 < screenW ? screenW : screenH/5*3);
-                });
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) {
+                  return const CameraScreen();
+                },
+              ),
+            );
           },
           child: menuButton(
             screenW,
@@ -131,13 +132,18 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(width: 10.0),
               GestureDetector(
                 onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return const PrivateAgreementScreen();
-                      },
-                    ),
-                  );
+                  try{
+                    final Uri _url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
+                    launchUrl(_url);
+                  } catch(e){
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return const ErrorScreen(errorText: '개인정보 처리방침 페이지에\n에러가 발생했어요.');
+                        },
+                      ),
+                    );
+                  }
                 },
                 child: const Text(
                   '개인정보 처리방침',

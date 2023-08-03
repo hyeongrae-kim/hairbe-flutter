@@ -29,6 +29,14 @@ class Env {
     }
   }
 
+  BuildType getType() {
+    if(_buildType == BuildType.dev) {
+      return BuildType.dev;
+    } else{
+      return BuildType.prod;
+    }
+  }
+
   // String getApiKey() {
   //   if (_buildType == BuildType.dev) {
   //     return '${apikey.dev}';

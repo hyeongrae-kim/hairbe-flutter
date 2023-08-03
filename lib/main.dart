@@ -71,7 +71,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   /// Setting BuildType
-  Env.newInstance(BuildType.dev);
+  Env.newInstance(BuildType.prod);
 
   /// System ui
   SystemChrome.setPreferredOrientations(
@@ -88,7 +88,7 @@ void main() async {
   /// Fcm init
   initializeNotification();
 
-  if (Env.instance == BuildType.prod) {
+  if (Env.instance.getType() == BuildType.prod) {
     /// firebase crashlytics
     // Pass all uncaught "fatal" errors from the framework to Crashlytics
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
@@ -118,7 +118,7 @@ class _App extends StatelessWidget {
 
   /// GA setting
   final FirebaseAnalytics? analytics =
-      Env.instance == BuildType.prod ? FirebaseAnalytics.instance : null;
+  Env.instance.getType() == BuildType.dev ? null : FirebaseAnalytics.instance;
 
   @override
   Widget build(BuildContext context) {
@@ -156,12 +156,12 @@ Future<bool?> checkAppVersion() async {
   String minAppVersion = remoteConfig.getString('min_version');
   String latestAppVersion = remoteConfig.getString('latest_version');
 
-  final firstMin = int.parse(minAppVersion[0]);
-  final secondMin = int.parse(minAppVersion[2]);
-  final thirdMin = int.parse(minAppVersion[4]);
+  final majorMin = int.parse(minAppVersion[0]);
+  final minorMin = int.parse(minAppVersion[2]);
+  final patchMin = int.parse(minAppVersion[4]);
 
-  final firstLatest = int.parse(latestAppVersion[0]);
-  final secondLatest = int.parse(latestAppVersion[2]);
+  final majorLatest = int.parse(latestAppVersion[0]);
+  final minorLatest = int.parse(latestAppVersion[2]);
   // final thirdLatest = int.parse(latestAppVersion[4]);
 
   String currentVersion = '';
@@ -173,22 +173,21 @@ Future<bool?> checkAppVersion() async {
     return null;
   }
 
-
   if (currentVersion.isEmpty) {
     return null;
   }
 
-  final firstCur = int.parse(currentVersion[0]);
-  final secondCur = int.parse(currentVersion[2]);
-  final thirdCur = int.parse(currentVersion[4]);
+  final majorCur = int.parse(currentVersion[0]);
+  final minorCur = int.parse(currentVersion[2]);
+  final patchCur = int.parse(currentVersion[4]);
 
   /// Force Update 알고리즘
   /// minAppVersion보다 낮으면 무조건 force Update
   /// latestsAppVersion은 x.y.z에서 y부터 다르면 업데이트 알림창 띄우기. z가 달라지는 것은 알림창 띄우지 않음.
-  if(firstMin>firstCur || (firstMin>=firstCur && secondMin>secondCur) || (firstMin>=firstCur && secondMin>=secondCur && thirdMin>thirdCur)){
+  if(majorMin>majorCur || (majorMin>=majorCur && minorMin>minorCur) || (majorMin>=majorCur && minorMin>=minorCur && patchMin>patchCur)){
     /// Force Update
     return true;
-  } else if(firstLatest>firstCur || (firstLatest>=firstCur && secondLatest>secondCur)){
+  } else if(majorLatest>majorCur || (majorLatest>=majorCur && minorLatest>minorCur)){
     /// Update
     return false;
   }
