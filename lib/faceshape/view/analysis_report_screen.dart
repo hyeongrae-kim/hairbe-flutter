@@ -534,7 +534,7 @@ class ReportButton extends StatelessWidget {
     final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
     return Container(
       width: screenW,
-      height: 47,
+      height: 50,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12.0),
         color: isMainButton ? PRIMARY_BLUE : Colors.white,

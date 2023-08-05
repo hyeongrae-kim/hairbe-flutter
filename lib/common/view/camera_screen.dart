@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/component/camera_guide_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
@@ -13,22 +15,22 @@ import 'package:hairbe_front/faceshape/view/after_shoot_screen.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 
+import '../secure_storage/secure_storage.dart';
 
-class CameraScreen extends StatefulWidget {
-
+class CameraScreen extends ConsumerStatefulWidget {
   const CameraScreen({
     Key? key,
   }) : super(key: key);
 
   @override
-  State<CameraScreen> createState() => _CameraScreenState();
+  ConsumerState<CameraScreen> createState() => _CameraScreenState();
 }
 
-class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver{
+class _CameraScreenState extends ConsumerState<CameraScreen>
+    with WidgetsBindingObserver {
   List<CameraDescription>? cameras;
   CameraController? controller;
   bool isRotating = false;
-  bool endDialog = false;
   String? _errorState;
 
   // 1 -> front camera, 0 -> rear camera
@@ -45,21 +47,33 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     /// initState중에 dialog를 실행하면, widget이 전부 render되지않았는데 실행되어 에러를 일으킬 수 있음.
     /// 이를 막기위해 render 끝나자마자 호출하도록 설정.
     // Call your function to show the dialog with a slight delay
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showCameraGuideDialog();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      FlutterSecureStorage storage = ref.watch(secureStorageProvider);
+      String? date = await storage.read(key: "camera_dialog_date");
+
+
+      if (date == null) {
+        showCameraGuideDialog();
+      } else {
+        DateTime now = DateTime.now();
+        DateTime saved = DateTime.parse(date);
+        if (now.difference(saved).inDays > 7) {
+          showCameraGuideDialog();
+        }
+      }
     });
   }
 
   @override
   void dispose() {
-    if(controller!=null){
+    if (controller != null) {
       controller!.dispose();
     }
     super.dispose();
   }
 
   Future initCamera() async {
-    try{
+    try {
       await availableCameras().then((value) {
         if (value.isEmpty) {
           /// 사용 가능한 카메라가 존재하지 않을 때
@@ -71,7 +85,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
           setCameraController();
         }
       });
-    } catch(e){
+    } catch (e) {
       /// 예기치 못한 에러
       setState(() {
         _errorState = '카메라 접근과정에서\n에러가 발생했어요.';
@@ -79,7 +93,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     }
   }
 
-  void showCameraGuideDialog(){
+  void showCameraGuideDialog() {
     final screenH = MediaQuery.of(context).size.height;
     final screenW = MediaQuery.of(context).size.width;
 
@@ -88,23 +102,20 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       barrierDismissible: false,
       builder: (BuildContext context) {
         return CameraGuideDialog(
-            height:
-            screenH / 5 * 3 < screenW ? screenW : screenH / 5 * 3);
+          ref: ref,
+          height: screenH / 5 * 3 < screenW ? screenW : screenH / 5 * 3,
+        );
       },
     );
-
-    setState(() {
-      endDialog = true;
-    });
   }
 
   Future setCameraController() async {
     /// initialize the controller.
     try {
-      if(controller!=null) {
+      if (controller != null) {
         await controller!.dispose();
       }
-      if(cameras!.length==1){
+      if (cameras!.length == 1) {
         setState(() {
           currentCameraIndex = 0;
         });
@@ -114,7 +125,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
           imageFormatGroup: ImageFormatGroup.jpeg,
           enableAudio: false,
         );
-      } else{
+      } else {
         controller = CameraController(
           cameras![currentCameraIndex],
           ResolutionPreset.high,
@@ -136,13 +147,11 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
-    if(_errorState!=null){
+    if (_errorState != null) {
       return ErrorScreen(errorText: _errorState!);
-    } else{
+    } else {
       return DefaultLayout(
         backgroundColor: Colors.black,
         child: cameraView(),
@@ -157,12 +166,14 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
     screenW = screenW > BreakPoint.tablet ? BreakPoint.tablet : screenW;
 
-    final ovalW = screenW*0.54;
-    final ovalH = ovalW*1.3;
+    final ovalW = screenW * 0.54;
+    final ovalH = ovalW * 1.3;
 
     return Stack(
       children: [
-        if (!isRotating && controller!=null && controller!.value.isInitialized)
+        if (!isRotating &&
+            controller != null &&
+            controller!.value.isInitialized)
           Positioned(
             top: 0,
             child: SizedBox(
@@ -170,13 +181,17 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
               child: CameraPreview(controller!),
             ),
           ),
-        if (!isRotating && controller != null && controller!.value.isInitialized)
+        if (!isRotating &&
+            controller != null &&
+            controller!.value.isInitialized)
           Positioned(
-            top: screenH*0.75>ovalH ? (screenH*0.75-ovalH)/2 : screenH * 0.125,
+            top: screenH * 0.75 > ovalH
+                ? (screenH * 0.75 - ovalH) / 2
+                : screenH * 0.125,
             left: screenW * 0.23,
             child: Container(
               width: ovalW,
-              height: screenH*0.75>ovalH ? ovalH : screenH*0.5,
+              height: screenH * 0.75 > ovalH ? ovalH : screenH * 0.5,
               decoration: const ShapeDecoration(
                 shape: OvalBorder(
                   side: BorderSide(
@@ -225,7 +240,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
           /// Take photo button
           GestureDetector(
             onTap: () async {
-              if(controller==null || isRotating){
+              if (controller == null || isRotating) {
                 return;
               }
 
@@ -250,7 +265,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
           /// Rotate camera button
           GestureDetector(
             onTap: () {
-              if(controller==null || isRotating){
+              if (controller == null || isRotating) {
                 return;
               }
 
@@ -275,24 +290,25 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
   void moveNextPage(File imgFile) {
     Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => AfterShootScreen(imageFile: imgFile),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            // 애니메이션 없이 새로운 route로 이동합니다.
-            // 이동 전후의 화면을 투명하게 만들어 반짝임을 제거합니다.
-            var begin = Offset.zero;
-            var end = Offset.zero;
-            // var curve = Curves.ease;
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            AfterShootScreen(imageFile: imgFile),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          // 애니메이션 없이 새로운 route로 이동합니다.
+          // 이동 전후의 화면을 투명하게 만들어 반짝임을 제거합니다.
+          var begin = Offset.zero;
+          var end = Offset.zero;
+          // var curve = Curves.ease;
 
-            var tween = Tween(begin: begin, end: end);
-            // .chain(CurveTween(curve: curve))
+          var tween = Tween(begin: begin, end: end);
+          // .chain(CurveTween(curve: curve))
 
-            return SlideTransition(
-              position: animation.drive(tween),
-              child: child,
-            );
-          },
-        ),
+          return SlideTransition(
+            position: animation.drive(tween),
+            child: child,
+          );
+        },
+      ),
     );
   }
 
@@ -317,7 +333,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     /// Flip image
     /// If take photo with selfie camera, need to flip result image
     File originFile = File(imgFile.path);
-    try{
+    try {
       Uint8List imageBytes = await originFile.readAsBytes();
       img.Image? image = img.decodeImage(imageBytes);
 
@@ -329,17 +345,17 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       }
       if (currentCameraIndex == 1) {
         img.Image flippedImage = img.flipHorizontal(image);
-        File flippedFile = await originFile.writeAsBytes(img.encodeJpg(flippedImage));
+        File flippedFile =
+            await originFile.writeAsBytes(img.encodeJpg(flippedImage));
         setState(() {
-          isRotating=false;
+          isRotating = false;
         });
         moveNextPage(flippedFile);
-
       } else {
         File imgFile = await originFile.writeAsBytes(img.encodeJpg(image));
         moveNextPage(File(imgFile.path));
       }
-    } catch(e){
+    } catch (e) {
       setState(() {
         _errorState = '파일 변환과정에서 오류가 있습니다.';
       });

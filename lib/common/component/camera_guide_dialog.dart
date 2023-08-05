@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+
+import '../secure_storage/secure_storage.dart';
 
 class CameraGuideDialog extends StatefulWidget {
   final double height;
+  final WidgetRef ref;
 
   const CameraGuideDialog({
     required this.height,
+    required this.ref,
     Key? key,
   }) : super(key: key);
 
@@ -18,10 +24,10 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
 
   // Variable to store the current page index
   int currentPage = 0;
+  bool isQuitCheck = false;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     pageController.addListener(() {
@@ -40,96 +46,154 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
-      ),
-      backgroundColor: LIGHT_GREY,
-      child: SizedBox(
-        height: widget.height,
-        child: Column(
-          children: [
-            Expanded(
-              child: PageView(
-                controller: pageController,
-                children: const [
-                  CameraGuideFirstPage(),
-                  CameraGuideSecondPage(),
-                  CameraGuideThirdPage(),
-                ],
-              ),
+    FlutterSecureStorage storage = widget.ref.watch(secureStorageProvider);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 40.0),
+          backgroundColor: LIGHT_GREY,
+          child: Container(
+            height: widget.height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16.0),
             ),
-            const SizedBox(height: 15.0),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Column(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: currentPage == 0 ? PRIMARY_BLUE : DARK_GREY,
+                Expanded(
+                  child: PageView(
+                    controller: pageController,
+                    children: const [
+                      CameraGuideFirstPage(),
+                      CameraGuideSecondPage(),
+                      CameraGuideThirdPage(),
+                    ],
                   ),
-                  width: 10.0,
-                  height: 10.0,
                 ),
-                const SizedBox(width: 10.0),
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: currentPage == 1 ? PRIMARY_BLUE : DARK_GREY,
-                  ),
-                  width: 10.0,
-                  height: 10.0,
-                ),
-                const SizedBox(width: 10.0),
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: currentPage == 2 ? PRIMARY_BLUE : DARK_GREY,
-                  ),
-                  width: 10.0,
-                  height: 10.0,
-                ),
-              ],
-            ),
-            const SizedBox(height: 15.0),
-            GestureDetector(
-              onTap: () {
-                if (currentPage != 2) {
-                  pageController.nextPage(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.ease,
-                  );
-                } else{
-                  Navigator.pop(context);
-                }
-              },
-              child: Container(
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(12.0),
-                    bottomRight: Radius.circular(12.0),
-                  ),
-                  color: PRIMARY_BLUE,
-                ),
-                height: 68.0,
-                child: Row(
+                const SizedBox(height: 15.0),
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      currentPage != 2 ? '다음' : '확인',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17.0,
-                        fontWeight: FontWeight.w700,
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: currentPage == 0 ? PRIMARY_BLUE : DARK_GREY,
                       ),
+                      width: 10.0,
+                      height: 10.0,
+                    ),
+                    const SizedBox(width: 10.0),
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: currentPage == 1 ? PRIMARY_BLUE : DARK_GREY,
+                      ),
+                      width: 10.0,
+                      height: 10.0,
+                    ),
+                    const SizedBox(width: 10.0),
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: currentPage == 2 ? PRIMARY_BLUE : DARK_GREY,
+                      ),
+                      width: 10.0,
+                      height: 10.0,
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 15.0),
+                GestureDetector(
+                  onTap: () {
+                    if (currentPage != 2) {
+                      pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
+                    } else {
+                      if(isQuitCheck){
+                        storage.write(key: "camera_dialog_date", value: DateTime.now().toString());
+                      }
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(12.0),
+                        bottomRight: Radius.circular(12.0),
+                      ),
+                      color: PRIMARY_BLUE,
+                    ),
+                    height: 68.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          currentPage != 2 ? '다음' : '확인',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17.0,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: 10.0),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 45.0),
+          child: GestureDetector(
+            onTap: () {
+              setState(() {
+                isQuitCheck = !isQuitCheck;
+              });
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Container(
+                  width: 24.0,
+                  height: 24.0,
+                  decoration: BoxDecoration(
+                    color: isQuitCheck ? PRIMARY_BLUE : null,
+                    border: isQuitCheck
+                        ? null
+                        : Border.all(
+                            color: DARK_GREY,
+                            width: 1.0,
+                          ),
+                  ),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 20.0,
+                    color: isQuitCheck ? Colors.white : DARK_GREY,
+                  ),
+                ),
+                const SizedBox(width: 10.0),
+                const Text(
+                  '일주일 동안 보지 않기',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17.0,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: 'Noto Sans',
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -152,9 +216,19 @@ class CameraGuideFirstPage extends StatelessWidget {
               color: Colors.black,
             ),
             children: [
-              TextSpan(text: '마스크', style: TextStyle(color: Colors.red,),),
+              TextSpan(
+                text: '마스크',
+                style: TextStyle(
+                  color: Colors.red,
+                ),
+              ),
               TextSpan(text: '와 '),
-              TextSpan(text: '안경',style: TextStyle(color: Colors.red,),),
+              TextSpan(
+                text: '안경',
+                style: TextStyle(
+                  color: Colors.red,
+                ),
+              ),
               TextSpan(text: '을 벗고\n정면을 바라봐주세요.'),
             ],
           ),
@@ -194,9 +268,19 @@ class CameraGuideSecondPage extends StatelessWidget {
               color: Colors.black,
             ),
             children: [
-              TextSpan(text: '뒷머리', style: TextStyle(color: Colors.red,),),
+              TextSpan(
+                text: '뒷머리',
+                style: TextStyle(
+                  color: Colors.red,
+                ),
+              ),
               TextSpan(text: '는 '),
-              TextSpan(text: '어깨뒤로\n',style: TextStyle(color: Colors.red,),),
+              TextSpan(
+                text: '어깨뒤로\n',
+                style: TextStyle(
+                  color: Colors.red,
+                ),
+              ),
               TextSpan(text: '넘겨주세요.'),
             ],
           ),
@@ -236,9 +320,19 @@ class CameraGuideThirdPage extends StatelessWidget {
               color: Colors.black,
             ),
             children: [
-              TextSpan(text: '앞머리', style: TextStyle(color: Colors.red,),),
+              TextSpan(
+                text: '앞머리',
+                style: TextStyle(
+                  color: Colors.red,
+                ),
+              ),
               TextSpan(text: '는 '),
-              TextSpan(text: '흰 선 뒤로\n',style: TextStyle(color: Colors.red,),),
+              TextSpan(
+                text: '흰 선 뒤로\n',
+                style: TextStyle(
+                  color: Colors.red,
+                ),
+              ),
               TextSpan(text: '넘겨주세요.'),
             ],
           ),
@@ -259,4 +353,3 @@ class CameraGuideThirdPage extends StatelessWidget {
     );
   }
 }
-

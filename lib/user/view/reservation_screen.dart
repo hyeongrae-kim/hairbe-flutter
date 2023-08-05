@@ -86,9 +86,9 @@ class _ReservationScreenState extends ConsumerState<ReservationScreen> {
                 ),
                 GestureDetector(
                   onTap: () async {
-                    logButtonClick('OpenChatButton');
+                    logButtonClick('KakaoHairStyleButton');
 
-                    final Uri url = Uri.parse('https://open.kakao.com/o/s5qnF3yf');
+                    final Uri url = Uri.parse('https://pf.kakao.com/_eDqxhG/chat');
                     if(await canLaunchUrl(url)){
                       launchUrl(url, mode: LaunchMode.externalApplication,);
                     } else{
@@ -96,7 +96,7 @@ class _ReservationScreenState extends ConsumerState<ReservationScreen> {
                     }
                   },
                   child: CustomTextButton(
-                    buttonName: '오픈 채팅방 입장하기',
+                    buttonName: 'AI 가상헤어 체험하기',
                     buttonColor: PRIMARY_BLUE,
                     fontSize: 17.0,
                     width: screenW,
@@ -150,7 +150,7 @@ class _Title extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          '오픈 채팅방에 참여하여,',
+          '헤어비의 카카오톡 채널에서,',
           style: TextStyle(
             fontWeight: FontWeight.w400,
             fontSize: 24,

@@ -34,7 +34,7 @@ class UpdateDialog extends StatelessWidget {
         if (!isForceUpdate)
           TextButton(
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
+              Navigator.of(context, rootNavigator: true,).pushAndRemoveUntil(
                 MaterialPageRoute(
                   builder: (_) => const RootTab(isForceUpdate: null,),
                 ),

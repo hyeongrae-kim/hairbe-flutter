@@ -71,7 +71,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   /// Setting BuildType
-  Env.newInstance(BuildType.prod);
+  Env.newInstance(BuildType.dev);
 
   /// System ui
   SystemChrome.setPreferredOrientations(

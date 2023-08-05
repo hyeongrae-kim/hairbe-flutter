@@ -103,7 +103,7 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
                   const SizedBox(height: 12),
                   if (selectedIndex != -1)
                     Positioned(
-                      bottom: 24.0,
+                      bottom: 36.0,
                       child: GestureDetector(
                         onTap: () {
                           logButtonClick('ReportButton');

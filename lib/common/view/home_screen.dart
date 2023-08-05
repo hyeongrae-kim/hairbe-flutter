@@ -7,6 +7,7 @@ import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/terms_screen.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
 import 'package:hairbe_front/user/view/reservation_screen.dart';
+import 'package:hairbe_front/user/view/review_event_screen.dart';
 import 'package:hairbe_front/user/view/user_face_history_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -23,34 +24,7 @@ class HomeScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 28.0),
       children: [
-        Container(
-          width: screenW,
-          height: 360,
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(22.0)),
-            color: Colors.white,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 22.0, left: 22.0, right: 22.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '사진을 촬영하고,\n나의 얼굴형을 분석해보세요',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 17,
-                    height: 1.8,
-                  ),
-                ),
-                Expanded(
-                  child: Center(child: Image.asset('asset/img/main_image.png')),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 18.0),
+        const SizedBox(height: 10.0),
         GestureDetector(
           onTap: () {
             Navigator.of(context).push(
@@ -61,11 +35,63 @@ class HomeScreen extends ConsumerWidget {
               ),
             );
           },
-          child: menuButton(
-            screenW,
-            '얼굴형 분석하러 가기',
-            PRIMARY_RED,
-            Icons.face_3_outlined,
+          child: Container(
+            width: screenW,
+            height: 400,
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(22.0)),
+              color: Colors.white,
+            ),
+            child: Padding(
+              padding:
+                  const EdgeInsets.only(top: 22.0, left: 22.0, right: 22.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '사진을 촬영하고,\n나의 얼굴형을 분석해보세요',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 17,
+                      height: 1.8,
+                    ),
+                  ),
+                  Expanded(
+                    child:
+                        Center(child: Image.asset('asset/img/main_image.png')),
+                  ),
+                  const SizedBox(
+                    height: 72,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.face_3_outlined,
+                          size: 22,
+                          color: PRIMARY_RED,
+                        ),
+                        SizedBox(width: 24.0),
+                        Expanded(
+                          child: Text(
+                            '얼굴형 분석하러 가기',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 17,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.keyboard_arrow_right,
+                          size: 24,
+                          color: DARK_GREY,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 18.0),
@@ -105,7 +131,31 @@ class HomeScreen extends ConsumerWidget {
             Icons.content_cut_outlined,
           ),
         ),
-        const SizedBox(height: 32.0),
+        const SizedBox(height: 18.0),
+        TextButton(
+          style: ButtonStyle(
+            overlayColor: MaterialStateColor.resolveWith((states) => Colors.black.withOpacity(0.13)),
+          ),
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) {
+                  return const ReviewEventScreen();
+                },
+              ),
+            );
+          },
+          child: const Text(
+            '카카오톡을 통해 유저 목소리를 들려주세요!',
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 12.0,
+              fontWeight: FontWeight.w500,
+              decoration: TextDecoration.underline,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10.0),
         Center(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -132,14 +182,16 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(width: 10.0),
               GestureDetector(
                 onTap: () {
-                  try{
-                    final Uri _url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
+                  try {
+                    final Uri _url =
+                        Uri.parse('https://hairbe-privacyagreement.oopy.io/');
                     launchUrl(_url);
-                  } catch(e){
+                  } catch (e) {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) {
-                          return const ErrorScreen(errorText: '개인정보 처리방침 페이지에\n에러가 발생했어요.');
+                          return const ErrorScreen(
+                              errorText: '개인정보 처리방침 페이지에\n에러가 발생했어요.');
                         },
                       ),
                     );

@@ -118,13 +118,13 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
   }
 
   void moveRootTab() {
-    // Navigator.of(context).pop();
-    Navigator.of(context).pushAndRemoveUntil(
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (_) => const RootTab(isForceUpdate: null,),
       ),
       (route) => false,
     );
+    // Navigator.of(context).pop();
   }
 
   Widget totalCheck() {
