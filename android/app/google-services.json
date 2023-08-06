@@ -14,6 +14,50 @@
       },
       "oauth_client": [
         {
+          "client_id": "336983383826-56ps4mcphdmgcac5njttvobf4s6bfp2c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.atowner.hairbe",
+            "certificate_hash": "54004a88cef2e70f0d4ad7ffedf48f190a89351b"
+          }
+        },
+        {
+          "client_id": "336983383826-hqgkmpm7vo7e12npv8arl991ahhsm14j.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMH5LiaWPebcPnugxGZZjvyynubj-I5WM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "336983383826-hqgkmpm7vo7e12npv8arl991ahhsm14j.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "336983383826-7k4q3h758kqimm13tpguf0ld5qng4iuf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.atowner.hairbe"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:336983383826:android:e69c4b089b5a89c78c1dcb",
+        "android_client_info": {
+          "package_name": "com.atowner.hairbe.dev"
+        }
+      },
+      "oauth_client": [
+        {
           "client_id": "336983383826-hqgkmpm7vo7e12npv8arl991ahhsm14j.apps.googleusercontent.com",
           "client_type": 3
         }

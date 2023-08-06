@@ -69,6 +69,7 @@ dependencies:
   store_redirect: ^2.0.1
   url_launcher: ^6.1.12
   webview_flutter: ^4.2.2
+  package_info_plus: ^4.1.0
 
 dev_dependencies:
   flutter_test:

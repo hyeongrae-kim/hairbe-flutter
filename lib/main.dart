@@ -12,8 +12,11 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/view/root_tab.dart';
 import 'package:hairbe_front/env/Env.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:yaml/yaml.dart';
-import 'firebase_options.dart';
+
+import 'firebase_options.dart' as prod;
+import 'firebase_options_dev.dart' as dev;
 
 ///  background message 처리
 @pragma('vm:entry-point')
@@ -67,11 +70,22 @@ void initializeNotification() async {
   );
 }
 
+/// FirebaseOptions 초기화
+Future<FirebaseOptions> _initializeFirebaseOption() async {
+  PackageInfo package = await PackageInfo.fromPlatform();
+  const String name = "com.atowner.hairbe";
+  return switch (package.packageName) {
+  name => prod.DefaultFirebaseOptions.currentPlatform,
+  "$name.dev" => dev.DefaultFirebaseOptions.currentPlatform,
+  _ => throw UnimplementedError(),
+  };
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  /// Setting BuildType
-  Env.newInstance(BuildType.dev);
+  // /// Setting BuildType
+  // Env.newInstance(BuildType.dev);
 
   /// System ui
   SystemChrome.setPreferredOrientations(
@@ -80,10 +94,9 @@ void main() async {
     statusBarColor: Colors.white,
   ));
 
-  /// Firebase Init
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  /// Firebase Init. option file 세팅
+  FirebaseOptions currentPlatform = await _initializeFirebaseOption();
+  await Firebase.initializeApp(options: currentPlatform);
 
   /// Fcm init
   initializeNotification();

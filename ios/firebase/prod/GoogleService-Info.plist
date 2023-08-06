@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>336983383826-7k4q3h758kqimm13tpguf0ld5qng4iuf.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.336983383826-7k4q3h758kqimm13tpguf0ld5qng4iuf</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>336983383826-56ps4mcphdmgcac5njttvobf4s6bfp2c.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyCbdfq3jrSnoLp3EBaa4mnZMrhwm7XMnBw</string>
+	<key>GCM_SENDER_ID</key>
+	<string>336983383826</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.atowner.hairbe</string>
+	<key>PROJECT_ID</key>
+	<string>flutter-hairbe-service</string>
+	<key>STORAGE_BUCKET</key>
+	<string>flutter-hairbe-service.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:336983383826:ios:b4277fd0a96b0c1f8c1dcb</string>
+</dict>
+</plist>
