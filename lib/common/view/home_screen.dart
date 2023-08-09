@@ -6,6 +6,7 @@ import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/terms_screen.dart';
 import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
+import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
 import 'package:hairbe_front/user/view/reservation_screen.dart';
@@ -121,7 +122,7 @@ class HomeScreen extends ConsumerWidget {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) {
-                  return const ImageCropScreen();
+                  return const EditorSelectScreen();
                 },
               ),
             );
