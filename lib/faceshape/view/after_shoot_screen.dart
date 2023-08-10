@@ -16,10 +16,10 @@ import 'package:hairbe_front/faceshape/view/cheekbone_select_screen.dart';
 import 'package:image/image.dart' as img;
 
 class AfterShootScreen extends ConsumerStatefulWidget {
-  final File imageFile;
+  final File imgFile;
 
   const AfterShootScreen({
-    required this.imageFile,
+    required this.imgFile,
     Key? key,
   }) : super(key: key);
 
@@ -58,7 +58,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
           child: SizedBox(
             width: screenW,
             child: Image.file(
-              File(widget.imageFile.path),
+              File(widget.imgFile.path),
             ),
           ),
         ),
@@ -79,7 +79,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
                     Navigator.pushReplacement(
                       context,
                       PageRouteBuilder(
-                        pageBuilder: (context, animation, secondaryAnimation) => const CameraScreen(),
+                        pageBuilder: (context, animation, secondaryAnimation) => const CameraScreen(isReportCamera: true),
                         transitionsBuilder: (context, animation, secondaryAnimation, child) {
                           var begin = Offset.zero;
                           var end = Offset.zero;
@@ -131,7 +131,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
   }
 
   void cropImages(double screenW, double screenH) async {
-    ImageProperties properties = await FlutterNativeImage.getImageProperties(widget.imageFile.path);
+    ImageProperties properties = await FlutterNativeImage.getImageProperties(widget.imgFile.path);
     final int? width = properties.width;
     final int? height = properties.height;
     if (width == null || height == null) {
@@ -139,14 +139,14 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
       moveErrorScreen('이미지 로딩에 실패하였습니다.');
       return;
     }
-    ref.read(faceFromUserProvider.notifier).changeOriginalImageFile(widget.imageFile);
+    ref.read(faceFromUserProvider.notifier).changeOriginalImageFile(widget.imgFile);
 
     final ovalW = screenW * 0.54;
     final ovalH = ovalW * 1.3;
     final spaceH = screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125;
 
     File cheekTmp = await FlutterNativeImage.cropImage(
-        widget.imageFile.path, 0, (spaceH * (width / screenW)).toInt(), width, (ovalH * (width / screenW)).toInt());
+        widget.imgFile.path, 0, (spaceH * (width / screenW)).toInt(), width, (ovalH * (width / screenW)).toInt());
     File? cheekImageFile = await fixeImageRotate(cheekTmp);
     if (cheekImageFile != null) {
       ref.read(faceFromUserProvider.notifier).changeCheekImageFile(cheekImageFile);
@@ -157,7 +157,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
     }
 
     File chinTmp = await FlutterNativeImage.cropImage(
-        widget.imageFile.path,
+        widget.imgFile.path,
         0,
         ((spaceH + ovalH / 2) * (width / screenW)).toInt(), // 0.375
         width,

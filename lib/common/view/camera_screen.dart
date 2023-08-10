@@ -12,13 +12,22 @@ import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/view/after_shoot_screen.dart';
+import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
+import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 
 import '../secure_storage/secure_storage.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {
+  final bool? isPlainCamera;
+  final bool? isReportCamera;
+  final bool? isEditorCamera;
+
   const CameraScreen({
+    this.isPlainCamera,
+    this.isReportCamera,
+    this.isEditorCamera,
     Key? key,
   }) : super(key: key);
 
@@ -47,21 +56,22 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     /// initState중에 dialog를 실행하면, widget이 전부 render되지않았는데 실행되어 에러를 일으킬 수 있음.
     /// 이를 막기위해 render 끝나자마자 호출하도록 설정.
     // Call your function to show the dialog with a slight delay
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      FlutterSecureStorage storage = ref.watch(secureStorageProvider);
-      String? date = await storage.read(key: "camera_dialog_date");
+    if (widget.isReportCamera==true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        FlutterSecureStorage storage = ref.watch(secureStorageProvider);
+        String? date = await storage.read(key: "camera_dialog_date");
 
-
-      if (date == null) {
-        showCameraGuideDialog();
-      } else {
-        DateTime now = DateTime.now();
-        DateTime saved = DateTime.parse(date);
-        if (now.difference(saved).inDays > 7) {
+        if (date == null) {
           showCameraGuideDialog();
+        } else {
+          DateTime now = DateTime.now();
+          DateTime saved = DateTime.parse(date);
+          if (now.difference(saved).inDays > 7) {
+            showCameraGuideDialog();
+          }
         }
-      }
-    });
+      });
+    }
   }
 
   @override
@@ -183,7 +193,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           ),
         if (!isRotating &&
             controller != null &&
-            controller!.value.isInitialized)
+            controller!.value.isInitialized &&
+            widget.isReportCamera==true)
           Positioned(
             top: screenH * 0.75 > ovalH
                 ? (screenH * 0.75 - ovalH) / 2
@@ -288,28 +299,41 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     );
   }
 
-  void moveNextPage(File imgFile) {
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            AfterShootScreen(imageFile: imgFile),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          // 애니메이션 없이 새로운 route로 이동합니다.
-          // 이동 전후의 화면을 투명하게 만들어 반짝임을 제거합니다.
-          var begin = Offset.zero;
-          var end = Offset.zero;
-          // var curve = Curves.ease;
+  void moveNextPage(File imgFile) async {
+    double imgWidth = 0;
+    double imgHeight = 0;
+    if(widget.isEditorCamera==true){
+      var decodedImage = await decodeImageFromList(imgFile.readAsBytesSync());
+      imgWidth = decodedImage.width.toDouble();
+      imgHeight = decodedImage.height.toDouble();
+    }
+    if(context.mounted){
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) {
+            if(widget.isReportCamera==true){
+              return AfterShootScreen(imgFile: imgFile);
+            } else if(widget.isEditorCamera==true){
+              return ImageCropScreen(imgFile: imgFile, imgWidth: imgWidth, imgHeight: imgHeight,);
+            } else{
+              return const ErrorScreen(errorText: '카메라 오류');
+            }
+          },
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            // 애니메이션 없이 새로운 route로 이동합니다.
+            // 이동 전후의 화면을 투명하게 만들어 반짝임을 제거합니다.
+            var begin = Offset.zero;
+            var end = Offset.zero;
+            var tween = Tween(begin: begin, end: end);
 
-          var tween = Tween(begin: begin, end: end);
-          // .chain(CurveTween(curve: curve))
-
-          return SlideTransition(
-            position: animation.drive(tween),
-            child: child,
-          );
-        },
-      ),
-    );
+            return SlideTransition(
+              position: animation.drive(tween),
+              child: child,
+            );
+          },
+        ),
+      );
+    }
   }
 
   void takePicture(double screenW, double screenH) async {

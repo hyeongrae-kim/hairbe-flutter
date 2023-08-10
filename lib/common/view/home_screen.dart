@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/terms_screen.dart';
-import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
-import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
-import 'package:hairbe_front/user/view/reservation_screen.dart';
 import 'package:hairbe_front/user/view/review_event_screen.dart';
 import 'package:hairbe_front/user/view/user_face_history_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../component/permission_dialog.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
@@ -29,14 +28,24 @@ class HomeScreen extends ConsumerWidget {
       children: [
         const SizedBox(height: 10.0),
         GestureDetector(
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) {
-                  return const CameraScreen();
-                },
-              ),
-            );
+          onTap: () async {
+            var checkStatus = await Permission.camera.status;
+
+            if (checkStatus.isDenied) {
+              await [Permission.camera].request();
+              bool isCameraAccepted = await Permission.camera.isGranted;
+              if (isCameraAccepted) {
+                if(context.mounted) moveCameraPage(context);
+
+              } else {
+                if(context.mounted) showPermissionDialog(context, '사진 촬영');
+              }
+            } else if (checkStatus.isPermanentlyDenied) {
+              if(context.mounted) showPermissionDialog(context, '사진 촬영');
+
+            } else {
+              if(context.mounted) moveCameraPage(context);
+            }
           },
           child: Container(
             width: screenW,
@@ -210,6 +219,16 @@ class HomeScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 32),
       ],
+    );
+  }
+
+  void moveCameraPage(BuildContext context){
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) {
+          return const CameraScreen(isReportCamera: true);
+        },
+      ),
     );
   }
 

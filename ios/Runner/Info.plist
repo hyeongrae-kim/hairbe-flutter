@@ -27,7 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera permission is required for photography for face shape analysis</string>
+	<string>사진 촬영을 위해 권한이 필요해요!</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>앨범에서 사진을 가져오기 위해 권한이 필요해요!</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

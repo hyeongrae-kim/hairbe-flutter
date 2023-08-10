@@ -1,5 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:hairbe_front/common/component/custom_text_button.dart';
+import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/view/camera_screen.dart';
+import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../common/const/colors.dart';
 
@@ -8,6 +16,9 @@ class EditorSelectScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenW = MediaQuery.of(context).size.width;
+    final ImagePicker picker = ImagePicker();
+
     return DefaultLayout(
       appbar: AppBar(
         elevation: 0,
@@ -33,18 +44,128 @@ class EditorSelectScreen extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: ListView(
-          children: const [
-            SizedBox(height: 10.0),
-            EditorAnimationCard(
-              beforeImgUrl: 'asset/img/bang_editor1.png',
-              afterImgUrl: 'asset/img/bang_editor2.png',
+          children: [
+            const SizedBox(height: 10.0),
+            GestureDetector(
+              onTap: () {
+                showModalBottomSheet(
+                  context: context,
+                  backgroundColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22.0),
+                  ),
+                  builder: (BuildContext context) {
+                    return SizedBox(
+                      height: 34+68*2,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          GestureDetector(
+                            onTap: () async {
+                              var checkStatus = await Permission.camera.status;
+
+                              if (checkStatus.isDenied) {
+                                await [Permission.camera].request();
+                                bool isCameraAccepted = await Permission.camera.isGranted;
+                                if (isCameraAccepted) {
+                                  if(context.mounted) moveCameraPage(context);
+
+                                } else {
+                                  if(context.mounted) showPermissionDialog(context, '사진 촬영');
+                                }
+                              } else if (checkStatus.isPermanentlyDenied) {
+                                if(context.mounted) showPermissionDialog(context, '사진 촬영');
+
+                              } else {
+                                if(context.mounted) moveCameraPage(context);
+                              }
+                            },
+                            child: CustomTextButton(
+                              buttonName: '사진 촬영하러 가기',
+                              buttonColor: PRIMARY_BLUE,
+                              fontSize: 17.0,
+                              width: screenW - 44,
+                              height: 68.0,
+                              fontColor: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 10.0),
+                          GestureDetector(
+                            onTap: () async {
+                              var checkStatus = await Permission.photos.status;
+                              if(checkStatus.isDenied){
+                                await [Permission.photos].request();
+                                bool isPhotoAccepted = await Permission.photos.isGranted;
+                                if (!isPhotoAccepted) {
+                                  if(context.mounted) showPermissionDialog(context, '앨범 접근');
+                                }
+                              }else if (checkStatus.isPermanentlyDenied) {
+                                if(context.mounted) showPermissionDialog(context, '앨범 접근');
+                              }
+                              final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+                              if(image!=null){
+                                File imgFile = File(image.path);
+                                var decodedImage = await decodeImageFromList(imgFile.readAsBytesSync());
+
+                                double imgWidth = decodedImage.width.toDouble();
+                                double imgHeight = decodedImage.height.toDouble();
+                                if(context.mounted){
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) {
+                                        return ImageCropScreen(imgFile: imgFile, imgWidth: imgWidth, imgHeight: imgHeight,);
+                                      },
+                                    ),
+                                  );
+                                }
+                              } else{
+                                return;
+                              }
+                            },
+                            child: CustomTextButton(
+                              buttonName: '앨범에서 사진 가져오기',
+                              buttonColor: LIGHT_GREY,
+                              fontSize: 17.0,
+                              width: screenW - 44,
+                              height: 68.0,
+                              fontColor: Colors.black,
+                              rightIconColor: Colors.black,
+                            ),
+                          ),
+                          // const SizedBox(height: 10.0),
+                          // GestureDetector(
+                          //   onTap: (){
+                          //     Navigator.of(context).pop();
+                          //   },
+                          //   child: CustomTextButton(
+                          //     buttonName: '취소',
+                          //     buttonColor: Colors.white,
+                          //     fontSize: 17.0,
+                          //     width: screenW - 44,
+                          //     height: 68.0,
+                          //     fontColor: Colors.black,
+                          //     offRightDirection: true,
+                          //     iconSize: 0,
+                          //   ),
+                          // ),
+                          const SizedBox(height: 24.0),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+              child: const EditorAnimationCard(
+                beforeImgUrl: 'asset/img/bang_editor1.png',
+                afterImgUrl: 'asset/img/bang_editor2.png',
+              ),
             ),
-            SizedBox(height: 12.0),
+            const SizedBox(height: 24.0),
             EditorCard(),
-            SizedBox(height: 12.0),
+            const SizedBox(height: 24.0),
             EditorCard(),
-            SizedBox(height: 36.0),
-            Column(
+            const SizedBox(height: 36.0),
+            const Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -65,12 +186,22 @@ class EditorSelectScreen extends StatelessWidget {
                     color: Color(0xFF6E6E73),
                     fontWeight: FontWeight.w400,
                   ),
-                )
+                ),
               ],
             ),
-            SizedBox(height: 36.0),
+            const SizedBox(height: 36.0),
           ],
         ),
+      ),
+    );
+  }
+
+  void moveCameraPage(BuildContext context){
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) {
+          return const CameraScreen(isEditorCamera: true);
+        },
       ),
     );
   }
@@ -139,7 +270,7 @@ class _EditorAnimationCardState extends State<EditorAnimationCard>
             ),
           ),
           Positioned(
-            bottom: 16.0,
+            bottom: 24.0,
             right: 16.0,
             left: 16.0,
             child: RichText(

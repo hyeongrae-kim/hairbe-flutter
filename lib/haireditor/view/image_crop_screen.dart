@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -5,10 +6,413 @@ import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 
 class ImageCropScreen extends StatefulWidget {
-  const ImageCropScreen({Key? key}) : super(key: key);
+  final File imgFile;
+  final double imgWidth;
+  final double imgHeight;
+
+  const ImageCropScreen({
+    required this.imgFile,
+    required this.imgWidth,
+    required this.imgHeight,
+    Key? key,
+  }) : super(key: key);
 
   @override
   State<ImageCropScreen> createState() => _ImageCropScreenState();
+}
+
+class _ImageCropScreenState extends State<ImageCropScreen> {
+  double cropPosX = 0;
+  double cropPosY = 0;
+  double cropSize = 100;
+
+  late double dragPosX;
+  late double dragPosY;
+  late double sizePosX;
+  late double sizePosY;
+
+  bool isReSizing = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double screenW = MediaQuery.of(context).size.width;
+    final double screenH = MediaQuery.of(context).size.height;
+    const double vertexSize = 15.0;
+
+    double imageWidth = screenW - 48; // padding 24 * 2
+    double imageRatio = imageWidth / widget.imgWidth;
+    double imageHeight = widget.imgHeight * imageRatio;
+
+    return DefaultLayout(
+      backgroundColor: Colors.black,
+      child: SafeArea(
+        bottom: true,
+        top: true,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(height: 40.0),
+            const Text(
+              '1:1 비율로\n사진을 잘라주세요!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17.0,
+                fontWeight: FontWeight.w400,
+                color: Colors.white,
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: SizedBox(
+                  width: imageWidth,
+                  height: imageHeight,
+                  child: Stack(
+                    children: [
+                      Image.file(
+                        widget.imgFile,
+                        fit: BoxFit.fitWidth,
+                      ),
+                      CustomPaint(
+                        painter: ImageCropPainter(
+                          imageW: imageWidth,
+                          imageH: imageHeight,
+                          gridW: cropSize,
+                          gridH: cropSize,
+                          posX: cropPosX,
+                          posY: cropPosY,
+                        ),
+                      ),
+                      Positioned(
+                        top: cropPosY,
+                        left: cropPosX,
+                        child: GestureDetector(
+                          onScaleStart: (details) {
+                            setState(() {
+                              isReSizing = true;
+                              dragPosX = details.focalPoint.dx;
+                              dragPosY = details.focalPoint.dy;
+                            });
+                          },
+                          onScaleUpdate: (details) {
+                            Offset updatePos = details.focalPoint;
+
+                            setState(() {
+                              cropPosX += updatePos.dx - dragPosX;
+                              if (cropPosX < 0) {
+                                cropPosX = 0;
+                              } else if (cropPosX > imageWidth - cropSize) {
+                                cropPosX = imageWidth - cropSize;
+                              }
+                              cropPosY += updatePos.dy - dragPosY;
+                              if (cropPosY < 0) {
+                                cropPosY = 0;
+                              } else if (cropPosY > imageHeight - cropSize) {
+                                cropPosY = imageHeight - cropSize;
+                              }
+
+                              dragPosX = updatePos.dx;
+                              dragPosY = updatePos.dy;
+                            });
+                          },
+                          onScaleEnd: (details) {
+                            setState(() {
+                              isReSizing = false;
+                            });
+                          },
+                          child: Container(
+                            width: cropSize,
+                            height: cropSize,
+                            color: Colors.transparent,
+                          ),
+                        ),
+                      ),
+
+                      /// Top Left Vertex
+                      Positioned(
+                        top: cropPosY,
+                        left: cropPosX,
+                        child: GestureDetector(
+                          onScaleStart: (details) {
+                            setState(() {
+                              isReSizing = true;
+                              sizePosX = details.focalPoint.dx;
+                              sizePosY = details.focalPoint.dy;
+                            });
+                          },
+                          onScaleUpdate: (details) {
+                            double updatePosX = details.focalPoint.dx;
+                            double updatePosY = details.focalPoint.dy;
+
+                            double diffX = sizePosX - updatePosX;
+                            double diffY = sizePosY - updatePosY;
+                            double diff =
+                                diffX.abs() > diffY.abs() ? diffX : diffY;
+
+                            setState(() {
+                              sizePosX = updatePosX;
+                              sizePosY = updatePosY;
+                              if (cropPosX - diff < 0 ||
+                                  cropPosX - diff > imageWidth) {
+                                return;
+                              } else if (cropPosY - diff < 0 ||
+                                  cropPosY - diff > imageHeight) {
+                                return;
+                              } else if (cropSize + diff < 50) {
+                                return;
+                              } else if (cropSize + diff >
+                                  min(imageWidth, imageHeight)) {
+                                return;
+                              }
+                              cropSize = cropSize + diff;
+                              cropPosX -= diff;
+                              cropPosY -= diff;
+                            });
+                          },
+                          onScaleEnd: (details) {
+                            setState(() {
+                              isReSizing = false;
+                            });
+                          },
+                          child: Container(
+                            width: vertexSize,
+                            height: vertexSize,
+                            color: Colors.transparent,
+                          ),
+                        ),
+                      ),
+
+                      /// Top Right Vertex
+                      Positioned(
+                        top: cropPosY,
+                        left: cropPosX + cropSize - vertexSize,
+                        child: GestureDetector(
+                          onScaleStart: (details) {
+                            setState(() {
+                              isReSizing = true;
+                              sizePosX = details.focalPoint.dx;
+                              sizePosY = details.focalPoint.dy;
+                            });
+                          },
+                          onScaleUpdate: (details) {
+                            double updatePosX = details.focalPoint.dx;
+                            double updatePosY = details.focalPoint.dy;
+
+                            double diffX = sizePosX - updatePosX;
+                            double diffY = sizePosY - updatePosY;
+                            double diff =
+                                diffX.abs() > diffY.abs() ? diffX : diffY;
+
+                            double newCropPosY = (diffX >= 0 && diffY < 0)
+                                ? cropPosY + diff.abs()
+                                : cropPosY - diff.abs();
+                            double newCropSize = (diffX >= 0 && diffY < 0)
+                                ? cropSize - diff.abs()
+                                : cropSize + diff.abs();
+                            setState(() {
+                              sizePosX = updatePosX;
+                              sizePosY = updatePosY;
+                              if (cropPosX + newCropSize < 0 ||
+                                  cropPosX + newCropSize > imageWidth) {
+                                return;
+                              } else if (newCropPosY < 0 ||
+                                  newCropPosY > imageHeight) {
+                                return;
+                              } else if (newCropSize < 50) {
+                                return;
+                              } else if (newCropSize >
+                                  min(imageWidth, imageHeight)) {
+                                return;
+                              }
+                              cropSize = newCropSize;
+                              cropPosY = newCropPosY;
+                            });
+                          },
+                          onScaleEnd: (details) {
+                            setState(() {
+                              isReSizing = false;
+                            });
+                          },
+                          child: Container(
+                            width: vertexSize,
+                            height: vertexSize,
+                            color: Colors.transparent,
+                          ),
+                        ),
+                      ),
+
+                      /// Bottom Left Vertex
+                      Positioned(
+                        top: cropPosY + cropSize - vertexSize,
+                        left: cropPosX,
+                        child: GestureDetector(
+                          onScaleStart: (details) {
+                            setState(() {
+                              isReSizing = true;
+                              sizePosX = details.focalPoint.dx;
+                              sizePosY = details.focalPoint.dy;
+                            });
+                          },
+                          onScaleUpdate: (details) {
+                            double updatePosX = details.focalPoint.dx;
+                            double updatePosY = details.focalPoint.dy;
+
+                            double diffX = sizePosX - updatePosX;
+                            double diffY = sizePosY - updatePosY;
+                            double diff = diffX.abs() > diffY.abs()
+                                ? diffX.abs()
+                                : diffY.abs();
+
+                            /// diffX<0 && diffY>=0 = 사이즈 줄어들 때
+                            double newCropPosX = (diffX < 0 && diffY >= 0)
+                                ? cropPosX + diff
+                                : cropPosX - diff;
+                            double newCropSize = (diffX < 0 && diffY >= 0)
+                                ? cropSize - diff
+                                : cropSize + diff;
+
+                            setState(() {
+                              sizePosX = updatePosX;
+                              sizePosY = updatePosY;
+                              if (cropPosY + newCropSize > imageHeight) {
+                                return;
+                              } else if (newCropPosX < 0 ||
+                                  newCropPosX + newCropSize > imageWidth) {
+                                return;
+                              } else if (newCropSize < 50) {
+                                return;
+                              } else if (newCropSize >
+                                  min(imageWidth, imageHeight)) {
+                                return;
+                              }
+                              cropSize = newCropSize;
+                              cropPosX = newCropPosX;
+                            });
+                          },
+                          onScaleEnd: (details) {
+                            setState(() {
+                              isReSizing = false;
+                            });
+                          },
+                          child: Container(
+                            width: vertexSize,
+                            height: vertexSize,
+                            color: Colors.transparent,
+                          ),
+                        ),
+                      ),
+
+                      /// Bottom Right Vertex
+                      Positioned(
+                        top: cropPosY + cropSize - vertexSize,
+                        left: cropPosX + cropSize - vertexSize,
+                        child: GestureDetector(
+                          onScaleStart: (details) {
+                            setState(() {
+                              isReSizing = true;
+                              sizePosX = details.focalPoint.dx;
+                              sizePosY = details.focalPoint.dy;
+                            });
+                          },
+                          onScaleUpdate: (details) {
+                            double updatePosX = details.focalPoint.dx;
+                            double updatePosY = details.focalPoint.dy;
+
+                            double diffX = sizePosX - updatePosX;
+                            double diffY = sizePosY - updatePosY;
+                            double diff =
+                                diffX.abs() > diffY.abs() ? diffX : diffY;
+
+                            /// diff > 0 : size decrease
+                            /// diff < 0 : size increase
+                            double newCropSize = cropSize - diff;
+                            setState(() {
+                              sizePosX = updatePosX;
+                              sizePosY = updatePosY;
+                              if (cropPosX + newCropSize > imageWidth ||
+                                  cropPosY + newCropSize > imageHeight) {
+                                return;
+                              } else if (newCropSize < 50) {
+                                return;
+                              } else if (newCropSize >
+                                  min(imageWidth, imageHeight)) {
+                                return;
+                              }
+                              cropSize = newCropSize;
+                            });
+                          },
+                          onScaleEnd: (details) {
+                            setState(() {
+                              isReSizing = false;
+                            });
+                          },
+                          child: Container(
+                            width: vertexSize,
+                            height: vertexSize,
+                            color: Colors.transparent,
+                          ),
+                        ),
+                      ),
+                      if (isReSizing)
+                        CustomPaint(
+                          painter: ImageCropGridPainter(
+                            gridW: cropSize,
+                            gridH: cropSize,
+                            posX: cropPosX,
+                            posY: cropPosY,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 24.0,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Text(
+                    '자르기',
+                    style: TextStyle(
+                      fontSize: 17.0,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.white,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () {},
+                    icon: const Icon(
+                      Icons.check_rounded,
+                      size: 24.0,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 5.0),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class ImageCropGridPainter extends CustomPainter {
@@ -138,334 +542,4 @@ class ImageCropPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CustomPainter oldDelegate) => true;
-}
-
-class _ImageCropScreenState extends State<ImageCropScreen> {
-  /// Todo: 앨범, 카메라에서 가져온 사진 width, height 가져오기. 그리고 initState에서 imageWidth, Height, Ratio설정
-
-  final originWidth = 2316;
-  final originHeight = 3088;
-
-  double cropPosX = 0;
-  double cropPosY = 0;
-
-  double cropSize = 100;
-
-  late double dragPosX;
-  late double dragPosY;
-  late double sizePosX;
-  late double sizePosY;
-
-  bool isReSizing = false;
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final double screenW = MediaQuery.of(context).size.width;
-    final double screenH = MediaQuery.of(context).size.height;
-    const double vertexSize = 15.0;
-
-    double imageWidth = screenW;
-    double imageRatio = imageWidth / originWidth;
-    double imageHeight = originHeight * imageRatio;
-
-    return DefaultLayout(
-      appbar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
-        centerTitle: false,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(
-            Icons.arrow_back_ios_outlined,
-            color: Colors.black,
-          ),
-        ),
-      ),
-      child: Center(
-        child: SizedBox(
-          width: imageWidth,
-          height: imageHeight,
-          child: Stack(
-            children: [
-              Image.asset(
-                'asset/img/bang_edit_sample.jpeg',
-                fit: BoxFit.fitWidth,
-              ),
-              CustomPaint(
-                painter: ImageCropPainter(
-                  imageW: imageWidth,
-                  imageH: imageHeight,
-                  gridW: cropSize,
-                  gridH: cropSize,
-                  posX: cropPosX,
-                  posY: cropPosY,
-                ),
-              ),
-              Positioned(
-                top: cropPosY,
-                left: cropPosX,
-                child: GestureDetector(
-                  onScaleStart: (details) {
-                    setState(() {
-                      isReSizing = true;
-                      dragPosX = details.focalPoint.dx;
-                      dragPosY = details.focalPoint.dy;
-                    });
-                  },
-                  onScaleUpdate: (details) {
-                    Offset updatePos = details.focalPoint;
-
-                    setState(() {
-                      cropPosX += updatePos.dx - dragPosX;
-                      if (cropPosX < 0) {
-                        cropPosX = 0;
-                      } else if (cropPosX > imageWidth - cropSize) {
-                        cropPosX = imageWidth - cropSize;
-                      }
-                      cropPosY += updatePos.dy - dragPosY;
-                      if (cropPosY < 0) {
-                        cropPosY = 0;
-                      } else if (cropPosY > imageHeight - cropSize) {
-                        cropPosY = imageHeight - cropSize;
-                      }
-
-                      dragPosX = updatePos.dx;
-                      dragPosY = updatePos.dy;
-                    });
-                  },
-                  onScaleEnd: (details) {
-                    setState(() {
-                      isReSizing = false;
-                    });
-                  },
-                  child: Container(
-                    width: cropSize,
-                    height: cropSize,
-                    color: Colors.transparent,
-                  ),
-                ),
-              ),
-              /// Top Left Vertex
-              Positioned(
-                top: cropPosY,
-                left: cropPosX,
-                child: GestureDetector(
-                  onScaleStart: (details){
-                    setState(() {
-                      isReSizing = true;
-                      sizePosX = details.focalPoint.dx;
-                      sizePosY = details.focalPoint.dy;
-                    });
-                  },
-                  onScaleUpdate: (details){
-                    double updatePosX = details.focalPoint.dx;
-                    double updatePosY = details.focalPoint.dy;
-
-                    double diffX = sizePosX-updatePosX;
-                    double diffY = sizePosY-updatePosY;
-                    double diff = diffX.abs() > diffY.abs() ? diffX : diffY;
-
-                    setState(() {
-                      sizePosX = updatePosX;
-                      sizePosY = updatePosY;
-                      if(cropPosX-diff<0 || cropPosX-diff>imageWidth){
-                        return;
-                      } else if(cropPosY-diff<0 || cropPosY-diff>imageHeight){
-                        return;
-                      } else if(cropSize+diff<50){
-                        return;
-                      } else if (cropSize+diff>min(imageWidth, imageHeight)){
-                        return;
-                      }
-                      cropSize = cropSize+diff;
-                      cropPosX -= diff;
-                      cropPosY -= diff;
-                    });
-                  },
-                  onScaleEnd: (details){
-                    setState(() {
-                      isReSizing = false;
-                    });
-                  },
-                  child: Container(
-                    width: vertexSize,
-                    height: vertexSize,
-                    color: Colors.transparent,
-                  ),
-                ),
-              ),
-              /// Top Right Vertex
-              Positioned(
-                top: cropPosY,
-                left: cropPosX+cropSize-vertexSize,
-                child: GestureDetector(
-                  onScaleStart: (details){
-                    setState(() {
-                      isReSizing = true;
-                      sizePosX = details.focalPoint.dx;
-                      sizePosY = details.focalPoint.dy;
-                    });
-                  },
-                  onScaleUpdate: (details){
-                    double updatePosX = details.focalPoint.dx;
-                    double updatePosY = details.focalPoint.dy;
-
-                    double diffX = sizePosX-updatePosX;
-                    double diffY = sizePosY-updatePosY;
-                    double diff = diffX.abs() > diffY.abs() ? diffX : diffY;
-
-                    double newCropPosY = (diffX>=0 && diffY<0) ? cropPosY+diff.abs() : cropPosY-diff.abs();
-                    double newCropSize = (diffX>=0 && diffY<0) ? cropSize-diff.abs() : cropSize+diff.abs();
-                    setState(() {
-                      sizePosX = updatePosX;
-                      sizePosY = updatePosY;
-                      if(cropPosX+newCropSize<0 || cropPosX+newCropSize>imageWidth){
-                        return;
-                      }
-                      else if(newCropPosY<0 || newCropPosY>imageHeight){
-                        return;
-                      } else if(newCropSize<50){
-                        return;
-                      } else if (newCropSize>min(imageWidth, imageHeight)){
-                        return;
-                      }
-                      cropSize = newCropSize;
-                      cropPosY = newCropPosY;
-                    });
-                  },
-                  onScaleEnd: (details){
-                    setState(() {
-                      isReSizing = false;
-                    });
-                  },
-                  child: Container(
-                    width: vertexSize,
-                    height: vertexSize,
-                    color: Colors.transparent,
-                  ),
-                ),
-              ),
-              /// Bottom Left Vertex
-              Positioned(
-                top: cropPosY+cropSize-vertexSize,
-                left: cropPosX,
-                child: GestureDetector(
-                  onScaleStart: (details){
-                    setState(() {
-                      isReSizing = true;
-                      sizePosX = details.focalPoint.dx;
-                      sizePosY = details.focalPoint.dy;
-                    });
-                  },
-                  onScaleUpdate: (details){
-                    double updatePosX = details.focalPoint.dx;
-                    double updatePosY = details.focalPoint.dy;
-
-                    double diffX = sizePosX-updatePosX;
-                    double diffY = sizePosY-updatePosY;
-                    double diff = diffX.abs() > diffY.abs() ? diffX.abs() : diffY.abs();
-
-                    /// diffX<0 && diffY>=0 = 사이즈 줄어들 때
-                    double newCropPosX = (diffX<0 && diffY>=0) ? cropPosX+diff : cropPosX-diff;
-                    double newCropSize = (diffX<0 && diffY>=0) ? cropSize-diff : cropSize+diff;
-
-                    setState(() {
-                      sizePosX = updatePosX;
-                      sizePosY = updatePosY;
-                      if(cropPosY+newCropSize>imageHeight){
-                        return;
-                      }
-                      else if(newCropPosX<0 || newCropPosX+newCropSize>imageWidth){
-                        return;
-                      } else if(newCropSize<50){
-                        return;
-                      } else if (newCropSize>min(imageWidth, imageHeight)){
-                        return;
-                      }
-                      cropSize = newCropSize;
-                      cropPosX = newCropPosX;
-                    });
-                  },
-                  onScaleEnd: (details){
-                    setState(() {
-                      isReSizing = false;
-                    });
-                  },
-                  child: Container(
-                    width: vertexSize,
-                    height: vertexSize,
-                    color: Colors.transparent,
-                  ),
-                ),
-              ),
-              /// Bottom Right Vertex
-              Positioned(
-                top: cropPosY+cropSize-vertexSize,
-                left: cropPosX+cropSize-vertexSize,
-                child: GestureDetector(
-                  onScaleStart: (details){
-                    setState(() {
-                      isReSizing = true;
-                      sizePosX = details.focalPoint.dx;
-                      sizePosY = details.focalPoint.dy;
-                    });
-                  },
-                  onScaleUpdate: (details){
-                    double updatePosX = details.focalPoint.dx;
-                    double updatePosY = details.focalPoint.dy;
-
-                    double diffX = sizePosX-updatePosX;
-                    double diffY = sizePosY-updatePosY;
-                    double diff = diffX.abs() > diffY.abs() ? diffX : diffY;
-
-                    /// diff > 0 : size decrease
-                    /// diff < 0 : size increase
-                    double newCropSize = cropSize-diff;
-                    setState(() {
-                      sizePosX = updatePosX;
-                      sizePosY = updatePosY;
-                      if(cropPosX+newCropSize>imageWidth || cropPosY+newCropSize>imageHeight){
-                        return;
-                      } else if(newCropSize<50){
-                        return;
-                      } else if (newCropSize>min(imageWidth, imageHeight)){
-                        return;
-                      }
-                      cropSize = newCropSize;
-                    });
-                  },
-                  onScaleEnd: (details){
-                    setState(() {
-                      isReSizing = false;
-                    });
-                  },
-                  child: Container(
-                    width: vertexSize,
-                    height: vertexSize,
-                    color: Colors.transparent,
-                  ),
-                ),
-              ),
-              if (isReSizing)
-                CustomPaint(
-                  painter: ImageCropGridPainter(
-                    gridW: cropSize,
-                    gridH: cropSize,
-                    posX: cropPosX,
-                    posY: cropPosY,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

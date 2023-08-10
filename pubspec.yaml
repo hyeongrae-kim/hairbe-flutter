@@ -70,6 +70,7 @@ dependencies:
   url_launcher: ^6.1.12
   webview_flutter: ^4.2.2
   package_info_plus: ^4.1.0
+  image_picker: ^1.0.2
 
 dev_dependencies:
   flutter_test:
