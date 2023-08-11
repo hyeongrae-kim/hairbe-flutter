@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'package:flutter_native_image/flutter_native_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/component/camera_guide_dialog.dart';
@@ -12,7 +13,6 @@ import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/view/after_shoot_screen.dart';
-import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
@@ -35,8 +35,7 @@ class CameraScreen extends ConsumerStatefulWidget {
   ConsumerState<CameraScreen> createState() => _CameraScreenState();
 }
 
-class _CameraScreenState extends ConsumerState<CameraScreen>
-    with WidgetsBindingObserver {
+class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBindingObserver {
   List<CameraDescription>? cameras;
   CameraController? controller;
   bool isRotating = false;
@@ -56,7 +55,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     /// initState중에 dialog를 실행하면, widget이 전부 render되지않았는데 실행되어 에러를 일으킬 수 있음.
     /// 이를 막기위해 render 끝나자마자 호출하도록 설정.
     // Call your function to show the dialog with a slight delay
-    if (widget.isReportCamera==true) {
+    if (widget.isReportCamera == true) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         FlutterSecureStorage storage = ref.watch(secureStorageProvider);
         String? date = await storage.read(key: "camera_dialog_date");
@@ -181,9 +180,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
     return Stack(
       children: [
-        if (!isRotating &&
-            controller != null &&
-            controller!.value.isInitialized)
+        if (!isRotating && controller != null && controller!.value.isInitialized)
           Positioned(
             top: 0,
             child: SizedBox(
@@ -191,14 +188,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               child: CameraPreview(controller!),
             ),
           ),
-        if (!isRotating &&
-            controller != null &&
-            controller!.value.isInitialized &&
-            widget.isReportCamera==true)
+        if (!isRotating && controller != null && controller!.value.isInitialized && widget.isReportCamera == true)
           Positioned(
-            top: screenH * 0.75 > ovalH
-                ? (screenH * 0.75 - ovalH) / 2
-                : screenH * 0.125,
+            top: screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125,
             left: screenW * 0.23,
             child: Container(
               width: ovalW,
@@ -299,23 +291,36 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     );
   }
 
-  void moveNextPage(File imgFile) async {
-    double imgWidth = 0;
-    double imgHeight = 0;
-    if(widget.isEditorCamera==true){
+  void moveNextPage(File imgFile, double screenW, double screenH) async {
+    double originImgWidth = 0;
+    double originImgHeight = 0;
+    if (widget.isEditorCamera == true) {
       var decodedImage = await decodeImageFromList(imgFile.readAsBytesSync());
-      imgWidth = decodedImage.width.toDouble();
-      imgHeight = decodedImage.height.toDouble();
+      originImgWidth = decodedImage.width.toDouble();
+      originImgHeight = decodedImage.height.toDouble();
+
+      imgFile = await FlutterNativeImage.cropImage(
+        imgFile.path,
+        0, // x pos
+        0, // y pos
+        originImgWidth.toInt(), // 자를 너비
+        (screenH * 0.75 * (originImgWidth / screenW)).toInt(), // 자를 높이
+      );
+
+      originImgHeight = originImgHeight * 0.75;
     }
-    if(context.mounted){
+
+    if (context.mounted) {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) {
-            if(widget.isReportCamera==true){
+            if (widget.isReportCamera == true) {
               return AfterShootScreen(imgFile: imgFile);
-            } else if(widget.isEditorCamera==true){
-              return ImageCropScreen(imgFile: imgFile, imgWidth: imgWidth, imgHeight: imgHeight,);
-            } else{
+            } else if (widget.isEditorCamera == true) {
+              return ImageCropScreen(
+                imgFile: imgFile,
+              );
+            } else {
               return const ErrorScreen(errorText: '카메라 오류');
             }
           },
@@ -369,15 +374,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       }
       if (currentCameraIndex == 1) {
         img.Image flippedImage = img.flipHorizontal(image);
-        File flippedFile =
-            await originFile.writeAsBytes(img.encodeJpg(flippedImage));
+        File flippedFile = await originFile.writeAsBytes(img.encodeJpg(flippedImage));
         setState(() {
           isRotating = false;
         });
-        moveNextPage(flippedFile);
+        moveNextPage(flippedFile, screenW, screenH);
       } else {
         File imgFile = await originFile.writeAsBytes(img.encodeJpg(image));
-        moveNextPage(File(imgFile.path));
+        moveNextPage(File(imgFile.path), screenW, screenH);
       }
     } catch (e) {
       setState(() {

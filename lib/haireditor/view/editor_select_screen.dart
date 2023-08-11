@@ -56,7 +56,7 @@ class EditorSelectScreen extends StatelessWidget {
                   ),
                   builder: (BuildContext context) {
                     return SizedBox(
-                      height: 34+68*2,
+                      height: 34 + 68 * 2,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -68,16 +68,14 @@ class EditorSelectScreen extends StatelessWidget {
                                 await [Permission.camera].request();
                                 bool isCameraAccepted = await Permission.camera.isGranted;
                                 if (isCameraAccepted) {
-                                  if(context.mounted) moveCameraPage(context);
-
+                                  if (context.mounted) moveCameraPage(context);
                                 } else {
-                                  if(context.mounted) showPermissionDialog(context, '사진 촬영');
+                                  if (context.mounted) showPermissionDialog(context, '사진 촬영');
                                 }
                               } else if (checkStatus.isPermanentlyDenied) {
-                                if(context.mounted) showPermissionDialog(context, '사진 촬영');
-
+                                if (context.mounted) showPermissionDialog(context, '사진 촬영');
                               } else {
-                                if(context.mounted) moveCameraPage(context);
+                                if (context.mounted) moveCameraPage(context);
                               }
                             },
                             child: CustomTextButton(
@@ -93,32 +91,34 @@ class EditorSelectScreen extends StatelessWidget {
                           GestureDetector(
                             onTap: () async {
                               var checkStatus = await Permission.photos.status;
-                              if(checkStatus.isDenied){
+                              if (checkStatus.isDenied) {
                                 await [Permission.photos].request();
                                 bool isPhotoAccepted = await Permission.photos.isGranted;
                                 if (!isPhotoAccepted) {
-                                  if(context.mounted) showPermissionDialog(context, '앨범 접근');
+                                  if (context.mounted) showPermissionDialog(context, '앨범 접근');
                                 }
-                              }else if (checkStatus.isPermanentlyDenied) {
-                                if(context.mounted) showPermissionDialog(context, '앨범 접근');
+                              } else if (checkStatus.isPermanentlyDenied) {
+                                if (context.mounted) showPermissionDialog(context, '앨범 접근');
                               }
                               final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-                              if(image!=null){
+                              if (image != null) {
                                 File imgFile = File(image.path);
                                 var decodedImage = await decodeImageFromList(imgFile.readAsBytesSync());
 
                                 double imgWidth = decodedImage.width.toDouble();
                                 double imgHeight = decodedImage.height.toDouble();
-                                if(context.mounted){
+                                if (context.mounted) {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (context) {
-                                        return ImageCropScreen(imgFile: imgFile, imgWidth: imgWidth, imgHeight: imgHeight,);
+                                        return ImageCropScreen(
+                                          imgFile: imgFile,
+                                        );
                                       },
                                     ),
                                   );
                                 }
-                              } else{
+                              } else {
                                 return;
                               }
                             },
@@ -196,7 +196,7 @@ class EditorSelectScreen extends StatelessWidget {
     );
   }
 
-  void moveCameraPage(BuildContext context){
+  void moveCameraPage(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) {
@@ -221,8 +221,7 @@ class EditorAnimationCard extends StatefulWidget {
   State<EditorAnimationCard> createState() => _EditorAnimationCardState();
 }
 
-class _EditorAnimationCardState extends State<EditorAnimationCard>
-    with TickerProviderStateMixin {
+class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     duration: const Duration(seconds: 2),
     vsync: this,
@@ -295,8 +294,7 @@ class _EditorAnimationCardState extends State<EditorAnimationCard>
                     ),
                   ),
                   TextSpan(
-                    text:
-                        '풀뱅? 사이드뱅? 나에게는 어떤 앞머리가 어울릴지 헤어비의 AI 앞머리 스타일링을 통해 확인해보세요!',
+                    text: '풀뱅? 사이드뱅? 나에게는 어떤 앞머리가 어울릴지 헤어비의 AI 앞머리 스타일링을 통해 확인해보세요!',
                     style: TextStyle(
                       fontFamily: 'Noto Sans',
                       fontSize: 13.0,

@@ -171,28 +171,13 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                 children: [
                   circleCheck(UniqueKey(), 25.0, essentialCheck),
                   const SizedBox(width: 10.0),
-                  RichText(
-                    text: const TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '[필수] ',
-                          style: TextStyle(
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.red,
-                            fontFamily: 'NotoSans',
-                          ),
-                        ),
-                        TextSpan(
-                          text: '개인정보 수집 및 허용',
-                          style: TextStyle(
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black,
-                            fontFamily: 'NotoSans',
-                          ),
-                        ),
-                      ],
+                  const Text(
+                    '[필수] 개인정보 수집 및 허용',
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                      fontSize: 13.0,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'NotoSans',
                     ),
                   ),
                 ],

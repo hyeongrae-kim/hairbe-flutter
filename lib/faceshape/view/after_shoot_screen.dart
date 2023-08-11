@@ -147,7 +147,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
 
     File cheekTmp = await FlutterNativeImage.cropImage(
         widget.imgFile.path, 0, (spaceH * (width / screenW)).toInt(), width, (ovalH * (width / screenW)).toInt());
-    File? cheekImageFile = await fixeImageRotate(cheekTmp);
+    File? cheekImageFile = await fixImageRotate(cheekTmp);
     if (cheekImageFile != null) {
       ref.read(faceFromUserProvider.notifier).changeCheekImageFile(cheekImageFile);
     } else {
@@ -162,7 +162,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
         ((spaceH + ovalH / 2) * (width / screenW)).toInt(), // 0.375
         width,
         (ovalH / 2 * (width / screenW)).toInt()); // 0.18
-    File? chinImageFile = await fixeImageRotate(chinTmp);
+    File? chinImageFile = await fixImageRotate(chinTmp);
     if (chinImageFile != null) {
       ref.read(faceFromUserProvider.notifier).changeChinImageFile(chinImageFile);
     } else {
@@ -200,7 +200,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
     );
   }
 
-  Future<File?> fixeImageRotate(File image) async {
+  Future<File?> fixImageRotate(File image) async {
     File fixedImageFile = image;
 
     Uint8List imageBytes = await image.readAsBytes();
