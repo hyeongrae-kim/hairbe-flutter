@@ -2,8 +2,10 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_native_image/flutter_native_image.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
 
 class ImageCropScreen extends StatefulWidget {
   final File imgFile;
@@ -25,17 +27,23 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
   late double imgHeight;
   late double imgRatio;
 
-  /// cropPosX = crop grid의 좌표
+  /// cropPos = crop grid의 좌표
   late double cropPosX;
   late double cropPosY;
 
   /// cropSize = crop grid의 width==height 길이
   late double cropSize;
 
+  /// dragPos = crop grid 위치 조절 시 이동 시작 좌표
   late double dragPosX;
   late double dragPosY;
+
+  /// sizePos = crop grid 사이즈 조절 시 이동 시작 좌표
   late double sizePosX;
   late double sizePosY;
+
+  late Size topWidgetSize;
+  late Size bottomWidgetSize;
 
   bool isReSizing = false;
   bool initLoading = true;
@@ -78,9 +86,9 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
 
     double originImgWidth = decodedImage.width.toDouble();
     double originImgHeight = decodedImage.height.toDouble();
-    double maxHeight = screenH - (size1.height + size2.height + padTop + padBottom);
+    double maxHeight = screenH - (size1.height + size2.height + padTop + padBottom + 32.0);
 
-    double newWidth = screenW - 48;
+    double newWidth = screenW-48;
     double ratio = newWidth / originImgWidth;
     double newHeight = originImgHeight * (ratio);
 
@@ -91,6 +99,8 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     }
 
     setState(() {
+      topWidgetSize = size1;
+      bottomWidgetSize = size2;
       imgWidth = newWidth;
       imgHeight = newHeight;
       imgRatio = ratio;
@@ -120,70 +130,92 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
       child: SafeArea(
         bottom: true,
         top: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                key: key1,
-                child: const Text(
-                  '1:1 비율로\n사진을 잘라주세요!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 17.0,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              if(initLoading)
-                Center(child: CircularProgressIndicator(),),
-              if(!initLoading)
-                renderImg(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                key: key2,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 24.0,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const Text(
-                    '자르기',
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Column(
+              children: [
+                const SizedBox(height: 32.0),
+                Container(
+                  key: key1,
+                  child: const Text(
+                    '1:1 비율로\n사진을 잘라주세요!',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 17.0,
                       fontWeight: FontWeight.w400,
                       color: Colors.white,
                     ),
                   ),
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.check_rounded,
-                      size: 24.0,
-                      color: Colors.white,
-                    ),
+                ),
+              ],
+            ),
+            if(initLoading)
+              const Center(child: CircularProgressIndicator(),),
+            if(!initLoading)
+              renderImg(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              key: key2,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 24.0,
+                    color: Colors.white,
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+                const Text(
+                  '자르기',
+                  style: TextStyle(
+                    fontSize: 17.0,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white,
+                  ),
+                ),
+                IconButton(
+                  onPressed: () async {
+                    File cropImgFile;
+
+                    cropImgFile = await FlutterNativeImage.cropImage(
+                      widget.imgFile.path,
+                      cropPosX~/imgRatio, // x pos
+                      cropPosY~/imgRatio, // y pos
+                        cropSize~/imgRatio, // 자를 너비
+                      cropSize~/imgRatio, // 자를 높이
+                    );
+
+                    if(context.mounted){
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return BangEditScreen(imgFile: cropImgFile);
+                          },
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(
+                    Icons.check_rounded,
+                    size: 24.0,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget renderImg(){
-    const double vertexSize = 15.0;
+    const double vertexSize = 20.0;
 
     return SizedBox(
       width: imgWidth,
@@ -402,55 +434,56 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
               ),
             ),
           ),
-
           /// Bottom Right Vertex
-          Positioned(
-            top: cropPosY + cropSize - vertexSize,
-            left: cropPosX + cropSize - vertexSize,
-            child: GestureDetector(
-              onScaleStart: (details) {
-                setState(() {
-                  isReSizing = true;
-                  sizePosX = details.focalPoint.dx;
-                  sizePosY = details.focalPoint.dy;
-                });
-              },
-              onScaleUpdate: (details) {
-                double updatePosX = details.focalPoint.dx;
-                double updatePosY = details.focalPoint.dy;
+          if(!initLoading)
+            Positioned(
+              top: cropPosY + cropSize-vertexSize,
+              left: cropPosX + cropSize-vertexSize,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onScaleStart: (details) {
+                  setState(() {
+                    isReSizing = true;
+                    sizePosX = details.focalPoint.dx;
+                    sizePosY = details.focalPoint.dy;
+                  });
+                },
+                onScaleUpdate: (details) {
+                  double updatePosX = details.focalPoint.dx;
+                  double updatePosY = details.focalPoint.dy;
 
-                double diffX = sizePosX - updatePosX;
-                double diffY = sizePosY - updatePosY;
-                double diff = diffX.abs() > diffY.abs() ? diffX : diffY;
+                  double diffX = sizePosX - updatePosX;
+                  double diffY = sizePosY - updatePosY;
+                  double diff = diffX.abs() > diffY.abs() ? diffX : diffY;
 
-                /// diff > 0 : size decrease
-                /// diff < 0 : size increase
-                double newCropSize = cropSize - diff;
-                setState(() {
-                  sizePosX = updatePosX;
-                  sizePosY = updatePosY;
-                  if (cropPosX + newCropSize > imgWidth || cropPosY + newCropSize > imgHeight) {
-                    return;
-                  } else if (newCropSize < 50) {
-                    return;
-                  } else if (newCropSize > min(imgWidth, imgHeight)) {
-                    return;
-                  }
-                  cropSize = newCropSize;
-                });
-              },
-              onScaleEnd: (details) {
-                setState(() {
-                  isReSizing = false;
-                });
-              },
-              child: Container(
-                width: vertexSize,
-                height: vertexSize,
-                color: Colors.transparent,
+                  /// diff > 0 : size decrease
+                  /// diff < 0 : size increase
+                  double newCropSize = cropSize - diff;
+                  setState(() {
+                    sizePosX = updatePosX;
+                    sizePosY = updatePosY;
+                    if (cropPosX + newCropSize > imgWidth || cropPosY + newCropSize > imgHeight) {
+                      return;
+                    } else if (newCropSize < 50) {
+                      return;
+                    } else if (newCropSize > min(imgWidth, imgHeight)) {
+                      return;
+                    }
+                    cropSize = newCropSize;
+                  });
+                },
+                onScaleEnd: (details) {
+                  setState(() {
+                    isReSizing = false;
+                  });
+                },
+                child: Container(
+                  width: vertexSize,
+                  height: vertexSize,
+                  color: Colors.transparent,
+                ),
               ),
             ),
-          ),
           if (isReSizing)
             CustomPaint(
               painter: ImageCropGridPainter(

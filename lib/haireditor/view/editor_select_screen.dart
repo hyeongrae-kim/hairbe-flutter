@@ -27,7 +27,7 @@ class EditorSelectScreen extends StatelessWidget {
           'AI 헤어 스타일 체험',
           style: TextStyle(
             fontSize: 17.0,
-            fontWeight: FontWeight.w400,
+            fontWeight: FontWeight.w500,
             color: Colors.black,
           ),
         ),
@@ -132,22 +132,6 @@ class EditorSelectScreen extends StatelessWidget {
                               rightIconColor: Colors.black,
                             ),
                           ),
-                          // const SizedBox(height: 10.0),
-                          // GestureDetector(
-                          //   onTap: (){
-                          //     Navigator.of(context).pop();
-                          //   },
-                          //   child: CustomTextButton(
-                          //     buttonName: '취소',
-                          //     buttonColor: Colors.white,
-                          //     fontSize: 17.0,
-                          //     width: screenW - 44,
-                          //     height: 68.0,
-                          //     fontColor: Colors.black,
-                          //     offRightDirection: true,
-                          //     iconSize: 0,
-                          //   ),
-                          // ),
                           const SizedBox(height: 24.0),
                         ],
                       ),
