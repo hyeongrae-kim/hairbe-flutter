@@ -4,12 +4,12 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:image/image.dart' as img;
 
-
-class BangEditScreen extends StatefulWidget {
+class BangEditScreen extends ConsumerStatefulWidget {
   final File imgFile;
   final int originUserImgWidth;
   final int originUserImgHeight;
@@ -24,10 +24,10 @@ class BangEditScreen extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<BangEditScreen> createState() => _BangEditScreenState();
+  ConsumerState<BangEditScreen> createState() => _BangEditScreenState();
 }
 
-class _BangEditScreenState extends State<BangEditScreen> with TickerProviderStateMixin {
+class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProviderStateMixin {
   // final TransformationController _transformationController = TransformationController();
 
   /// Bang Type Select Row
@@ -51,9 +51,6 @@ class _BangEditScreenState extends State<BangEditScreen> with TickerProviderStat
   late Offset bangImgCenter = Offset.zero;
   late Offset bangImgPastOffset;
 
-  /// 사람 얼굴 위에 앞머리 스티커 붙인 이미지
-  late Uint8List userInteractionImage;
-
   double bangImgAngle = 0;
 
   /// 선택된 img asset path
@@ -70,8 +67,6 @@ class _BangEditScreenState extends State<BangEditScreen> with TickerProviderStat
 
   bool isLoading = false;
   bool isResult = false;
-
-  bool _showDialog = false;
 
   @override
   void initState() {
@@ -99,71 +94,23 @@ class _BangEditScreenState extends State<BangEditScreen> with TickerProviderStat
     // var bottomRightPosX = radius*cos(bangImgAngle+initialAngle+pi) + bangImgCenter.dx+space;
 
     Widget renderMainImage() {
-      if (isResult && !isLoading) {
-        return ShowResult(userInteractionImage: userInteractionImage, width: screenW, height: screenW);
-      } else {
-        return GestureDetector(
-          onTap: () {
-            setState(() {
-              toggleBangImg = false;
-            });
-          },
-          child: SizedBox(
-            width: screenW,
-            height: screenW,
-            child: Stack(
-              children: [
-                Image.file(widget.imgFile),
-                if (selectedImage != null) hairSample(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
-                // Positioned(top: leftTopPosY, left: leftTopPosX, child: Container(width: 5.0, height: 5.0, color: Colors.blue,),),
-                // Positioned(top: bangImgCenter.dy, left: bangImgCenter.dx, child: Container(color: Colors.yellow,width: 5.0, height: 5.0,),),
-              ],
-            ),
+      return GestureDetector(
+        onTap: () {
+          setState(() {
+            toggleBangImg = false;
+          });
+        },
+        child: SizedBox(
+          width: screenW,
+          height: screenW,
+          child: Stack(
+            children: [
+              Image.file(widget.imgFile),
+              if (selectedImage != null) hairSample(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
+              // Positioned(top: leftTopPosY, left: leftTopPosX, child: Container(width: 5.0, height: 5.0, color: Colors.blue,),),
+              // Positioned(top: bangImgCenter.dy, left: bangImgCenter.dx, child: Container(color: Colors.yellow,width: 5.0, height: 5.0,),),
+            ],
           ),
-        );
-      }
-    }
-
-    void _showSaveDialog() {
-      setState(() {
-        _showDialog = true;
-      });
-
-      // Wait for a certain duration before hiding the dialog
-      Future.delayed(Duration(seconds: 2), () {
-        setState(() {
-          _showDialog = false;
-        });
-      });
-    }
-
-    Widget saveDialog() {
-      return Container(
-        width: 128.0,
-        height: 40.0,
-        decoration: BoxDecoration(
-          color: PRIMARY_BLUE.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(16.0),
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.check_circle_outline_rounded,
-              color: Colors.white,
-              size: 17.0,
-            ),
-            SizedBox(width: 10.0),
-            Text(
-              '저장완료!',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 13.0,
-                fontWeight: FontWeight.w400,
-              ),
-            )
-          ],
         ),
       );
     }
@@ -184,381 +131,287 @@ class _BangEditScreenState extends State<BangEditScreen> with TickerProviderStat
             size: 24.0,
           ),
         ),
-        actions: isResult
-            ? [
-                IconButton(
-                  onPressed: () {
-                    setState(() {
-                      _showSaveDialog();
-                    });
-                  },
-                  icon: const Icon(
-                    Icons.save_alt_rounded,
-                    color: Colors.white,
-                    size: 28.0,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(
-                    Icons.link_rounded,
-                    color: Colors.white,
-                    size: 28.0,
-                  ),
-                ),
-              ]
-            : null,
       ),
-      child: Stack(
-        children: [
-          SafeArea(
-            bottom: true,
-            top: true,
-            left: false,
-            right: false,
-            child: Column(
-              children: [
-                const SizedBox(height: 10.0),
-                // /// Image Edit 영역
-                // if (!isResult)
-                //   GestureDetector(
-                //     onTap: () {
-                //       setState(() {
-                //         toggleBangImg = false;
-                //       });
-                //     },
-                //     child: SizedBox(
-                //       width: screenW,
-                //       height: screenW,
-                //       child: Stack(
-                //         children: [
-                //           Image.file(widget.imgFile),
-                //           if (selectedImage != null) hairSample(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
-                //           // Positioned(top: leftTopPosY, left: leftTopPosX, child: Container(width: 5.0, height: 5.0, color: Colors.blue,),),
-                //           // Positioned(top: bangImgCenter.dy, left: bangImgCenter.dx, child: Container(color: Colors.yellow,width: 5.0, height: 5.0,),),
-                //         ],
-                //       ),
-                //     ),
-                //   ),
-                // AnimatedCrossFade(
-                //   firstChild: GestureDetector(
-                //     onTap: () {
-                //       setState(() {
-                //         toggleBangImg = false;
-                //       });
-                //     },
-                //     child: SizedBox(
-                //       width: screenW,
-                //       height: screenW,
-                //       child: Stack(
-                //         children: [
-                //           Image.file(widget.imgFile),
-                //           if (selectedImage != null) hairSample(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
-                //           // Positioned(top: leftTopPosY, left: leftTopPosX, child: Container(width: 5.0, height: 5.0, color: Colors.blue,),),
-                //           // Positioned(top: bangImgCenter.dy, left: bangImgCenter.dx, child: Container(color: Colors.yellow,width: 5.0, height: 5.0,),),
-                //         ],
-                //       ),
-                //     ),
-                //   ),
-                //   secondChild: SizedBox(
-                //     width: screenW,
-                //     height: screenW,
-                //     child: Image.asset('asset/img/bang_result_sample.png', fit: BoxFit.fitWidth,),
-                //   ),
-                //   firstCurve: Curves.,
-                //   secondCurve: Curves.easeIn,
-                //   crossFadeState: isResult ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-                //   duration: const Duration(seconds: 1),
-                // ),
-                renderMainImage(),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 15.0),
+      child: SafeArea(
+        bottom: true,
+        top: true,
+        left: false,
+        right: false,
+        child: Column(
+          children: [
+            const SizedBox(height: 10.0),
+            renderMainImage(),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 15.0),
 
-                        /// Bang Type Select 영역
-                        SizedBox(
-                          height: 35.0,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: ListView.separated(
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: bangType.length,
-                                  itemBuilder: (BuildContext context, int index) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
-                                            alignment: 0.5, duration: const Duration(milliseconds: 350));
-                                        setState(() {
-                                          selectTypeIdx = index;
-                                        });
-                                      },
-                                      child: Container(
-                                        key: typeGlobalKeys[index],
-                                        decoration: index == selectTypeIdx
-                                            ? BoxDecoration(
-                                                color: PRIMARY_BLUE,
-                                                borderRadius: BorderRadius.circular(24.0),
-                                              )
-                                            : null,
-                                        child: Center(
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                                            child: Text(
-                                              bangType[index],
-                                              style: TextStyle(
-                                                fontSize: 15.0,
-                                                fontWeight: FontWeight.w500,
-                                                color: index == selectTypeIdx ? Colors.white : DARK_GREY,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
+                    /// Bang Type Select 영역
+                    SizedBox(
+                      height: 35.0,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              scrollDirection: Axis.horizontal,
+                              itemCount: bangType.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                return GestureDetector(
+                                  onTap: () {
+                                    Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
+                                        alignment: 0.5, duration: const Duration(milliseconds: 350));
+                                    setState(() {
+                                      selectTypeIdx = index;
+                                    });
                                   },
-                                  separatorBuilder: (BuildContext context, int index) {
-                                    return const SizedBox(width: 1.0);
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 15.0),
-
-                        /// Bang Images 영역
-                        SizedBox(
-                          height: 120.0,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemBuilder: (BuildContext context, int index) {
-                              return GestureDetector(
-                                onTap: () async {
-                                  Scrollable.ensureVisible(bangsGlobalKeys[index].currentContext!,
-                                      alignment: 0.5, duration: const Duration(milliseconds: 350));
-
-                                  Size size = await getImageSize('asset/img/bang_sample${index + 1}.png');
-                                  double originBangImgWidth = size.width;
-                                  double originBangImgHeight = size.height;
-
-                                  setState(() {
-                                    bangImgOriginWidth = originBangImgWidth;
-                                    bangImgOriginHeight = originBangImgHeight;
-                                    bangImgWidth = screenW / 3;
-                                    bangImgRatio = (screenW / 3) / originBangImgWidth;
-                                    bangImgHeight = originBangImgHeight * bangImgRatio;
-                                    bangImgAngle = 0;
-                                    if (originBangImgHeight * bangImgRatio > screenW) {
-                                      bangImgHeight = screenW / 3;
-                                      bangImgRatio = (screenW / 3) / originBangImgHeight;
-                                      bangImgWidth = originBangImgWidth * bangImgRatio;
-                                    }
-
-                                    selectImgIdx = index;
-                                    selectedImage = 'asset/img/bang_sample${index + 1}.png';
-                                    bangImgPosition = Offset(screenW / 3, screenW / 3);
-                                    toggleBangImg = true;
-                                  });
-                                },
-                                child: Container(
-                                  width: 90.0,
-                                  height: 120.0,
-                                  key: bangsGlobalKeys[index],
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(4.0),
-                                  ),
-                                  child: Stack(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(4.0),
-                                        child: Image.asset(
-                                          'asset/img/bang_card${index + 1}.jpeg',
-                                          fit: BoxFit.fitHeight,
-                                        ),
-                                      ),
-                                      Positioned(
-                                        bottom: 0,
-                                        child: Container(
-                                          width: 90.0,
-                                          height: 24.0,
-                                          decoration: BoxDecoration(
-                                            color: bangCardColor[index],
-                                            borderRadius: const BorderRadius.only(
-                                              bottomRight: Radius.circular(4.0),
-                                              bottomLeft: Radius.circular(4.0),
-                                            ),
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              bangCardName[index],
-                                              textAlign: TextAlign.center,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12.0,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
+                                  child: Container(
+                                    key: typeGlobalKeys[index],
+                                    decoration: index == selectTypeIdx
+                                        ? BoxDecoration(
+                                            color: PRIMARY_BLUE,
+                                            borderRadius: BorderRadius.circular(24.0),
+                                          )
+                                        : null,
+                                    child: Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                                        child: Text(
+                                          bangType[index],
+                                          style: TextStyle(
+                                            fontSize: 15.0,
+                                            fontWeight: FontWeight.w500,
+                                            color: index == selectTypeIdx ? Colors.white : DARK_GREY,
                                           ),
                                         ),
                                       ),
-                                      if (selectImgIdx == index)
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            color: PRIMARY_BLUE.withOpacity(0.5),
-                                            borderRadius: BorderRadius.circular(4.0),
-                                          ),
-                                          child: const Center(
-                                            child: Icon(
-                                              Icons.check_rounded,
-                                              size: 24.0,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
-                            separatorBuilder: (BuildContext context, int index) {
-                              return const SizedBox(width: 10.0);
-                            },
-                            itemCount: 5,
-                          ),
-                        ),
-                        const SizedBox(height: 5.0),
-                        Expanded(child: Container()),
-                        Row(
-                          children: [
-                            TextButton(
-                              onPressed: () {},
-                              child: const Text(
-                                '앨범',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17.0,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Container(),
-                            ),
-                            TextButton(
-                              onPressed: () async {
-                                if (selectedImage == null) {
-                                  return;
-                                }
-                                setState(() {
-                                  toggleBangImg = false;
-                                  selectImgIdx = -1;
-                                  isLoading = true;
-                                });
-                                await Future.delayed(const Duration(seconds: 4));
-
-                                final ByteData data = await rootBundle.load(selectedImage!);
-                                img.Image? bangImageMemory = img.decodeImage(data.buffer.asUint8List());
-                                img.Image? userImageMemory = img.decodeImage(widget.imgFile.readAsBytesSync());
-                                if (bangImageMemory == null || userImageMemory == null) {
-                                  /// Todo: error 처리하기
-                                  return;
-                                }
-
-                                /// calculate ratio
-                                double ratio = widget.originUserImgWidth / screenW;
-
-                                /// rotate
-                                double degree = bangImgAngle * (180 / pi);
-                                img.Image bangRotateImageMemory = img.copyRotate(bangImageMemory, angle: degree);
-
-                                /// image를 rotate를 하고 나면 width, height에 오차가 발생함. 이를 해결하기 위해 만듬.
-                                double tmpPosX = bangImgWidth - bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth);
-                                double tmpPosY = bangImgHeight - bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight);
-
-                                /// 흰 바탕에 앞머리만 있는 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
-                                img.Image diffusionImage = img.Image(
-                                  width: widget.originUserImgWidth,
-                                  height: widget.originUserImgHeight,
                                 );
-                                img.fill(diffusionImage, color: img.ColorFloat32.rgb(255, 255, 255));
-                                img.compositeImage(
-                                  diffusionImage,
-                                  bangRotateImageMemory,
-                                  dstW: ((bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio).toInt(), // strokeSize/2 *2
-                                  dstH: ((bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio).toInt(),
-                                  dstX: ((bangImgPosition.dx + tmpPosX / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
-                                  dstY: ((bangImgPosition.dy + tmpPosY / 2 + 14) * ratio).toInt(),
-                                );
-
-                                final originalImg = img.encodeJpg(userImageMemory);
-
-                                /// 기존 이미지에 앞머리를 합체한 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
-                                img.compositeImage(
-                                  userImageMemory,
-                                  bangRotateImageMemory,
-                                  dstW: ((bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio).toInt(), // strokeSize/2 *2
-                                  dstH: ((bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio).toInt(),
-                                  dstX: ((bangImgPosition.dx + tmpPosX / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
-                                  dstY: ((bangImgPosition.dy + tmpPosY / 2 + 14) * ratio).toInt(),
-                                );
-
-                                final cannyImg = img.encodeJpg(diffusionImage);
-                                final maskImg = img.encodeJpg(userImageMemory);
-
-                                setState(() {
-                                  /// 기존 사진에 앞머리 병합한 사진
-                                  userInteractionImage = img.encodeJpg(userImageMemory);
-                                  isLoading = false;
-                                  isResult = true;
-                                });
-
-                                // if (context.mounted) {
-                                //   Navigator.of(context).push(
-                                //     MaterialPageRoute(
-                                //       builder: (context) {
-                                //         return EditResultScreen(
-                                //           resultImgFile: onlyBangImage,
-                                //         );
-                                //       },
-                                //     ),
-                                //   );
-                                // }
                               },
-                              child: const Text(
-                                '생성',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17.0,
-                                  fontWeight: FontWeight.w400,
-                                ),
+                              separatorBuilder: (BuildContext context, int index) {
+                                return const SizedBox(width: 1.0);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 15.0),
+
+                    /// Bang Images 영역
+                    SizedBox(
+                      height: 120.0,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemBuilder: (BuildContext context, int index) {
+                          return GestureDetector(
+                            onTap: () async {
+                              Scrollable.ensureVisible(bangsGlobalKeys[index].currentContext!,
+                                  alignment: 0.5, duration: const Duration(milliseconds: 350));
+
+                              Size size = await getImageSize('asset/img/bang_sample${index + 1}.png');
+                              double originBangImgWidth = size.width;
+                              double originBangImgHeight = size.height;
+
+                              setState(() {
+                                bangImgOriginWidth = originBangImgWidth;
+                                bangImgOriginHeight = originBangImgHeight;
+                                bangImgWidth = screenW / 3;
+                                bangImgRatio = (screenW / 3) / originBangImgWidth;
+                                bangImgHeight = originBangImgHeight * bangImgRatio;
+                                bangImgAngle = 0;
+                                if (originBangImgHeight * bangImgRatio > screenW) {
+                                  bangImgHeight = screenW / 3;
+                                  bangImgRatio = (screenW / 3) / originBangImgHeight;
+                                  bangImgWidth = originBangImgWidth * bangImgRatio;
+                                }
+
+                                selectImgIdx = index;
+                                selectedImage = 'asset/img/bang_sample${index + 1}.png';
+                                bangImgPosition = Offset(screenW / 3, screenW / 3);
+                                toggleBangImg = true;
+                              });
+                            },
+                            child: Container(
+                              width: 90.0,
+                              height: 120.0,
+                              key: bangsGlobalKeys[index],
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(4.0),
+                              ),
+                              child: Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4.0),
+                                    child: Image.asset(
+                                      'asset/img/bang_card${index + 1}.jpeg',
+                                      fit: BoxFit.fitHeight,
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: 0,
+                                    child: Container(
+                                      width: 90.0,
+                                      height: 24.0,
+                                      decoration: BoxDecoration(
+                                        color: bangCardColor[index],
+                                        borderRadius: const BorderRadius.only(
+                                          bottomRight: Radius.circular(4.0),
+                                          bottomLeft: Radius.circular(4.0),
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          bangCardName[index],
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12.0,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (selectImgIdx == index)
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: PRIMARY_BLUE.withOpacity(0.5),
+                                        borderRadius: BorderRadius.circular(4.0),
+                                      ),
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.check_rounded,
+                                          size: 24.0,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                          ],
+                          );
+                        },
+                        separatorBuilder: (BuildContext context, int index) {
+                          return const SizedBox(width: 10.0);
+                        },
+                        itemCount: 5,
+                      ),
+                    ),
+                    const SizedBox(height: 5.0),
+                    Expanded(child: Container()),
+                    Row(
+                      children: [
+                        TextButton(
+                          onPressed: () {},
+                          child: const Text(
+                            '앨범',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 17.0,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Container(),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            if (selectedImage == null || isLoading) {
+                              return;
+                            }
+                            setState(() {
+                              toggleBangImg = false;
+                              selectImgIdx = -1;
+                              isLoading = true;
+                            });
+                            final ByteData data = await rootBundle.load(selectedImage!);
+                            img.Image? bangImageMemory = img.decodeImage(data.buffer.asUint8List());
+                            img.Image? userImageMemory = img.decodeImage(widget.imgFile.readAsBytesSync());
+                            if (bangImageMemory == null || userImageMemory == null) {
+                              /// Todo: error 처리하기
+                              return;
+                            }
+
+                            /// calculate ratio
+                            double ratio = widget.originUserImgWidth / screenW;
+
+                            /// rotate
+                            double degree = bangImgAngle * (180 / pi);
+                            img.Image bangRotateImageMemory = img.copyRotate(bangImageMemory, angle: degree);
+
+                            /// image를 rotate를 하고 나면 width, height에 오차가 발생함. 이를 해결하기 위해 만듬.
+                            double tmpPosX = bangImgWidth - bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth);
+                            double tmpPosY = bangImgHeight - bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight);
+
+                            /// 흰 바탕에 앞머리만 있는 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
+                            img.Image diffusionImage = img.Image(
+                              width: widget.originUserImgWidth,
+                              height: widget.originUserImgHeight,
+                            );
+                            img.fill(diffusionImage, color: img.ColorFloat32.rgb(255, 255, 255));
+                            img.compositeImage(
+                              diffusionImage,
+                              bangRotateImageMemory,
+                              dstW: ((bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio).toInt(), // strokeSize/2 *2
+                              dstH: ((bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio).toInt(),
+                              dstX: ((bangImgPosition.dx + tmpPosX / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
+                              dstY: ((bangImgPosition.dy + tmpPosY / 2 + 14) * ratio).toInt(),
+                            );
+
+                            final originalImg = img.encodeJpg(userImageMemory);
+
+                            /// 기존 이미지에 앞머리를 합체한 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
+                            img.compositeImage(
+                              userImageMemory,
+                              bangRotateImageMemory,
+                              dstW: ((bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio).toInt(), // strokeSize/2 *2
+                              dstH: ((bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio).toInt(),
+                              dstX: ((bangImgPosition.dx + tmpPosX / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
+                              dstY: ((bangImgPosition.dy + tmpPosY / 2 + 14) * ratio).toInt(),
+                            );
+
+                            final cannyImg = img.encodeJpg(diffusionImage);
+                            final maskImg = img.encodeJpg(userImageMemory);
+
+                            setState(() {
+                              isLoading = false;
+                            });
+
+                            // if (context.mounted) {
+                            //   Navigator.of(context).push(
+                            //     MaterialPageRoute(
+                            //       builder: (context) {
+                            //         return EditResultScreen(
+                            //           resultImgFile: onlyBangImage,
+                            //         );
+                            //       },
+                            //     ),
+                            //   );
+                            // }
+                          },
+                          child: const Text(
+                            '생성',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 17.0,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-          Positioned(
-            top: 24.0,
-            left: screenW / 2 - 64,
-            child: AnimatedOpacity(
-              opacity: _showDialog ? 1.0 : 0.0,
-              duration: Duration(milliseconds: 600,),
-              curve: _showDialog ? Curves.easeIn : Curves.easeOut,
-              child: saveDialog(),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -803,63 +656,17 @@ class _BangEditScreenState extends State<BangEditScreen> with TickerProviderStat
   }
 }
 
-class ShowResult extends StatefulWidget {
-  final Uint8List userInteractionImage;
-  final double width;
-  final double height;
-
-  const ShowResult({
-    required this.userInteractionImage,
-    required this.width,
-    required this.height,
-    Key? key,
-  }) : super(key: key);
+class BangEditer extends StatefulWidget {
+  const BangEditer({Key? key}) : super(key: key);
 
   @override
-  State<ShowResult> createState() => _ShowResultState();
+  State<BangEditer> createState() => _BangEditerState();
 }
 
-class _ShowResultState extends State<ShowResult> with TickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    duration: const Duration(seconds: 2),
-    vsync: this,
-  )..forward();
-
-  late final Animation<double> _animation = CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeIn,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
+class _BangEditerState extends State<BangEditer> {
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        SizedBox(
-          width: widget.width,
-          height: widget.height,
-          child: Image.memory(
-            widget.userInteractionImage,
-            fit: BoxFit.fitWidth,
-          ),
-        ),
-        SizedBox(
-          width: widget.width,
-          height: widget.height,
-          child: FadeTransition(
-            opacity: _animation,
-            child: Image.asset(
-              'asset/img/bang_result_sample1.png',
-              fit: BoxFit.fitWidth,
-            ),
-          ),
-        ),
-      ],
-    );
+    return Container();
   }
 }
+
