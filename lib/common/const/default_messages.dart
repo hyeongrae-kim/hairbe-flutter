@@ -1,0 +1,1 @@
+const SERVER_SAFE_MSG = 'none';

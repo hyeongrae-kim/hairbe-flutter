@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_native_image/flutter_native_image.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
+import 'package:hairbe_front/hairediter/view/bang_edit_screen.dart';
 
 class ImageCropScreen extends StatefulWidget {
   final File imgFile;
@@ -88,7 +88,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     double originImgHeight = decodedImage.height.toDouble();
     double maxHeight = screenH - (size1.height + size2.height + padTop + padBottom + 32.0);
 
-    double newWidth = screenW-48;
+    double newWidth = screenW - 48;
     double ratio = newWidth / originImgWidth;
     double newHeight = originImgHeight * (ratio);
 
@@ -151,10 +151,11 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                 ),
               ],
             ),
-            if(initLoading)
-              const Center(child: CircularProgressIndicator(),),
-            if(!initLoading)
-              renderImg(),
+            if (initLoading)
+              const Center(
+                child: CircularProgressIndicator(),
+              ),
+            if (!initLoading) renderImg(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -184,17 +185,22 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
 
                     cropImgFile = await FlutterNativeImage.cropImage(
                       widget.imgFile.path,
-                      cropPosX~/imgRatio, // x pos
-                      cropPosY~/imgRatio, // y pos
-                        cropSize~/imgRatio, // 자를 너비
-                      cropSize~/imgRatio, // 자를 높이
+                      cropPosX ~/ imgRatio, // x pos
+                      cropPosY ~/ imgRatio, // y pos
+                      cropSize ~/ imgRatio, // 자를 너비
+                      cropSize ~/ imgRatio, // 자를 높이
                     );
 
-                    if(context.mounted){
+                    if (context.mounted) {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) {
-                            return BangEditScreen(imgFile: cropImgFile);
+                            return BangEditScreen(
+                              imgFile: cropImgFile,
+                              originUserImgWidth: cropSize ~/ imgRatio,
+                              originUserImgHeight: cropSize ~/ imgRatio,
+                              userImageRatio: imgRatio,
+                            );
                           },
                         ),
                       );
@@ -214,8 +220,8 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     );
   }
 
-  Widget renderImg(){
-    const double vertexSize = 20.0;
+  Widget renderImg() {
+    const double vertexSize = 25.0;
 
     return SizedBox(
       width: imgWidth,
@@ -434,11 +440,12 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
               ),
             ),
           ),
+
           /// Bottom Right Vertex
-          if(!initLoading)
+          if (!initLoading)
             Positioned(
-              top: cropPosY + cropSize-vertexSize,
-              left: cropPosX + cropSize-vertexSize,
+              top: cropPosY + cropSize - vertexSize,
+              left: cropPosX + cropSize - vertexSize,
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
                 onScaleStart: (details) {

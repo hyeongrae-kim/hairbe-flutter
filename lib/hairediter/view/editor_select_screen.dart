@@ -5,7 +5,7 @@ import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
-import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
+import 'package:hairbe_front/hairediter/view/image_crop_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -142,12 +142,18 @@ class EditorSelectScreen extends StatelessWidget {
               child: const EditorAnimationCard(
                 beforeImgUrl: 'asset/img/bang_editor1.png',
                 afterImgUrl: 'asset/img/bang_editor2.png',
+                title: 'AI 앞머리 생성하기',
+                description: '풀뱅? 사이드뱅? 나에게는 어떤 앞머리가 어울릴지 헤어비의 AI 앞머리 스타일링을 통해 확인해보세요!',
               ),
             ),
             const SizedBox(height: 24.0),
-            EditorCard(),
-            const SizedBox(height: 24.0),
-            EditorCard(),
+            const EditorAnimationCard(
+              beforeImgUrl: 'asset/img/length_editor1.png',
+              afterImgUrl: 'asset/img/length_editor2.png',
+              title: 'AI 기장 조절하기',
+              description: '날씨가 더운데 머리를 단발로 자르는게 좋을까? 기장을 유지하는게 좋을까? 헤어비의 AI 스타일링을 통해 확인하세요!',
+              notLaunch: true,
+            ),
             const SizedBox(height: 36.0),
             const Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -163,7 +169,7 @@ class EditorSelectScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16.0),
                 Text(
-                  '기장, 펌, 염색 등 다양한 스타일 체험을\n준비중에 있어요!',
+                  '레이어드, 펌, 염색 등 다양한 스타일 체험을\n준비중에 있어요!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13.0,
@@ -194,10 +200,16 @@ class EditorSelectScreen extends StatelessWidget {
 class EditorAnimationCard extends StatefulWidget {
   final String beforeImgUrl;
   final String afterImgUrl;
+  final String title;
+  final String description;
+  final bool? notLaunch;
 
   const EditorAnimationCard({
     required this.beforeImgUrl,
     required this.afterImgUrl,
+    required this.title,
+    required this.description,
+    this.notLaunch,
     Key? key,
   }) : super(key: key);
 
@@ -257,18 +269,18 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
             right: 16.0,
             left: 16.0,
             child: RichText(
-              text: const TextSpan(
+              text: TextSpan(
                 children: [
                   TextSpan(
-                    text: 'AI 앞머리 생성하기\n',
-                    style: TextStyle(
+                    text: '${widget.title}\n',
+                    style: const TextStyle(
                       fontFamily: 'Noto Sans',
                       fontWeight: FontWeight.w700,
                       fontSize: 24.0,
                       color: Colors.white,
                     ),
                   ),
-                  TextSpan(
+                  const TextSpan(
                     text: '\n',
                     style: TextStyle(
                       fontFamily: 'Noto Sans',
@@ -278,8 +290,8 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
                     ),
                   ),
                   TextSpan(
-                    text: '풀뱅? 사이드뱅? 나에게는 어떤 앞머리가 어울릴지 헤어비의 AI 앞머리 스타일링을 통해 확인해보세요!',
-                    style: TextStyle(
+                    text: widget.description,
+                    style: const TextStyle(
                       fontFamily: 'Noto Sans',
                       fontSize: 13.0,
                       color: Colors.white,
@@ -290,6 +302,23 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
               ),
             ),
           ),
+          if (widget.notLaunch == true)
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22.0),
+                color: Colors.black.withOpacity(0.5),
+              ),
+              child: const Center(
+                child: Text(
+                  '9월 중 오픈',
+                  style: TextStyle(
+                    color: MID_GREY,
+                    fontSize: 24.0,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -13,7 +13,7 @@ import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/view/after_shoot_screen.dart';
-import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
+import 'package:hairbe_front/hairediter/view/image_crop_screen.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 

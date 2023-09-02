@@ -10,8 +10,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/const/default_messages.dart';
 import 'package:hairbe_front/common/view/root_tab.dart';
+import 'package:hairbe_front/common/view/server_repair_screen.dart';
 import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/hairediter/view/editor_select_screen.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:yaml/yaml.dart';
 
@@ -38,15 +41,10 @@ void initializeNotification() async {
   await FirebaseMessaging.instance.setAutoInitEnabled(true);
 
   if (Platform.isAndroid) {
-    await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(const AndroidNotificationChannel(
-            'high_importance_channel', 'high_importance_notification',
-            importance: Importance.max));
+    await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(
+        const AndroidNotificationChannel('high_importance_channel', 'high_importance_notification', importance: Importance.max));
 
-    await flutterLocalNotificationsPlugin
-        .initialize(const InitializationSettings(
+    await flutterLocalNotificationsPlugin.initialize(const InitializationSettings(
       android: AndroidInitializationSettings("@mipmap/ic_launcher"),
     ));
   } else if (Platform.isIOS) {
@@ -75,9 +73,9 @@ Future<FirebaseOptions> _initializeFirebaseOption() async {
   PackageInfo package = await PackageInfo.fromPlatform();
   const String name = "com.atowner.hairbe";
   return switch (package.packageName) {
-  name => prod.DefaultFirebaseOptions.currentPlatform,
-  "$name.dev" => dev.DefaultFirebaseOptions.currentPlatform,
-  _ => throw UnimplementedError(),
+    name => prod.DefaultFirebaseOptions.currentPlatform,
+    "$name.dev" => dev.DefaultFirebaseOptions.currentPlatform,
+    _ => throw UnimplementedError(),
   };
 }
 
@@ -88,8 +86,7 @@ void main() async {
   // Env.newInstance(BuildType.dev);
 
   /// System ui
-  SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.portraitUp]); // 세로모드만 지원
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]); // 세로모드만 지원
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.white,
   ));
@@ -112,26 +109,30 @@ void main() async {
     };
   }
 
-  /// App version Check
-  bool? isForceUpdate = await checkAppVersion();
+  /// App version and Server Check
+  var (isForceUpdate, serverRepairMessage) = await checkRemoteConfig();
 
   /// Check version and show Update Dialog when app version is lower than minimum version
-  runApp(_App(
-    isForceUpdate: isForceUpdate,
-  ));
+  runApp(
+    _App(
+      isForceUpdate: isForceUpdate,
+      serverRepairMessage: serverRepairMessage,
+    ),
+  );
 }
 
 class _App extends StatelessWidget {
   final bool? isForceUpdate;
+  final String serverRepairMessage;
 
   _App({
     required this.isForceUpdate,
+    required this.serverRepairMessage,
     Key? key,
   }) : super(key: key);
 
   /// GA setting
-  final FirebaseAnalytics? analytics =
-  Env.instance.getType() == BuildType.dev ? null : FirebaseAnalytics.instance;
+  final FirebaseAnalytics? analytics = Env.instance.getType() == BuildType.dev ? null : FirebaseAnalytics.instance;
 
   @override
   Widget build(BuildContext context) {
@@ -147,15 +148,18 @@ class _App extends StatelessWidget {
                 FirebaseAnalyticsObserver(analytics: analytics!),
               ]
             : [],
-        home: RootTab(
-          isForceUpdate: isForceUpdate,
-        ),
+        home: serverRepairMessage != SERVER_SAFE_MSG
+            ? ServerRepairScreen(serverMessage: serverRepairMessage)
+            : RootTab(
+                isForceUpdate: isForceUpdate,
+              ),
       ),
     );
   }
 }
 
-Future<bool?> checkAppVersion() async {
+/// Server 점검 및 App version 확인
+Future<(bool?, String)> checkRemoteConfig() async {
   final remoteConfig = FirebaseRemoteConfig.instance;
 
   /// 가져오기 간격을 최솟값으로 설정. 상시적으로 새로고침
@@ -168,6 +172,11 @@ Future<bool?> checkAppVersion() async {
 
   String minAppVersion = remoteConfig.getString('min_version');
   String latestAppVersion = remoteConfig.getString('latest_version');
+  String serverRepairMessage = remoteConfig.getString('server_repair');
+
+  if (serverRepairMessage != SERVER_SAFE_MSG) {
+    return (null, serverRepairMessage);
+  }
 
   final majorMin = int.parse(minAppVersion[0]);
   final minorMin = int.parse(minAppVersion[2]);
@@ -183,11 +192,11 @@ Future<bool?> checkAppVersion() async {
     var yaml = loadYaml(yamlValue);
     currentVersion = yaml['version'];
   } catch (e) {
-    return null;
+    return (null, SERVER_SAFE_MSG);
   }
 
   if (currentVersion.isEmpty) {
-    return null;
+    return (null, SERVER_SAFE_MSG);
   }
 
   final majorCur = int.parse(currentVersion[0]);
@@ -197,13 +206,13 @@ Future<bool?> checkAppVersion() async {
   /// Force Update 알고리즘
   /// minAppVersion보다 낮으면 무조건 force Update
   /// latestsAppVersion은 x.y.z에서 y부터 다르면 업데이트 알림창 띄우기. z가 달라지는 것은 알림창 띄우지 않음.
-  if(majorMin>majorCur || (majorMin>=majorCur && minorMin>minorCur) || (majorMin>=majorCur && minorMin>=minorCur && patchMin>patchCur)){
+  if (majorMin > majorCur || (majorMin >= majorCur && minorMin > minorCur) || (majorMin >= majorCur && minorMin >= minorCur && patchMin > patchCur)) {
     /// Force Update
-    return true;
-  } else if(majorLatest>majorCur || (majorLatest>=majorCur && minorLatest>minorCur)){
+    return (true, SERVER_SAFE_MSG);
+  } else if (majorLatest > majorCur || (majorLatest >= majorCur && minorLatest > minorCur)) {
     /// Update
-    return false;
+    return (false, SERVER_SAFE_MSG);
   }
 
-  return null;
+  return (null, SERVER_SAFE_MSG);
 }
