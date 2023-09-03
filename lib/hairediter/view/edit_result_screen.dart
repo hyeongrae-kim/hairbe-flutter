@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/hairediter/component/circle_button.dart';
 
 import '../../common/const/colors.dart';
 
 class EditResultScreen extends StatefulWidget {
-  final Uint8List resultImgFile;
-
   const EditResultScreen({
-    required this.resultImgFile,
     Key? key,
   }) : super(key: key);
 
@@ -68,31 +67,85 @@ class _EditResultScreenState extends State<EditResultScreen> {
     final screenW = MediaQuery.of(context).size.width;
 
     return DefaultLayout(
-      backgroundColor: Colors.yellow,
-      appbar: AppBar(),
-      child: Stack(
-        children: [
-          SafeArea(
-            top: true,
-            child: Column(
+      backgroundColor: Colors.white,
+      appbar: AppBar(
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
+        centerTitle: false,
+        leading: IconButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: const Icon(
+            Icons.arrow_back_ios_outlined,
+            color: Colors.black,
+            size: 24.0,
+          ),
+        ),
+      ),
+      child: SafeArea(
+        top: true,
+        bottom: true,
+        child: Column(
+          children: [
+            Stack(
               children: [
-                const SizedBox(height: 10.0),
-                Image.memory(
-                  widget.resultImgFile,
+                Container(width: screenW, height: screenW, color: Colors.grey),
+                Positioned(
+                  top: 24.0,
+                  left: screenW / 2 - 64,
+                  child: AnimatedOpacity(
+                    opacity: showDialog ? 1.0 : 0.0,
+                    duration: const Duration(
+                      milliseconds: 600,
+                    ),
+                    curve: showDialog ? Curves.easeIn : Curves.easeOut,
+                    child: saveDialog(),
+                  ),
                 ),
               ],
             ),
+            const _Buttons(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Buttons extends StatelessWidget {
+  const _Buttons({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          GestureDetector(
+            onTap: (){},
+            child: const CircleButton(
+              buttonSize: 95.0,
+              buttonColor: LIGHT_GREY,
+              iconSize: 40.0,
+              iconColor: Colors.black,
+              icon: Icons.link_rounded,
+              buttonName: '공유',
+              buttonNameColor: Colors.black,
+            ),
           ),
-          Positioned(
-            top: 24.0,
-            left: screenW / 2 - 64,
-            child: AnimatedOpacity(
-              opacity: showDialog ? 1.0 : 0.0,
-              duration: Duration(
-                milliseconds: 600,
-              ),
-              curve: showDialog ? Curves.easeIn : Curves.easeOut,
-              child: saveDialog(),
+          GestureDetector(
+            onTap: (){},
+            child: const CircleButton(
+              buttonSize: 95.0,
+              buttonColor: PRIMARY_BLUE,
+              iconSize: 40.0,
+              iconColor: Colors.white,
+              icon: Icons.save_alt_rounded,
+              buttonName: '저장',
+              buttonNameColor: Colors.black,
             ),
           ),
         ],
@@ -101,7 +154,7 @@ class _EditResultScreenState extends State<EditResultScreen> {
   }
 }
 
-class ShowResult extends StatefulWidget {
+class ShowResult extends ConsumerStatefulWidget {
   final Uint8List userInteractionImage;
   final double width;
   final double height;
@@ -114,10 +167,10 @@ class ShowResult extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<ShowResult> createState() => _ShowResultState();
+  ConsumerState<ShowResult> createState() => _ShowResultState();
 }
 
-class _ShowResultState extends State<ShowResult> with TickerProviderStateMixin {
+class _ShowResultState extends ConsumerState<ShowResult> with TickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     duration: const Duration(seconds: 2),
     vsync: this,
