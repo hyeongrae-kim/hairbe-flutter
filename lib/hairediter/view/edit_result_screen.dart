@@ -17,7 +17,6 @@ class EditResultScreen extends StatefulWidget {
 
 class _EditResultScreenState extends State<EditResultScreen> {
   bool showDialog = false;
-
   // void _showSaveDialog() {
   //   setState(() {
   //     _showDialog = true;

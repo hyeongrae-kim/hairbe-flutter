@@ -6,26 +6,26 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
 import 'package:hairbe_front/hairediter/model/hair_editer_request_model.dart';
 import 'package:hairbe_front/hairediter/provider/hair_editer_provider.dart';
-import 'package:hairbe_front/hairediter/view/edit_loading_screen.dart';
-import 'package:hairbe_front/hairediter/view/edit_result_screen.dart';
+import 'package:hairbe_front/hairediter/utills/convert_ai_images.dart';
+import 'package:hairbe_front/test/imagetset.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
+import '../../common/const/ai_img_values.dart';
 import '../utills/calculate_img_size.dart';
 
 class BangEditScreen extends ConsumerStatefulWidget {
-  final File imgFile;
-  final int originUserImgWidth;
-  final int originUserImgHeight;
+  final Uint8List cropImgRawData;
   final double userImageRatio;
+  final List<List<img.Point>> points;
 
   const BangEditScreen({
-    required this.imgFile,
-    required this.originUserImgWidth,
-    required this.originUserImgHeight,
+    required this.cropImgRawData,
     required this.userImageRatio,
+    required this.points,
     Key? key,
   }) : super(key: key);
 
@@ -303,90 +303,84 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                               return;
                             }
                             setState(() {
-                              toggleBangImg = false;
-                              selectImgIdx = -1;
                               isLoading = true;
                             });
+
                             final ByteData data = await rootBundle.load(selectedImage!);
                             img.Image? bangImageMemory = img.decodeImage(data.buffer.asUint8List());
-                            img.Image? userImageMemory = img.decodeImage(widget.imgFile.readAsBytesSync());
+                            img.Image? userImageMemory = img.decodeImage(widget.cropImgRawData);
                             if (bangImageMemory == null || userImageMemory == null) {
-                              /// Todo: error 처리하기
+                              /// Todo: error 처리하기. Dialog 띄우기
                               return;
                             }
 
-                            /// calculate ratio
-                            double ratio = widget.originUserImgWidth / screenW;
-
-                            /// rotate
-                            double degree = bangImgAngle * (180 / pi);
-                            img.Image bangRotateImageMemory = img.copyRotate(bangImageMemory, angle: degree);
-
-                            /// image를 rotate를 하고 나면 width, height에 오차가 발생함. 이를 해결하기 위해 만듬.
-                            double tmpPosX = bangImgWidth - bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth);
-                            double tmpPosY = bangImgHeight - bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight);
-
-                            /// 흰 바탕에 앞머리만 있는 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
-                            img.Image diffusionImage = img.Image(
-                              width: widget.originUserImgWidth,
-                              height: widget.originUserImgHeight,
+                            Uint8List originalImgRawData;
+                            Uint8List cannyImgRawData;
+                            Uint8List maskImgRawData;
+                            (originalImgRawData, cannyImgRawData, maskImgRawData) = await convertAiImages(
+                              bangImageMemory: bangImageMemory,
+                              userImageMemory: userImageMemory,
+                              originUserImgWidth: IMG_RESIZE_SIZE,
+                              originUserImgHeight: IMG_RESIZE_SIZE,
+                              screenW: screenW,
+                              bangImgAngle: bangImgAngle,
+                              bangImgWidth: bangImgWidth,
+                              bangImgHeight: bangImgHeight,
+                              bangImgOriginWidth: bangImgOriginWidth,
+                              bangImgOriginHeight: bangImgOriginHeight,
+                              bangImgPosition: bangImgPosition,
+                              eyes: widget.points,
                             );
-                            img.fill(diffusionImage, color: img.ColorFloat32.rgb(255, 255, 255));
-                            img.compositeImage(
-                              diffusionImage,
-                              bangRotateImageMemory,
-                              dstW: ((bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio).toInt(), // strokeSize/2 *2
-                              dstH: ((bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio).toInt(),
-                              dstX: ((bangImgPosition.dx + tmpPosX / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
-                              dstY: ((bangImgPosition.dy + tmpPosY / 2 + 14) * ratio).toInt(),
-                            );
-
-                            final originalImgRawData = img.encodeJpg(userImageMemory);
-
-                            /// 기존 이미지에 앞머리를 합체한 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
-                            img.compositeImage(
-                              userImageMemory,
-                              bangRotateImageMemory,
-                              dstW: ((bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio).toInt(), // strokeSize/2 *2
-                              dstH: ((bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio).toInt(),
-                              dstX: ((bangImgPosition.dx + tmpPosX / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
-                              dstY: ((bangImgPosition.dy + tmpPosY / 2 + 14) * ratio).toInt(),
-                            );
-
-                            final cannyImgRawData = img.encodeJpg(diffusionImage);
-                            final maskImgRawData = img.encodeJpg(userImageMemory);
 
                             final tempDir = await getTemporaryDirectory();
 
-                            File originalImgFile = await File('${tempDir.path}/originalImg.jpg').create();
-                            originalImgFile.writeAsBytesSync(originalImgRawData);
+                            try {
+                              String? username = await ref.read(secureStorageProvider).read(key: 'name');
+                              if (username == null) {
+                                /// id not detection error
+                                return;
+                              }
+                              String imgPath = '${tempDir.path}/EditerImages';
+                              DateTime now = DateTime.now();
 
-                            File cannyImgFile = await File('${tempDir.path}/cannyImg.jpg').create();
-                            cannyImgFile.writeAsBytesSync(cannyImgRawData);
+                              if (Directory(imgPath).existsSync()) {
+                                await Directory(imgPath).delete(recursive: true);
+                              }
+                              await Directory(imgPath).create();
 
-                            File maskImgFile = await File('${tempDir.path}/maskImg.jpg').create();
-                            maskImgFile.writeAsBytesSync(maskImgRawData);
+                              File originalImgFile = await File('$imgPath/$username${now}_originalImg.jpg').create();
+                              await originalImgFile.writeAsBytes(originalImgRawData, flush: true);
+                              File cannyImgFile = await File('$imgPath/$username${now}_cannyImg.jpg').create();
+                              await cannyImgFile.writeAsBytes(cannyImgRawData, flush: true);
+                              File maskImgFile = await File('$imgPath/$username${now}_maskImg.jpg').create();
+                              await maskImgFile.writeAsBytes(maskImgRawData, flush: true);
 
-                            HairEditerRequestModel hairEditerRequest = HairEditerRequestModel(
-                              originalImg: originalImgFile,
-                              cannyImg: cannyImgFile,
-                              maskImg: maskImgFile,
-                            );
-
-                            ref.read(hairEditerRequestProvider.notifier).update((state) => hairEditerRequest);
-                            // ref.read(hairEditerProvider.notifier).getResultImg();
-
-                            if (context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) {
-                                    return EditResultScreen();
-                                  },
-                                ),
+                              HairEditerRequestModel hairEditerRequest = HairEditerRequestModel(
+                                originalImg: originalImgFile,
+                                cannyImg: cannyImgFile,
+                                maskImg: maskImgFile,
                               );
+
+                              ref.read(hairEditerRequestProvider.notifier).update((state) => hairEditerRequest);
+                              // ref.read(hairEditerProvider.notifier).getResultImg();
+
+                              if (context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      // return EditLoadingScreen();
+                                      return const ImageTest();
+                                    },
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              print(e);
                             }
 
                             setState(() {
+                              toggleBangImg = false;
+                              selectImgIdx = -1;
                               isLoading = false;
                             });
                           },
@@ -423,7 +417,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
         height: screenW,
         child: Stack(
           children: [
-            Image.file(widget.imgFile),
+            Image.memory(widget.cropImgRawData),
             if (selectedImage != null) bangImgWidget(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
             // Positioned(top: leftTopPosY, left: leftTopPosX, child: Container(width: 5.0, height: 5.0, color: Colors.blue,),),
             // Positioned(top: bangImgCenter.dy, left: bangImgCenter.dx, child: Container(color: Colors.yellow,width: 5.0, height: 5.0,),),

@@ -23,7 +23,7 @@ class EditLoadingScreen extends ConsumerWidget {
       );
     }
 
-    final File bangImg = hairEditerRequestModel.originalImg;
+    final File bangImg = hairEditerRequestModel.cannyImg;
     final screenW = MediaQuery.of(context).size.width;
 
     return DefaultLayout(
