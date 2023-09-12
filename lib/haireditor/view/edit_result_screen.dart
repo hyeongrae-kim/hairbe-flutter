@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/hairediter/component/circle_button.dart';
+import 'package:hairbe_front/haireditor/component/circle_button.dart';
 
 import '../../common/const/colors.dart';
 

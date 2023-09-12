@@ -63,7 +63,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '336983383826',
     projectId: 'flutter-hairbe-service',
     storageBucket: 'flutter-hairbe-service.appspot.com',
-    androidClientId: '336983383826-56ps4mcphdmgcac5njttvobf4s6bfp2c.apps.googleusercontent.com',
+    // androidClientId: '336983383826-56ps4mcphdmgcac5njttvobf4s6bfp2c.apps.googleusercontent.com',
     iosClientId: '336983383826-nf04aje1qjrakf2uhml6dr86ofchc7ba.apps.googleusercontent.com',
     iosBundleId: 'com.atowner.hairbe.dev',
   );

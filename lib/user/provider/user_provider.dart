@@ -47,7 +47,6 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
 
   checkUserState() async {
     try {
-      // storage.delete(key: 'name');
       String? name = await storage.read(key: "name");
 
       if (name == null) {

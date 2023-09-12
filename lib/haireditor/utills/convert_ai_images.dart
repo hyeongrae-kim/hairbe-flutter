@@ -24,9 +24,9 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
   Uint8List maskImgRawData;
 
   /// 1. Generate originalImgRawData - 기본 유저 사진
-  originalImgRawData = img.encodeJpg(userImageMemory);
+  originalImgRawData = img.encodePng(userImageMemory);
 
-  /// 2. Generate maskImgRawData - 유저 사진 위에 앞머리 씌운 사진, margin_size = 12, storke_szie = 2 기준으로 생성
+  /// 2. Generate cannyImgRawData - 유저 사진 위에 앞머리 씌운 사진, margin_size = 12, storke_szie = 2 기준으로 생성
   /// calculate ratio
   double ratio = originUserImgWidth / screenW;
 
@@ -50,11 +50,11 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
   );
   print('뱅 이미지 회전 끝 ${stopwatch.elapsed}');
 
-  maskImgRawData = img.encodeJpg(userImageMemory);
+  cannyImgRawData = img.encodePng(userImageMemory);
 
   print('앞머리 씌운 사진 생성 ${stopwatch.elapsed}');
 
-  /// 3. Generate cannyImgRawData - 검은 바탕에 앞머리를 흰색으로 덮은 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
+  /// 3. Generate maskImgRawData - 검은 바탕에 앞머리를 흰색으로 덮은 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
   double scale = 1.2;
 
   /// 검은색 바탕 이미지 생성
@@ -131,14 +131,14 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
     for (double x = minX; x <= maxX; x++) {
       for (double y = minY; y <= maxY; y++) {
         if (isInsidePolygon(eye, length, x, y)) {
-          img.drawPixel(diffusionImage, x.toInt(), y.toInt(), img.ColorFloat32.rgb(255, 255, 255));
+          img.drawPixel(diffusionImage, x.toInt(), y.toInt(), img.ColorFloat32.rgb(0, 0, 0));
         }
       }
     }
   }
 
   print('앞머리칠하기 ${stopwatch.elapsed}');
-  cannyImgRawData = img.encodeJpg(diffusionImage);
+  maskImgRawData = img.encodePng(diffusionImage);
 
   return (originalImgRawData, cannyImgRawData, maskImgRawData);
 }

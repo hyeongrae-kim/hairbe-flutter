@@ -7,7 +7,7 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/common/const/ai_img_values.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/hairediter/view/bang_edit_screen.dart';
+import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 

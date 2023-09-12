@@ -3,18 +3,18 @@ import 'dart:io';
 
 import 'package:json_annotation/json_annotation.dart';
 
-part 'hair_editer_response_model.g.dart';
+part 'hair_editor_response_model.g.dart';
 
 @JsonSerializable(converters: [CustomFileConverter()])
-class HairEditerResponseModel {
+class HairEditorResponseModel {
   final File resultImg;
 
-  HairEditerResponseModel({
+  HairEditorResponseModel({
     required this.resultImg,
 });
 
-  factory HairEditerResponseModel.fromJson(Map<String, dynamic> json)
-  => _$HairEditerResponseModelFromJson(json);
+  factory HairEditorResponseModel.fromJson(Map<String, dynamic> json)
+  => _$HairEditorResponseModelFromJson(json);
 }
 
 class CustomFileConverter extends JsonConverter<File, String> {

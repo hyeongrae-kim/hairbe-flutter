@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/hairediter/component/face_points_paint.dart';
+import 'package:hairbe_front/haireditor/component/face_points_paint.dart';
 import 'package:image_picker/image_picker.dart';
 
 class FaceTest extends StatefulWidget {

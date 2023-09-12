@@ -5,7 +5,7 @@ import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
-import 'package:hairbe_front/hairediter/view/image_crop_screen.dart';
+import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 

@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
-import 'package:hairbe_front/hairediter/model/hair_editer_request_model.dart';
-import 'package:hairbe_front/hairediter/provider/hair_editer_provider.dart';
-import 'package:hairbe_front/hairediter/utills/convert_ai_images.dart';
+import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
+import 'package:hairbe_front/haireditor/utills/convert_ai_images.dart';
 import 'package:hairbe_front/test/imagetset.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../common/const/ai_img_values.dart';
 import '../utills/calculate_img_size.dart';
@@ -335,34 +337,31 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                             final tempDir = await getTemporaryDirectory();
 
                             try {
-                              String? username = await ref.read(secureStorageProvider).read(key: 'name');
-                              if (username == null) {
-                                /// id not detection error
-                                return;
-                              }
-                              String imgPath = '${tempDir.path}/EditerImages';
-                              DateTime now = DateTime.now();
+                              String imgPath = '${tempDir.path}/EditorImages';
+                              String now = DateTime.now().year.toString()+DateTime.now().month.toString()+DateTime.now().day.toString();
+                              String id = '${const Uuid().v4()}_$now';
+                              ref.read(hairEditorIdProvider.notifier).update((state) => id);
 
                               if (Directory(imgPath).existsSync()) {
                                 await Directory(imgPath).delete(recursive: true);
                               }
                               await Directory(imgPath).create();
 
-                              File originalImgFile = await File('$imgPath/$username${now}_originalImg.jpg').create();
+                              File originalImgFile = await File('$imgPath/${id}_originImg.png').create();
                               await originalImgFile.writeAsBytes(originalImgRawData, flush: true);
-                              File cannyImgFile = await File('$imgPath/$username${now}_cannyImg.jpg').create();
+                              File cannyImgFile = await File('$imgPath/${id}_cannyImg.png').create();
                               await cannyImgFile.writeAsBytes(cannyImgRawData, flush: true);
-                              File maskImgFile = await File('$imgPath/$username${now}_maskImg.jpg').create();
+                              File maskImgFile = await File('$imgPath/${id}_maskImg.png').create();
                               await maskImgFile.writeAsBytes(maskImgRawData, flush: true);
 
-                              HairEditerRequestModel hairEditerRequest = HairEditerRequestModel(
+                              HairEditorRequestFilesModel hairEditorRequestFiles = HairEditorRequestFilesModel(
                                 originalImg: originalImgFile,
                                 cannyImg: cannyImgFile,
                                 maskImg: maskImgFile,
                               );
 
-                              ref.read(hairEditerRequestProvider.notifier).update((state) => hairEditerRequest);
-                              // ref.read(hairEditerProvider.notifier).getResultImg();
+                              ref.read(hairEditorRequestFilesProvider.notifier).update((state) => hairEditorRequestFiles);
+                              ref.read(hairEditorProvider.notifier).getResultImg();
 
                               if (context.mounted) {
                                 Navigator.of(context).push(

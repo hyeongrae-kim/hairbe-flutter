@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'hair_editer_repository.dart';
+part of 'hair_editor_s3_repository.dart';
 
 // **************************************************************************
 // RetrofitGenerator
@@ -8,8 +8,8 @@ part of 'hair_editer_repository.dart';
 
 // ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers
 
-class _HairEditerRepository implements HairEditerRepository {
-  _HairEditerRepository(
+class _HairEditorS3Repository implements HairEditorS3Repository {
+  _HairEditorS3Repository(
     this._dio, {
     this.baseUrl,
   });
@@ -19,60 +19,39 @@ class _HairEditerRepository implements HairEditerRepository {
   String? baseUrl;
 
   @override
-  Future<Model<HairEditerResponseModel?>> getCompositeBangImg({
-    required originalImg,
-    required cannyImg,
-    required maskImg,
+  Future<HttpResponse<dynamic>> putImgToS3({
+    required s3Url,
+    required file,
   }) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = FormData();
     _data.files.add(MapEntry(
-      'originalImg',
+      'file',
       MultipartFile.fromFileSync(
-        originalImg.path,
-        filename: originalImg.path.split(Platform.pathSeparator).last,
-        contentType: MediaType.parse('image/jpg'),
+        file.path,
+        filename: file.path.split(Platform.pathSeparator).last,
+        contentType: MediaType.parse('image/png'),
       ),
     ));
-    _data.files.add(MapEntry(
-      'cannyImg',
-      MultipartFile.fromFileSync(
-        cannyImg.path,
-        filename: cannyImg.path.split(Platform.pathSeparator).last,
-        contentType: MediaType.parse('image/jpg'),
-      ),
-    ));
-    _data.files.add(MapEntry(
-      'maskImg',
-      MultipartFile.fromFileSync(
-        maskImg.path,
-        filename: maskImg.path.split(Platform.pathSeparator).last,
-        contentType: MediaType.parse('image/jpg'),
-      ),
-    ));
-    final _result = await _dio.fetch<Map<String, dynamic>>(
-        _setStreamType<Model<HairEditerResponseModel>>(Options(
-      method: 'POST',
+    final _result =
+        await _dio.fetch(_setStreamType<HttpResponse<dynamic>>(Options(
+      method: 'PUT',
       headers: _headers,
       extra: _extra,
       contentType: 'multipart/form-data',
     )
             .compose(
               _dio.options,
-              '/api/v2/HairEditTool/bang',
+              '${s3Url}',
               queryParameters: queryParameters,
               data: _data,
             )
             .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
-    final value = Model<HairEditerResponseModel?>.fromJson(
-      _result.data!,
-      (json) => json == null
-          ? null
-          : HairEditerResponseModel.fromJson(json as Map<String, dynamic>),
-    );
-    return value;
+    final value = _result.data;
+    final httpResponse = HttpResponse(value, _result);
+    return httpResponse;
   }
 
   RequestOptions _setStreamType<T>(RequestOptions requestOptions) {

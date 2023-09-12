@@ -1,12 +1,14 @@
 import 'dart:io';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 
-import '../hairediter/model/hair_editer_request_model.dart';
-import '../hairediter/provider/hair_editer_provider.dart';
+import '../haireditor/model/hair_editor_request_files_model.dart';
+import '../haireditor/provider/hair_editor_provider.dart';
 
 class ImageTest extends ConsumerStatefulWidget {
   const ImageTest({Key? key}) : super(key: key);
@@ -19,8 +21,39 @@ class _ImageTestState extends ConsumerState<ImageTest> {
   int img = 1;
 
   @override
+  void initState() {
+    super.initState();
+    // FirebaseMessaging.onMessage.listen(
+    //       (RemoteMessage message) async {
+    //     RemoteNotification? notification = message.notification;
+    //
+    //     if (notification != null) {
+    //       FlutterLocalNotificationsPlugin().show(
+    //         notification.hashCode,
+    //         notification.title,
+    //         notification.body,
+    //         const NotificationDetails(
+    //           android: AndroidNotificationDetails(
+    //             'high_importance_channel',
+    //             'high_importance_notification',
+    //             importance: Importance.max,
+    //           ),
+    //           iOS: DarwinNotificationDetails(
+    //           ),
+    //         ),
+    //       );
+    //       setState(() {
+    //         // messageString = message.notification!.body!;
+    //         // print("Foreground 메시지 수신: $messageString");
+    //       });
+    //     }
+    //   },
+    // );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    HairEditerRequestModel? hairEditerRequestModel = ref.watch(hairEditerRequestProvider);
+    HairEditorRequestFilesModel? hairEditerRequestModel = ref.watch(hairEditorRequestFilesProvider);
 
     if(hairEditerRequestModel==null){
       return ErrorScreen(errorText: 'asdf');

@@ -14,7 +14,6 @@ import 'package:hairbe_front/common/const/default_messages.dart';
 import 'package:hairbe_front/common/view/root_tab.dart';
 import 'package:hairbe_front/common/view/server_repair_screen.dart';
 import 'package:hairbe_front/env/Env.dart';
-import 'package:hairbe_front/test/facetest.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:yaml/yaml.dart';
 
@@ -27,7 +26,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // If you're going to use other Firebase services in the background, such as Firestore,
   // make sure you call `initializeApp` before using other Firebase services.
   await Firebase.initializeApp();
-
   // print("백그라운드 메시지 처리.. ${message.notification!.body!}");
 }
 
@@ -36,10 +34,12 @@ void initializeNotification() async {
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
 
   /// 런타임 시 FCM 자동 초기화 다시 사용 설정
-  await FirebaseMessaging.instance.setAutoInitEnabled(true);
+  await messaging.setAutoInitEnabled(true);
 
+  print(FirebaseMessaging.instance.getToken());
   if (Platform.isAndroid) {
     await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(
         const AndroidNotificationChannel('high_importance_channel', 'high_importance_notification', importance: Importance.max));
@@ -49,7 +49,6 @@ void initializeNotification() async {
     ));
   } else if (Platform.isIOS) {
     /// IOS일 경우 알림 허가를 받아야함.
-    FirebaseMessaging messaging = FirebaseMessaging.instance;
     NotificationSettings settings = await messaging.requestPermission(
       alert: true,
       announcement: false,
@@ -60,12 +59,12 @@ void initializeNotification() async {
       sound: true,
     );
   }
-
-  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+  await messaging.setForegroundNotificationPresentationOptions(
     alert: true,
     badge: false,
     sound: true,
   );
+
 }
 
 /// FirebaseOptions 초기화

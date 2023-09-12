@@ -5,25 +5,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/hairediter/component/scanner_widget.dart';
-import 'package:hairbe_front/hairediter/provider/hair_editer_provider.dart';
+import 'package:hairbe_front/haireditor/component/scanner_widget.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 
 import '../../common/const/colors.dart';
-import '../model/hair_editer_request_model.dart';
+import '../model/hair_editor_request_files_model.dart';
 
 class EditLoadingScreen extends ConsumerWidget {
   const EditLoadingScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    HairEditerRequestModel? hairEditerRequestModel = ref.read(hairEditerRequestProvider);
-    if (hairEditerRequestModel == null) {
+    HairEditorRequestFilesModel? hairEditorRequestModel = ref.read(hairEditorRequestFilesProvider);
+    if (hairEditorRequestModel == null) {
       return const ErrorScreen(
         errorText: '이미지 생성 중 에러가 발생하였습니다.',
       );
     }
 
-    final File bangImg = hairEditerRequestModel.cannyImg;
+    final File bangImg = hairEditorRequestModel.cannyImg;
     final screenW = MediaQuery.of(context).size.width;
 
     return DefaultLayout(

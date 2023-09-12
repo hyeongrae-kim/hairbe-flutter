@@ -34,10 +34,8 @@ class _RootTabState extends ConsumerState<RootTab>
     logScreenView('HomeScreen');
 
     /// Foreground 상태에서 메시지 받기위한 함수
-    FirebaseMessaging.onMessage.listen(
-          (RemoteMessage message) async {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
         RemoteNotification? notification = message.notification;
-
         if (notification != null) {
           FlutterLocalNotificationsPlugin().show(
             notification.hashCode,
@@ -49,8 +47,10 @@ class _RootTabState extends ConsumerState<RootTab>
                 'high_importance_notification',
                 importance: Importance.max,
               ),
-              // iOS: DarwinNotificationDetails(
-              // ),
+              iOS: DarwinNotificationDetails(
+                presentBadge: true,
+                presentAlert: true,
+              ),
             ),
           );
           setState(() {

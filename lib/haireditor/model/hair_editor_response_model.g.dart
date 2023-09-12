@@ -1,20 +1,20 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'hair_editer_response_model.dart';
+part of 'hair_editor_response_model.dart';
 
 // **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 
-HairEditerResponseModel _$HairEditerResponseModelFromJson(
+HairEditorResponseModel _$HairEditorResponseModelFromJson(
         Map<String, dynamic> json) =>
-    HairEditerResponseModel(
+    HairEditorResponseModel(
       resultImg:
           const CustomFileConverter().fromJson(json['resultImg'] as String),
     );
 
-Map<String, dynamic> _$HairEditerResponseModelToJson(
-        HairEditerResponseModel instance) =>
+Map<String, dynamic> _$HairEditorResponseModelToJson(
+        HairEditorResponseModel instance) =>
     <String, dynamic>{
       'resultImg': const CustomFileConverter().toJson(instance.resultImg),
     };
