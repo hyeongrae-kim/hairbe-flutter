@@ -3,13 +3,12 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/common/const/ai_img_values.dart';
-import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
 import 'package:image/image.dart' as img;
-import 'package:path_provider/path_provider.dart';
+
+import '../component/image_crop_grid_painter.dart';
 
 class ImageCropScreen extends StatefulWidget {
   final File imgFile;
@@ -185,7 +184,6 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                 ),
                 IconButton(
                   onPressed: () async {
-                    // final stopwatch = Stopwatch()..start();
                     img.Image? cropImg = img.decodeImage(widget.imgFile.readAsBytesSync());
                     if (cropImg == null) {
                       /// Todo img error 처리
@@ -201,94 +199,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                       height: cropSize ~/ imgRatio,
                     );
                     cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
-
                     Uint8List cropImgRawData = img.encodePng(cropImg);
-
-                    /// Mlkit 적용위해 임시 파일 생성
-                    final tempDir = await getTemporaryDirectory();
-                    File tmpFile = await File('${tempDir.path}/cropTempImg.png').create();
-                    await tmpFile.writeAsBytes(cropImgRawData, flush: true);
-
-                    /// Mlkit 활용하여 사용자 눈 좌표 찍기
-                    final options = FaceDetectorOptions(
-                      enableLandmarks: true,
-                      enableContours: true,
-                      performanceMode: FaceDetectorMode.accurate,
-                    );
-                    final faceDetector = FaceDetector(options: options);
-                    List<Face> faces = await faceDetector.processImage(
-                      InputImage.fromFile(tmpFile),
-                    );
-
-                    List<List<img.Point>> eyes = [];
-                    double factor = 0.3; // 20% increase
-                    for(final face in faces){
-                      List<img.Point> left = [];
-                      List<img.Point> right = [];
-                      final leftEyePoints = face.contours[FaceContourType.leftEye]?.points;
-                      final rightEyePoints = face.contours[FaceContourType.rightEye]?.points;
-                      if(leftEyePoints!=null){
-                        for(final leftEye in leftEyePoints){
-                          left.add(img.Point(leftEye.x, leftEye.y));
-                        }
-                        Point<double> midpoint = Point<double>(
-                          left.map((point) => point.x).reduce((a, b) => a + b) / left.length,
-                          left.map((point) => point.y).reduce((a, b) => a + b) / left.length,
-                        );
-
-                        double maxDist = 0;
-                        for(final l in left){
-                          if((l.x-midpoint.x).abs()>maxDist){
-                            maxDist = (l.x-midpoint.x).abs();
-                          } else if((l.y-midpoint.y).abs()>maxDist){
-                            maxDist = (l.y-midpoint.y).abs();
-                          }
-                        }
-
-                        left = left.map((originalPoint) {
-                          double dx = originalPoint.x - midpoint.x;
-                          double dy = originalPoint.y - midpoint.y;
-
-                          double newX = midpoint.x + dx + (dx<0 ? maxDist*factor*(-1) : maxDist*factor);
-                          double newY = midpoint.y + dy + (dy<0 ? maxDist*factor*(-1) : maxDist*factor);
-                          return img.Point(newX, newY);
-                        }).toList();
-                        eyes.add(left);
-                      }
-                      if(rightEyePoints!=null){
-                        for(final rightEye in rightEyePoints){
-                          right.add(img.Point(rightEye.x, rightEye.y));
-                        }
-                        Point<double> midpoint = Point<double>(
-                          right.map((point) => point.x).reduce((a, b) => a + b) / left.length,
-                          right.map((point) => point.y).reduce((a, b) => a + b) / left.length,
-                        );
-
-                        double maxDist = 0;
-                        for(final r in right){
-                          if((r.x-midpoint.x).abs()>maxDist){
-                            maxDist = (r.x-midpoint.x).abs();
-                          } else if((r.y-midpoint.y).abs()>maxDist){
-                            maxDist = (r.y-midpoint.y).abs();
-                          }
-                        }
-
-                        right = right.map((originalPoint) {
-                          double dx = originalPoint.x - midpoint.x;
-                          double dy = originalPoint.y - midpoint.y;
-                          double newX = midpoint.x + dx + (dx<0 ? maxDist*factor*(-1) : maxDist*factor);
-                          double newY = midpoint.y + dy + (dy<0 ? maxDist*factor*(-1) : maxDist*factor);
-                          return img.Point(newX, newY);
-                        }).toList();
-                        eyes.add(right);
-                      }
-                      eyes.add(left);
-                      eyes.add(right);
-                    }
-                    /// 좌표 받아왔으므로 임시 파일 제거
-                    tmpFile.delete();
-
-                    // print('Image Crop Time ${stopwatch.elapsed}');
                     if (context.mounted) {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -296,7 +207,6 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                             return BangEditScreen(
                               cropImgRawData: cropImgRawData,
                               userImageRatio: imgRatio,
-                              points: eyes,
                             );
                           },
                         ),
@@ -604,117 +514,4 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
       ),
     );
   }
-}
-
-class ImageCropGridPainter extends CustomPainter {
-  final double gridW;
-  final double gridH;
-  final double posX;
-  final double posY;
-
-  ImageCropGridPainter({
-    required this.gridW,
-    required this.gridH,
-    required this.posX,
-    required this.posY,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    Paint gridLine = Paint()
-      ..strokeWidth = 0.5
-      ..color = Colors.white;
-
-    canvas.drawLine(Offset(posX + (gridW / 3), posY), Offset(posX + (gridW / 3), posY + gridH), gridLine);
-    canvas.drawLine(Offset(posX + gridW / 3 * 2, posY), Offset(posX + gridW / 3 * 2, posY + gridH), gridLine);
-    canvas.drawLine(Offset(posX, posY + gridH / 3), Offset(posX + gridW, posY + gridH / 3), gridLine);
-    canvas.drawLine(Offset(posX, posY + gridH / 3 * 2), Offset(posX + gridW, posY + gridH / 3 * 2), gridLine);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return true;
-  }
-}
-
-/// Crop Area 표시하는 Painter
-class ImageCropPainter extends CustomPainter {
-  final double imageW;
-  final double imageH;
-  final double gridW;
-  final double gridH;
-  final double posX;
-  final double posY;
-
-  ImageCropPainter({
-    required this.imageW,
-    required this.imageH,
-    required this.gridW,
-    required this.gridH,
-    required this.posX,
-    required this.posY,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    List<double> xs = [0, 0, posX + gridW, 0];
-    List<double> ys = [0, posY, posY, posY + gridH];
-    List<double> ws = [imageW, posX, imageW - (posX + gridW), imageW];
-    List<double> hs = [posY, gridH, gridH, imageH - (posY + gridH)];
-
-    double vertexSize = 15.0;
-    double vertexWidth = 4.0;
-
-    /// background 불투명도 부분 paint
-    Paint background = Paint()
-      ..style = PaintingStyle.fill
-      ..color = Colors.black.withOpacity(0.7);
-    // ..isAntiAlias = true
-
-    /// crop 영역 흰 라인 paint
-    Paint cropAreaLine = Paint()
-      ..strokeWidth = 1.0
-      ..color = Colors.white;
-
-    /// crop 영역 꼭짓점 paint
-    Paint cropAreaVertex = Paint()
-      ..strokeWidth = vertexWidth
-      ..color = PRIMARY_BLUE;
-
-    /// crop 영역이 아닌 부분 불투명도 처리
-    Rect rect1 = Rect.fromLTWH(xs[0], ys[0], ws[0], hs[0]);
-    Rect rect2 = Rect.fromLTWH(xs[1], ys[1], ws[1], hs[1]);
-    Rect rect3 = Rect.fromLTWH(xs[2], ys[2], ws[2], hs[2]);
-    Rect rect4 = Rect.fromLTWH(xs[3], ys[3], ws[3], hs[3]);
-    canvas.drawRect(rect1, background);
-    canvas.drawRect(rect2, background);
-    canvas.drawRect(rect3, background);
-    canvas.drawRect(rect4, background);
-
-    /// crop 영역 흰색 라인 그리기
-    canvas.drawLine(Offset(posX, posY), Offset(posX + gridW, posY), cropAreaLine);
-    canvas.drawLine(Offset(posX + gridW, posY), Offset(posX + gridW, posY + gridH), cropAreaLine);
-    canvas.drawLine(Offset(posX, posY + gridH), Offset(posX + gridW, posY + gridH), cropAreaLine);
-    canvas.drawLine(Offset(posX, posY), Offset(posX, posY + gridH), cropAreaLine);
-
-    /// crop 영역 모서리 칠하기
-    /// topLeft
-    canvas.drawLine(Offset(posX, posY), Offset(posX + vertexSize, posY), cropAreaVertex);
-    canvas.drawLine(Offset(posX, posY - vertexWidth / 2), Offset(posX, posY + vertexSize), cropAreaVertex);
-
-    /// topRight
-    canvas.drawLine(Offset(posX + gridW - vertexSize, posY), Offset(posX + gridW, posY), cropAreaVertex);
-    canvas.drawLine(Offset(posX + gridW, posY - vertexWidth / 2), Offset(posX + gridW, posY + vertexSize), cropAreaVertex);
-
-    /// bottomRight
-    canvas.drawLine(Offset(posX + gridW, posY + gridH - vertexSize), Offset(posX + gridW, posY + gridH + vertexWidth / 2), cropAreaVertex);
-    canvas.drawLine(Offset(posX + gridW - vertexSize, posY + gridH), Offset(posX + gridW, posY + gridH), cropAreaVertex);
-
-    /// bottomLeft
-    canvas.drawLine(Offset(posX, posY + gridH - vertexSize), Offset(posX, posY + gridH + vertexWidth / 2), cropAreaVertex);
-    canvas.drawLine(Offset(posX, posY + gridH), Offset(posX + vertexSize, posY + gridH), cropAreaVertex);
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) => true;
 }

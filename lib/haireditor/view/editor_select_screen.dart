@@ -5,9 +5,12 @@ import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
+import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../common/const/colors.dart';
 
@@ -17,7 +20,6 @@ class EditorSelectScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenW = MediaQuery.of(context).size.width;
-    final ImagePicker picker = ImagePicker();
 
     return DefaultLayout(
       appbar: AppBar(
@@ -47,97 +49,27 @@ class EditorSelectScreen extends StatelessWidget {
           children: [
             const SizedBox(height: 10.0),
             GestureDetector(
-              onTap: () {
-                showModalBottomSheet(
-                  context: context,
-                  backgroundColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22.0),
-                  ),
-                  builder: (BuildContext context) {
-                    return SizedBox(
-                      height: 34 + 68 * 2,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GestureDetector(
-                            onTap: () async {
-                              var checkStatus = await Permission.camera.status;
+              onTap: () async {
+                final SharedPreferences prefs = await SharedPreferences.getInstance();
+                final tempDir = await getTemporaryDirectory();
+                String imgPath = '${tempDir.path}/EditorImages';
 
-                              if (checkStatus.isDenied) {
-                                await [Permission.camera].request();
-                                bool isCameraAccepted = await Permission.camera.isGranted;
-                                if (isCameraAccepted) {
-                                  if (context.mounted) moveCameraPage(context);
-                                } else {
-                                  if (context.mounted) showPermissionDialog(context, '사진 촬영');
-                                }
-                              } else if (checkStatus.isPermanentlyDenied) {
-                                if (context.mounted) showPermissionDialog(context, '사진 촬영');
-                              } else {
-                                if (context.mounted) moveCameraPage(context);
-                              }
-                            },
-                            child: CustomTextButton(
-                              buttonName: '사진 촬영하러 가기',
-                              buttonColor: PRIMARY_BLUE,
-                              fontSize: 17.0,
-                              width: screenW - 44,
-                              height: 68.0,
-                              fontColor: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 10.0),
-                          GestureDetector(
-                            onTap: () async {
-                              var checkStatus = await Permission.photos.status;
-                              if (checkStatus.isDenied) {
-                                await [Permission.photos].request();
-                                bool isPhotoAccepted = await Permission.photos.isGranted;
-                                if (!isPhotoAccepted) {
-                                  if (context.mounted) showPermissionDialog(context, '앨범 접근');
-                                }
-                              } else if (checkStatus.isPermanentlyDenied) {
-                                if (context.mounted) showPermissionDialog(context, '앨범 접근');
-                              }
-                              final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-                              if (image != null) {
-                                File imgFile = File(image.path);
-                                var decodedImage = await decodeImageFromList(imgFile.readAsBytesSync());
+                String? imgName = prefs.getString('image_name');
+                File beforeImg = File('$imgPath//${imgName}_cannyImg.png');
+                if(imgName!=null && beforeImg.existsSync()){
 
-                                double imgWidth = decodedImage.width.toDouble();
-                                double imgHeight = decodedImage.height.toDouble();
-                                if (context.mounted) {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) {
-                                        return ImageCropScreen(
-                                          imgFile: imgFile,
-                                        );
-                                      },
-                                    ),
-                                  );
-                                }
-                              } else {
-                                return;
-                              }
-                            },
-                            child: CustomTextButton(
-                              buttonName: '앨범에서 사진 가져오기',
-                              buttonColor: LIGHT_GREY,
-                              fontSize: 17.0,
-                              width: screenW - 44,
-                              height: 68.0,
-                              fontColor: Colors.black,
-                              rightIconColor: Colors.black,
-                            ),
-                          ),
-                          const SizedBox(height: 24.0),
-                        ],
+                  if (context.mounted) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return EditResultScreen(beforeImg: beforeImg);
+                        },
                       ),
                     );
-                  },
-                );
+                  }
+                } else{
+                  if(context.mounted) selectCameraPhoto(context, screenW);
+                }
               },
               child: const EditorAnimationCard(
                 beforeImgUrl: 'asset/img/bang_editor1.png',
@@ -186,7 +118,104 @@ class EditorSelectScreen extends StatelessWidget {
     );
   }
 
+  void selectCameraPhoto(BuildContext context, double screenW){
+    final ImagePicker picker = ImagePicker();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22.0),
+      ),
+      builder: (BuildContext context) {
+        return SizedBox(
+          height: 34 + 68 * 2,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GestureDetector(
+                onTap: () async {
+                  var checkStatus = await Permission.camera.status;
+
+                  if (checkStatus.isDenied) {
+                    await [Permission.camera].request();
+                    bool isCameraAccepted = await Permission.camera.isGranted;
+                    if (isCameraAccepted) {
+                      if (context.mounted) moveCameraPage(context);
+                    } else {
+                      if (context.mounted) showPermissionDialog(context, '사진 촬영');
+                    }
+                  } else if (checkStatus.isPermanentlyDenied) {
+                    if (context.mounted) showPermissionDialog(context, '사진 촬영');
+                  } else {
+                    if (context.mounted) moveCameraPage(context);
+                  }
+                },
+                child: CustomTextButton(
+                  buttonName: '사진 촬영하러 가기',
+                  buttonColor: PRIMARY_BLUE,
+                  fontSize: 17.0,
+                  width: screenW - 44,
+                  height: 68.0,
+                  fontColor: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 10.0),
+              GestureDetector(
+                onTap: () async {
+                  var checkStatus = await Permission.photos.status;
+                  if (checkStatus.isDenied) {
+                    await [Permission.photos].request();
+                    bool isPhotoAccepted = await Permission.photos.isGranted;
+                    if (!isPhotoAccepted) {
+                      if (context.mounted) showPermissionDialog(context, '앨범 접근');
+                    }
+                  } else if (checkStatus.isPermanentlyDenied) {
+                    if (context.mounted) showPermissionDialog(context, '앨범 접근');
+                  }
+                  final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+                  if (image != null) {
+                    File imgFile = File(image.path);
+                    var decodedImage = await decodeImageFromList(imgFile.readAsBytesSync());
+
+                    double imgWidth = decodedImage.width.toDouble();
+                    double imgHeight = decodedImage.height.toDouble();
+                    if (context.mounted) {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return ImageCropScreen(
+                              imgFile: imgFile,
+                            );
+                          },
+                        ),
+                      );
+                    }
+                  } else {
+                    return;
+                  }
+                },
+                child: CustomTextButton(
+                  buttonName: '앨범에서 사진 가져오기',
+                  buttonColor: LIGHT_GREY,
+                  fontSize: 17.0,
+                  width: screenW - 44,
+                  height: 68.0,
+                  fontColor: Colors.black,
+                  rightIconColor: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 24.0),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   void moveCameraPage(BuildContext context) {
+    Navigator.of(context).pop();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) {

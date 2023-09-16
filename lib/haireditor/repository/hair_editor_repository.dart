@@ -25,6 +25,7 @@ final hairEditorRepositoryProvider = Provider((ref) {
 abstract class HairEditorRepository {
   factory HairEditorRepository(Dio dio, {String baseUrl}) = _HairEditorRepository;
 
+  /// 사용안함
   @POST('/api/v2/HairEditTool/bang')
   @MultiPart()
   Future<Model<HairEditorResponseModel?>> getCompositeBangImg({
@@ -35,6 +36,18 @@ abstract class HairEditorRepository {
 
   @GET('/api/v1/HairEditTool/presignUploadUrls')
   Future<Model<List<HairEditorUploadUrlModel>?>> getImgUploadAuthorization({
+    @Query('imgName') required String imgName,
+    @Query('part') required String part,
+  });
+
+  @GET('/api/v1/HairEditTool/presignDownloadUrl')
+  Future<Model<String?>> getResultImg({
+    @Query('imgName') required String imgName,
+    @Query('part') required String part,
+  });
+
+  @GET('/api/v1/HairEditTool/resultImgExist')
+  Future<Model<bool?>> getResultImgExist({
     @Query('imgName') required String imgName,
     @Query('part') required String part,
   });

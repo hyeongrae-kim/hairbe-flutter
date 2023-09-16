@@ -1,14 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/terms_screen.dart';
-import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
-import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
+import 'package:hairbe_front/haireditor/view/test_screen.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
 import 'package:hairbe_front/user/view/review_event_screen.dart';
 import 'package:hairbe_front/user/view/user_face_history_screen.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -36,16 +39,14 @@ class HomeScreen extends ConsumerWidget {
               await [Permission.camera].request();
               bool isCameraAccepted = await Permission.camera.isGranted;
               if (isCameraAccepted) {
-                if(context.mounted) moveCameraPage(context);
-
+                if (context.mounted) moveCameraPage(context);
               } else {
-                if(context.mounted) showPermissionDialog(context, '사진 촬영');
+                if (context.mounted) showPermissionDialog(context, '사진 촬영');
               }
             } else if (checkStatus.isPermanentlyDenied) {
-              if(context.mounted) showPermissionDialog(context, '사진 촬영');
-
+              if (context.mounted) showPermissionDialog(context, '사진 촬영');
             } else {
-              if(context.mounted) moveCameraPage(context);
+              if (context.mounted) moveCameraPage(context);
             }
           },
           child: Container(
@@ -56,8 +57,7 @@ class HomeScreen extends ConsumerWidget {
               color: Colors.white,
             ),
             child: Padding(
-              padding:
-                  const EdgeInsets.only(top: 22.0, left: 22.0, right: 22.0),
+              padding: const EdgeInsets.only(top: 22.0, left: 22.0, right: 22.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -70,8 +70,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                   Expanded(
-                    child:
-                        Center(child: Image.asset('asset/img/main_image.png')),
+                    child: Center(child: Image.asset('asset/img/main_image.png')),
                   ),
                   const SizedBox(
                     height: 72,
@@ -129,13 +128,7 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 18.0),
         GestureDetector(
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) {
-                  return const EditorSelectScreen();
-                },
-              ),
-            );
+            Navigator.pushNamed(context, '/editor');
           },
           child: menuButton(
             screenW,
@@ -196,15 +189,13 @@ class HomeScreen extends ConsumerWidget {
               GestureDetector(
                 onTap: () {
                   try {
-                    final Uri _url =
-                        Uri.parse('https://hairbe-privacyagreement.oopy.io/');
+                    final Uri _url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
                     launchUrl(_url);
                   } catch (e) {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) {
-                          return const ErrorScreen(
-                              errorText: '개인정보 처리방침 페이지에\n에러가 발생했어요.');
+                          return const ErrorScreen(errorText: '개인정보 처리방침 페이지에\n에러가 발생했어요.');
                         },
                       ),
                     );
@@ -218,12 +209,94 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
+        TextButton(
+          onPressed: () async {
+            Directory dir = await getApplicationDocumentsDirectory();
+            String path = '${dir.path}/ResultImages';
+            bool result  = false;
+            if(File('$path/background.png').existsSync()){
+              result = true;
+            } else{
+              result = false;
+              return;
+            }
+            if(context.mounted){
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) {
+                    return TestScreen(path: '$path/background.png',);
+                  },
+                ),
+              );
+            }
+          },
+          child: Text('check'),
+        ),
+        TextButton(
+          onPressed: () async {
+            Directory dir = await getApplicationDocumentsDirectory();
+            String path = '${dir.path}/ResultImages';
+            if(File('$path/background.png').existsSync()){
+              File('$path/background.png').delete();
+            }
+            if(context.mounted){
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'SUCCESS',
+                    textAlign: TextAlign.center, // 중앙정렬
+                    style: TextStyle(color: Colors.white), // 텍스트
+                  ),
+                  backgroundColor: Colors.teal,
+                  duration: Duration(seconds: 1),
+                ),
+              );
+            }
+          },
+          child: Text('delete'),
+        ),
+        TextButton(
+          onPressed: () async {
+            final SharedPreferences prefs = await SharedPreferences.getInstance();
+            final tempDir = await getTemporaryDirectory();
+            String imgPath = '${tempDir.path}/EditorImages';
+            Directory dir = await getApplicationDocumentsDirectory();
+            String path = '${dir.path}/ResultImages';
+            if(File('$path/background.png').existsSync()){
+              File('$path/background.png').delete();
+            }
+            prefs.remove('img_name');
+            prefs.remove('wait_rank');
+            prefs.remove('start_time');
+            if (Directory(imgPath).existsSync()) {
+              await Directory(imgPath).delete(recursive: true);
+            }
+            if(File('${dir.path}/ResultImages/resultImg.png').existsSync()){
+              File('${dir.path}/ResultImages/resultImg.png').delete();
+            }
+
+            if(context.mounted){
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'SUCCESS',
+                    textAlign: TextAlign.center, // 중앙정렬
+                    style: TextStyle(color: Colors.white), // 텍스트
+                  ),
+                  backgroundColor: Colors.teal,
+                  duration: Duration(seconds: 1),
+                ),
+              );
+            }
+          },
+          child: Text('DELETE ALL'),
+        ),
         const SizedBox(height: 32),
       ],
     );
   }
 
-  void moveCameraPage(BuildContext context){
+  void moveCameraPage(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) {
@@ -233,8 +306,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget menuButton(
-      double screenW, String title, Color iconColor, IconData icon) {
+  Widget menuButton(double screenW, String title, Color iconColor, IconData icon) {
     return Container(
       width: screenW,
       height: 72,

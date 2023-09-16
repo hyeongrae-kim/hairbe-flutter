@@ -111,6 +111,70 @@ class _HairEditorRepository implements HairEditorRepository {
   }
 
   @override
+  Future<Model<String?>> getResultImg({
+    required imgName,
+    required part,
+  }) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'imgName': imgName,
+      r'part': part,
+    };
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio
+        .fetch<Map<String, dynamic>>(_setStreamType<Model<String>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v1/HairEditTool/presignDownloadUrl',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<String?>.fromJson(
+      _result.data!,
+      (json) => json as String?,
+    );
+    return value;
+  }
+
+  @override
+  Future<Model<bool?>> getResultImgExist({
+    required imgName,
+    required part,
+  }) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'imgName': imgName,
+      r'part': part,
+    };
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio
+        .fetch<Map<String, dynamic>>(_setStreamType<Model<bool>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v1/HairEditTool/resultImgExist',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<bool?>.fromJson(
+      _result.data!,
+      (json) => json as bool?,
+    );
+    return value;
+  }
+
+  @override
   Future<Model<int?>> requestBangImgGeneration(
       {required hairEditorRequest}) async {
     const _extra = <String, dynamic>{};

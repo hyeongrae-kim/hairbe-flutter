@@ -83,6 +83,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       }
       if (originUrl == null || cannyUrl == null || maskUrl == null) {
         /// Todo server error 처리
+        print('s3 url error');
         return;
       }
 
@@ -118,26 +119,9 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         ),
       );
       if(!(uploadResOrigin.statusCode==200 && uploadResCanny.statusCode==200 && uploadResMask.statusCode==200)){
+        state = ModelError(message: '서버에 이미지 업로드 중 문제가 생겼어요.');
         return;
       }
-      // final respList = await Future.wait([
-      //   s3Repository.putImgToS3(
-      //     s3Url: originUrl,
-      //     file: hairEditorRequestFiles!.originalImg,
-      //   ),
-      //   s3Repository.putImgToS3(
-      //     s3Url: maskUrl,
-      //     file: hairEditorRequestFiles!.maskImg,
-      //   ),
-      //   s3Repository.putImgToS3(
-      //     s3Url: cannyUrl,
-      //     file: hairEditorRequestFiles!.cannyImg,
-      //   ),
-      // ]);
-      // if (!(respList[0].response.statusCode == 200 && respList[1].response.statusCode == 200 && respList[2].response.statusCode == 200)) {
-      //   /// Todo server save img error
-      //   return;
-      // }
 
       /// 앞머리 합성 요청
       String? userName = await storage.read(key: 'name');
@@ -147,7 +131,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       }
       String? token = await FirebaseMessaging.instance.getToken();
       if (token == null) {
-        state = ModelError(message: '알림을 받을 수 없는 상태에요.');
+        state = ModelError(message: 'FCM 에러가 발생했어요.');
         return;
       }
       HairEditorRequestModel hairEditorRequest = HairEditorRequestModel(
@@ -156,7 +140,11 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         token: token,
       );
       final hairEditorResp = await repository.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
-      state = hairEditorResp;
+      if(!hairEditorResp.success){
+        state = ModelError(message: '이미지 생성에 실패했어요');
+      } else{
+        state = hairEditorResp;
+      }
     } catch (e) {
       state = ModelError(message: '이미지 생성에 실패했어요');
     }

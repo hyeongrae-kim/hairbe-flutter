@@ -11,22 +11,33 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/default_messages.dart';
+import 'package:hairbe_front/common/utills/fcm_get_editor_result.dart';
 import 'package:hairbe_front/common/view/root_tab.dart';
 import 'package:hairbe_front/common/view/server_repair_screen.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:yaml/yaml.dart';
 
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
+import 'haireditor/view/editor_select_screen.dart';
 
 ///  background message 처리
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // If you're going to use other Firebase services in the background, such as Firestore,
-  // make sure you call `initializeApp` before using other Firebase services.
+  // make sure you call `initializeApp` before using other Firebase services.=
   await Firebase.initializeApp();
-  // print("백그라운드 메시지 처리.. ${message.notification!.body!}");
+  final data = message.data;
+  String? type = data['type'];
+  if(type=='editor'){
+    String? imgUrl = data['img_url'];
+    if(imgUrl==null){
+      return;
+    }
+    getEditorResult(imgUrl);
+  }
 }
 
 /// 기본적인 notificatnion 설정
@@ -39,7 +50,6 @@ void initializeNotification() async {
   /// 런타임 시 FCM 자동 초기화 다시 사용 설정
   await messaging.setAutoInitEnabled(true);
 
-  print(FirebaseMessaging.instance.getToken());
   if (Platform.isAndroid) {
     await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(
         const AndroidNotificationChannel('high_importance_channel', 'high_importance_notification', importance: Importance.max));
@@ -64,7 +74,6 @@ void initializeNotification() async {
     badge: false,
     sound: true,
   );
-
 }
 
 /// FirebaseOptions 초기화
@@ -80,9 +89,6 @@ Future<FirebaseOptions> _initializeFirebaseOption() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // /// Setting BuildType
-  // Env.newInstance(BuildType.dev);
 
   /// System ui
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]); // 세로모드만 지원
@@ -142,16 +148,22 @@ class _App extends StatelessWidget {
           fontFamily: 'NotoSans',
         ),
         debugShowCheckedModeBanner: false,
+        initialRoute: serverRepairMessage == SERVER_SAFE_MSG ?'/' : '/server_repair',
+        routes: {
+          '/': (context) => RootTab(isForceUpdate: isForceUpdate),
+          '/editor': (context) => const EditorSelectScreen(),
+          '/server_repair': (context) => ServerRepairScreen(serverMessage: serverRepairMessage),
+        },
         navigatorObservers: analytics != null
             ? [
                 FirebaseAnalyticsObserver(analytics: analytics!),
               ]
             : [],
-        home: serverRepairMessage != SERVER_SAFE_MSG
-            ? ServerRepairScreen(serverMessage: serverRepairMessage)
-            : RootTab(
-                isForceUpdate: isForceUpdate,
-              ),
+        // home: serverRepairMessage != SERVER_SAFE_MSG
+        //     ? ServerRepairScreen(serverMessage: serverRepairMessage)
+        //     : RootTab(
+        //         isForceUpdate: isForceUpdate,
+        //       ),
       ),
     );
   }

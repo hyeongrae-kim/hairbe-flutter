@@ -6,14 +6,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
+import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_result_path_provider.dart';
 import 'package:hairbe_front/haireditor/utills/convert_ai_images.dart';
-import 'package:hairbe_front/test/imagetset.dart';
+import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
+import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
+import 'package:hairbe_front/haireditor/view/test_screen.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../common/const/ai_img_values.dart';
@@ -22,12 +26,10 @@ import '../utills/calculate_img_size.dart';
 class BangEditScreen extends ConsumerStatefulWidget {
   final Uint8List cropImgRawData;
   final double userImageRatio;
-  final List<List<img.Point>> points;
 
   const BangEditScreen({
     required this.cropImgRawData,
     required this.userImageRatio,
-    required this.points,
     Key? key,
   }) : super(key: key);
 
@@ -37,6 +39,7 @@ class BangEditScreen extends ConsumerStatefulWidget {
 
 class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProviderStateMixin {
   // final TransformationController _transformationController = TransformationController();
+  List<List<img.Point>>? eyes;
 
   /// Bang Type Select Row
   final List<String> bangType = ['ALL', '풀뱅', '소프트 풀뱅', '시스루뱅', '처피뱅', '사이드뱅', '이너뱅', '히피뱅'];
@@ -79,7 +82,17 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
   @override
   void initState() {
     super.initState();
-    // _transformationController.value = Matrix4.identity()..scale(390 / 2316);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      setEyes();
+    });
+  }
+
+  setEyes() async {
+    final tmp = await getEyePoints(widget.cropImgRawData);
+    setState(() {
+      eyes = tmp;
+    });
+    print('complete set eyes val');
   }
 
   @override
@@ -91,13 +104,12 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
     const double horizontalPad = 16.0;
 
-    var radius = sqrt(pow(bangImgPosition.dy + 12 - bangImgCenter.dy, 2) + pow(bangImgPosition.dx + 12 - bangImgCenter.dx, 2));
-    var initialAngle = atan2(bangImgPosition.dy + 12 - bangImgCenter.dy, bangImgPosition.dx + 12 - bangImgCenter.dx);
-    var space = 10;
-
-    var leftTopPosY = radius * sin(bangImgAngle + initialAngle) + bangImgCenter.dy;
-    var leftTopPosX = radius * cos(bangImgAngle + initialAngle) + bangImgCenter.dx;
-
+    // var radius = sqrt(pow(bangImgPosition.dy + 12 - bangImgCenter.dy, 2) + pow(bangImgPosition.dx + 12 - bangImgCenter.dx, 2));
+    // var initialAngle = atan2(bangImgPosition.dy + 12 - bangImgCenter.dy, bangImgPosition.dx + 12 - bangImgCenter.dx);
+    // var space = 10;
+    //
+    // var leftTopPosY = radius * sin(bangImgAngle + initialAngle) + bangImgCenter.dy;
+    // var leftTopPosX = radius * cos(bangImgAngle + initialAngle) + bangImgCenter.dx;
     // var bottomRightPosY = radius*sin(bangImgAngle+initialAngle+pi) + bangImgCenter.dy+space;
     // var bottomRightPosX = radius*cos(bangImgAngle+initialAngle+pi) + bangImgCenter.dx+space;
 
@@ -301,7 +313,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                         ),
                         TextButton(
                           onPressed: () async {
-                            if (selectedImage == null || isLoading) {
+                            if (selectedImage == null || isLoading || eyes == null) {
                               return;
                             }
                             setState(() {
@@ -316,6 +328,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                               return;
                             }
 
+                            /// AI 이미지 생성위한 이미지 3장 제작
                             Uint8List originalImgRawData;
                             Uint8List cannyImgRawData;
                             Uint8List maskImgRawData;
@@ -331,57 +344,79 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                               bangImgOriginWidth: bangImgOriginWidth,
                               bangImgOriginHeight: bangImgOriginHeight,
                               bangImgPosition: bangImgPosition,
-                              eyes: widget.points,
+                              eyes: eyes!,
                             );
 
-                            final tempDir = await getTemporaryDirectory();
-
                             try {
-                              String imgPath = '${tempDir.path}/EditorImages';
-                              String now = DateTime.now().year.toString()+DateTime.now().month.toString()+DateTime.now().day.toString();
-                              String id = '${const Uuid().v4()}_$now';
-                              ref.read(hairEditorIdProvider.notifier).update((state) => id);
+                              /// 파일 저장소 불러오기, 경로 및 파일이름 제작.
+                              final tempDir = await getTemporaryDirectory();
+                              final SharedPreferences prefs = await SharedPreferences.getInstance();
 
+                              String imgPath = '${tempDir.path}/EditorImages';
+                              String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
+                              String imgName = '${const Uuid().v4()}_$now';
+
+                              /// AI 이미지 생성을 위한 임시파일 생성
                               if (Directory(imgPath).existsSync()) {
                                 await Directory(imgPath).delete(recursive: true);
                               }
                               await Directory(imgPath).create();
-
-                              File originalImgFile = await File('$imgPath/${id}_originImg.png').create();
+                              File originalImgFile = await File('$imgPath/${imgName}_originImg.png').create();
                               await originalImgFile.writeAsBytes(originalImgRawData, flush: true);
-                              File cannyImgFile = await File('$imgPath/${id}_cannyImg.png').create();
+                              File cannyImgFile = await File('$imgPath/${imgName}_cannyImg.png').create();
                               await cannyImgFile.writeAsBytes(cannyImgRawData, flush: true);
-                              File maskImgFile = await File('$imgPath/${id}_maskImg.png').create();
+                              File maskImgFile = await File('$imgPath/${imgName}_maskImg.png').create();
                               await maskImgFile.writeAsBytes(maskImgRawData, flush: true);
 
-                              HairEditorRequestFilesModel hairEditorRequestFiles = HairEditorRequestFilesModel(
-                                originalImg: originalImgFile,
-                                cannyImg: cannyImgFile,
-                                maskImg: maskImgFile,
-                              );
+                              /// 서버 전송 전 데이터 준비
+                              ref.read(hairEditorIdProvider.notifier).update((state) => imgName);
+                              ref.read(hairEditorRequestFilesProvider.notifier).update(
+                                    (state) => HairEditorRequestFilesModel(
+                                      originalImg: originalImgFile,
+                                      cannyImg: cannyImgFile,
+                                      maskImg: maskImgFile,
+                                    ),
+                                  );
+                              // 아래의 값을 ResultPage가 읽고 로딩을 띄우므로 Result 가기 전 점검
+                              ref.read(hairEditorResultPathProvider.notifier).update((state) => NO_PATH);
 
-                              ref.read(hairEditorRequestFilesProvider.notifier).update((state) => hairEditorRequestFiles);
-                              ref.read(hairEditorProvider.notifier).getResultImg();
+                              /// 서버 전송
+                              await ref.read(hairEditorProvider.notifier).getResultImg();
+                              final resp = ref.read(hairEditorProvider);
+                              if (resp is! Model<int?>) {
+                                /// Todo error 처리
+                                return;
+                              } else if (resp.data == null) {
+                                /// Todo error 처리
+                                return;
+                              }
+                              int waitRank = resp.data == null ? 0 : resp.data!;
+
+                              /// 서버 응답 저장
+                              await prefs.setString('image_name', imgName);
+                              await prefs.setInt('wait_rank', waitRank);
+                              await prefs.setString('start_time', DateTime.now().toString());
+                              await prefs.setBool('image_updated', false);
+
+                              setState(() {
+                                isLoading = false;
+                              });
 
                               if (context.mounted) {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      // return EditLoadingScreen();
-                                      return const ImageTest();
+                                      return EditResultScreen(
+                                        beforeImg: cannyImgFile,
+                                      );
                                     },
                                   ),
                                 );
                               }
                             } catch (e) {
+                              /// Todo error 처리
                               print(e);
                             }
-
-                            setState(() {
-                              toggleBangImg = false;
-                              selectImgIdx = -1;
-                              isLoading = false;
-                            });
                           },
                           child: const Text(
                             '생성',
@@ -418,8 +453,6 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
           children: [
             Image.memory(widget.cropImgRawData),
             if (selectedImage != null) bangImgWidget(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
-            // Positioned(top: leftTopPosY, left: leftTopPosX, child: Container(width: 5.0, height: 5.0, color: Colors.blue,),),
-            // Positioned(top: bangImgCenter.dy, left: bangImgCenter.dx, child: Container(color: Colors.yellow,width: 5.0, height: 5.0,),),
           ],
         ),
       ),

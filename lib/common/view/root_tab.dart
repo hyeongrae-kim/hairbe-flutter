@@ -1,19 +1,26 @@
+import 'dart:io';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/init_agree_dialog.dart';
 import 'package:hairbe_front/common/component/update_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/common/utills/fcm_get_editor_result.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../haireditor/provider/hair_editor_result_path_provider.dart';
 
 class RootTab extends ConsumerStatefulWidget {
   final bool? isForceUpdate;
+
   const RootTab({
     required this.isForceUpdate,
     Key? key,
@@ -23,43 +30,41 @@ class RootTab extends ConsumerStatefulWidget {
   ConsumerState<RootTab> createState() => _RootTabState();
 }
 
-class _RootTabState extends ConsumerState<RootTab>
-    with SingleTickerProviderStateMixin {
+class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStateMixin {
   late TabController controller;
   int index = 0;
+
+  Future<void> setupInteractedMessage() async {
+    /// 포그라운드 상태에서 메시지 핸들링
+    FirebaseMessaging.onMessage.listen(
+      (RemoteMessage message) async {
+        _handleForegroundMessage(message);
+      },
+    );
+  }
+
+  void _handleForegroundMessage(RemoteMessage message) async {
+    final data = message.data;
+    String? type = data['type'];
+    if(type=='editor'){
+      String? imgUrl = data['img_url'];
+      if(imgUrl==null){
+        return;
+      }
+      await getEditorResult(imgUrl);
+      Directory dir = await getApplicationDocumentsDirectory();
+      String path = '${dir.path}/ResultImages/resultImg.png';
+      ref.read(hairEditorResultPathProvider.notifier).update((state) => path);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     logScreenView('HomeScreen');
 
-    /// Foreground 상태에서 메시지 받기위한 함수
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-        RemoteNotification? notification = message.notification;
-        if (notification != null) {
-          FlutterLocalNotificationsPlugin().show(
-            notification.hashCode,
-            notification.title,
-            notification.body,
-            const NotificationDetails(
-              android: AndroidNotificationDetails(
-                'high_importance_channel',
-                'high_importance_notification',
-                importance: Importance.max,
-              ),
-              iOS: DarwinNotificationDetails(
-                presentBadge: true,
-                presentAlert: true,
-              ),
-            ),
-          );
-          setState(() {
-            // messageString = message.notification!.body!;
-            // print("Foreground 메시지 수신: $messageString");
-          });
-        }
-      },
-    );
+    /// FCM Message control settings
+    setupInteractedMessage();
 
     controller = TabController(
       length: 1,
@@ -82,7 +87,7 @@ class _RootTabState extends ConsumerState<RootTab>
 
   @override
   Widget build(BuildContext context) {
-    if(widget.isForceUpdate!=null){
+    if (widget.isForceUpdate != null) {
       return UpdateDialog(isForceUpdate: widget.isForceUpdate!);
     }
 

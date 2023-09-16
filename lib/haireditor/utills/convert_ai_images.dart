@@ -18,7 +18,7 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
   required Offset bangImgPosition,
   required List<List<img.Point>> eyes,
 }) async {
-  final stopwatch = Stopwatch()..start();
+  // final stopwatch = Stopwatch()..start();
   Uint8List originalImgRawData;
   Uint8List cannyImgRawData;
   Uint8List maskImgRawData;
@@ -30,7 +30,7 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
   /// calculate ratio
   double ratio = originUserImgWidth / screenW;
 
-  print('뱅 이미지 회전 시작 ${stopwatch.elapsed}');
+  // print('뱅 이미지 회전 시작 ${stopwatch.elapsed}');
 
   /// Bang Image Rotate
   double degree = bangImgAngle * (180 / pi);
@@ -48,11 +48,11 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
     dstX: ((bangImgPosition.dx + tmpPosX / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
     dstY: ((bangImgPosition.dy + tmpPosY / 2 + 14) * ratio).toInt(),
   );
-  print('뱅 이미지 회전 끝 ${stopwatch.elapsed}');
+  // print('뱅 이미지 회전 끝 ${stopwatch.elapsed}');
 
   cannyImgRawData = img.encodePng(userImageMemory);
 
-  print('앞머리 씌운 사진 생성 ${stopwatch.elapsed}');
+  // print('앞머리 씌운 사진 생성 ${stopwatch.elapsed}');
 
   /// 3. Generate maskImgRawData - 검은 바탕에 앞머리를 흰색으로 덮은 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
   double scale = 1.2;
@@ -63,7 +63,7 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
     height: originUserImgHeight,
   );
 
-  print('검정색 바탕 사진 생성 ${stopwatch.elapsed}');
+  // print('검정색 바탕 사진 생성 ${stopwatch.elapsed}');
 
   /// bang image 1.2배로 늘려주기
   img.Image bangScaleImageMemory = img.copyResize(
@@ -78,7 +78,7 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
   /// Rotate로 인해 재조정 필요 값들 조정
   tmpPosX = bangImgWidth - bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth);
   tmpPosY = bangImgHeight - bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight);
-  print('뱅 이미지 리사이징 ${stopwatch.elapsed}');
+  // print('뱅 이미지 리사이징 ${stopwatch.elapsed}');
 
   /// 검정 바탕색 채운 후 뱅 이미지 합성
   double newWidth = (bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio;
@@ -94,7 +94,7 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
     dstY: ((bangImgPosition.dy + (tmpPosY) / 2 + 14) * ratio).toInt(),
   );
 
-  print('검정, 뱅 이미지 합성 ${stopwatch.elapsed}');
+  // ('검정, 뱅 이미지 합성 ${stopwatch.elapsed}');
 
   /// 앞머리 부분 흰색으로 칠하기
   for (var x = 0; x < diffusionImage.width; x++) {
@@ -137,7 +137,7 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
     }
   }
 
-  print('앞머리칠하기 ${stopwatch.elapsed}');
+  // print('앞머리칠하기 ${stopwatch.elapsed}');
   maskImgRawData = img.encodePng(diffusionImage);
 
   return (originalImgRawData, cannyImgRawData, maskImgRawData);
