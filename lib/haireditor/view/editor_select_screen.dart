@@ -7,6 +7,7 @@ import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
@@ -34,6 +35,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    logScreenView('HairEditorSelectScreen');
     checkEditorState(ref);
   }
 
@@ -91,6 +93,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                   const SizedBox(height: 10.0),
                   GestureDetector(
                     onTap: () async {
+                      logButtonClick('CheckResultImageButton');
                       if(pref==null || tempDirPath==null || appDirPath==null){
                         showErrorDialog(context, '저장공간 접근 권한을\n허용해야 합니다.');
                       } else{
@@ -124,6 +127,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
             const SizedBox(height: 10.0),
             GestureDetector(
               onTap: ()  async {
+                logButtonClick('BangEditorButton');
                 if(pref==null || tempDirPath==null || appDirPath==null){
                   showErrorDialog(context, '저장공간 접근 권한을\n허용해야 합니다.');
                 } else{
@@ -201,6 +205,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
               GestureDetector(
                 onTap: () async {
                   var checkStatus = await Permission.camera.status;
+                  logButtonClick('EditorScreenCameraButton');
 
                   if (checkStatus.isDenied) {
                     await [Permission.camera].request();
@@ -230,6 +235,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                 onTap: () async {
                   /// 앨범접근권한 확인
                   var checkStatus = await Permission.photos.status;
+                  logButtonClick('EditorScreenPhotoButton');
                   if (checkStatus.isDenied) {
                     await [Permission.photos].request();
                     bool isPhotoAccepted = await Permission.photos.isGranted;

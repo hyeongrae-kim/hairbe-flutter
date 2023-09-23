@@ -10,6 +10,7 @@ import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
@@ -93,6 +94,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
   @override
   void initState() {
     super.initState();
+    logScreenView('HairEditorScreen');
     ref.read(hairEditorPartsProvider.notifier).getHairParts('BANG');
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       setEyes();
@@ -173,6 +175,9 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                             itemBuilder: (BuildContext context, int index) {
                               return GestureDetector(
                                 onTap: () {
+                                  if(isLoading){
+                                    return;
+                                  }
                                   Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
                                       alignment: 0.5, duration: const Duration(milliseconds: 350));
                                   setState(() {
@@ -238,6 +243,9 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
                               return GestureDetector(
                                 onTap: () async {
+                                  if(isLoading){
+                                    return;
+                                  }
                                   Scrollable.ensureVisible(bangsGlobalKeys[index].currentContext!,
                                       alignment: 0.5, duration: const Duration(milliseconds: 350));
                                   final ByteData data = await rootBundle.load(partImgPaths[index]);
@@ -322,6 +330,10 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                           children: [
                             TextButton(
                               onPressed: () async {
+                                if(isLoading){
+                                  return;
+                                }
+                                logButtonClick('ChoosePhotoAgainButton');
                                 try {
                                   final ImagePicker picker = ImagePicker();
                                   final XFile? image = await picker.pickImage(source: ImageSource.gallery);
@@ -360,6 +372,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                 if (selectedImage == null || isLoading || eyes == null) {
                                   return;
                                 }
+                                logButtonClick('GeneratePhotoButton');
                                 setState(() {
                                   isLoading = true;
                                 });

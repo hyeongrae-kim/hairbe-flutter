@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/const/ai_img_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
 import 'package:image/image.dart' as img;
 
@@ -59,6 +60,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
   @override
   void initState() {
     super.initState();
+    logScreenView('ImageCropScreen');
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       getSize();

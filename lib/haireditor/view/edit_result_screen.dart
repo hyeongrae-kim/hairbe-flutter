@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/skeleton_widget.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
 import 'package:hairbe_front/haireditor/component/save_complete_dialog.dart';
 import 'package:hairbe_front/haireditor/utills/check_editor_state.dart';
 import 'package:hairbe_front/haireditor/utills/editor_prefs_clear.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -230,10 +230,10 @@ class _ResultImage extends ConsumerStatefulWidget {
 class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingObserver {
   bool showDialog = false;
 
-
   @override
   void initState() {
     super.initState();
+    logScreenView('EditorResultLoadingScreen');
     WidgetsBinding.instance.addObserver(this);
     checkEditorState(ref);
   }
@@ -268,6 +268,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
     final resultImgPath = '${appDirPath!}/ResultImages/resultImg.png';
 
     if (hairEditorState == HairEditorState.complete) {
+      logScreenView('EditorGetResultScreen');
       editorPrefsClear();
     }
 

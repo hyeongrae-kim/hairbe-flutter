@@ -29,14 +29,20 @@ Future<bool> downloadAndSaveImg({
       await File(imgPath).delete();
     }
     if (isResult) {
-      /// Image Watermark
-      img.Image? resultImg = await img.decodePngFile(imgPath);
-      if(resultImg==null) return false;
+      /// 서버에서 받아온 이미지를 Image 형식으로 변환
+      img.Image? resultImg = img.decodeImage(bytes);
+      if(resultImg==null){
+        return false;
+      }
 
+      /// 워터마크 이미지를 Image형식으로 변환
       final byteData = await rootBundle.load('asset/img/result_image_watermark.png');
       img.Image? watermarkMemory = img.decodeImage(byteData.buffer.asUint8List());
-      if(watermarkMemory==null) return false;
+      if(watermarkMemory==null){
+        return false;
+      }
 
+      /// 워터마크 합성
       img.compositeImage(resultImg, watermarkMemory);
       final watermarkImgRawData = img.encodePng(resultImg);
 
