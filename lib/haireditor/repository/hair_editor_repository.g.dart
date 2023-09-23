@@ -19,63 +19,6 @@ class _HairEditorRepository implements HairEditorRepository {
   String? baseUrl;
 
   @override
-  Future<Model<HairEditorResponseModel?>> getCompositeBangImg({
-    required originalImg,
-    required cannyImg,
-    required maskImg,
-  }) async {
-    const _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
-    final _data = FormData();
-    _data.files.add(MapEntry(
-      'originalImg',
-      MultipartFile.fromFileSync(
-        originalImg.path,
-        filename: originalImg.path.split(Platform.pathSeparator).last,
-        contentType: MediaType.parse('image/jpg'),
-      ),
-    ));
-    _data.files.add(MapEntry(
-      'cannyImg',
-      MultipartFile.fromFileSync(
-        cannyImg.path,
-        filename: cannyImg.path.split(Platform.pathSeparator).last,
-        contentType: MediaType.parse('image/jpg'),
-      ),
-    ));
-    _data.files.add(MapEntry(
-      'maskImg',
-      MultipartFile.fromFileSync(
-        maskImg.path,
-        filename: maskImg.path.split(Platform.pathSeparator).last,
-        contentType: MediaType.parse('image/jpg'),
-      ),
-    ));
-    final _result = await _dio.fetch<Map<String, dynamic>>(
-        _setStreamType<Model<HairEditorResponseModel>>(Options(
-      method: 'POST',
-      headers: _headers,
-      extra: _extra,
-      contentType: 'multipart/form-data',
-    )
-            .compose(
-              _dio.options,
-              '/api/v2/HairEditTool/bang',
-              queryParameters: queryParameters,
-              data: _data,
-            )
-            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
-    final value = Model<HairEditorResponseModel?>.fromJson(
-      _result.data!,
-      (json) => json == null
-          ? null
-          : HairEditorResponseModel.fromJson(json as Map<String, dynamic>),
-    );
-    return value;
-  }
-
-  @override
   Future<Model<List<HairEditorUploadUrlModel>?>> getImgUploadAuthorization({
     required imgName,
     required part,
@@ -198,6 +141,36 @@ class _HairEditorRepository implements HairEditorRepository {
     final value = Model<int?>.fromJson(
       _result.data!,
       (json) => json as int?,
+    );
+    return value;
+  }
+
+  @override
+  Future<Model<List<HairEditorImagesModel>?>> getHairEditorImages(
+      {required part}) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'part': part};
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<Model<List<HairEditorImagesModel>>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v1/HairEditTool/getHairImgs',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<List<HairEditorImagesModel>>.fromJson(
+      _result.data!,
+      (json) => (json as List<dynamic>)
+          .map<HairEditorImagesModel>(
+              (i) => HairEditorImagesModel.fromJson(i as Map<String, dynamic>))
+          .toList(),
     );
     return value;
   }

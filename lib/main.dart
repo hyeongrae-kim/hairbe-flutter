@@ -11,13 +11,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/default_messages.dart';
-import 'package:hairbe_front/common/utills/fcm_get_editor_result.dart';
+import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/view/root_tab.dart';
 import 'package:hairbe_front/common/view/server_repair_screen.dart';
 import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yaml/yaml.dart';
+import 'package:image/image.dart' as img;
 
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
@@ -30,13 +33,36 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // make sure you call `initializeApp` before using other Firebase services.=
   await Firebase.initializeApp();
   final data = message.data;
+  final Directory dir = await getApplicationDocumentsDirectory();
+  final SharedPreferences pref = await SharedPreferences.getInstance();
+
   String? type = data['type'];
   if(type=='editor'){
     String? imgUrl = data['img_url'];
     if(imgUrl==null){
+      await pref.remove('image_name');
+      await pref.remove('image_updated');
+      await pref.remove('part');
       return;
     }
-    getEditorResult(imgUrl);
+    String dirPath = '${dir.path}/ResultImages';
+    String imgPath = '${dir.path}/ResultImages/resultImg.png';
+    bool saveImg = await downloadAndSaveImg(
+      imgUrl: imgUrl,
+      dirPath: dirPath,
+      imgPath: imgPath,
+      isResult: true,
+    );
+
+    if(saveImg){
+      pref.setBool('updated', true);
+    } else {
+      /// 이미지 저장 과정에서 에러가 발생한 경우
+      /// 일단 사람들이 사용가능하게 만들어놓자
+      await pref.remove('image_name');
+      await pref.remove('image_updated');
+      await pref.remove('part');
+    }
   }
 }
 
@@ -92,9 +118,6 @@ void main() async {
 
   /// System ui
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]); // 세로모드만 지원
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.white,
-  ));
 
   /// Firebase Init. option file 세팅
   FirebaseOptions currentPlatform = await _initializeFirebaseOption();
@@ -153,17 +176,13 @@ class _App extends StatelessWidget {
           '/': (context) => RootTab(isForceUpdate: isForceUpdate),
           '/editor': (context) => const EditorSelectScreen(),
           '/server_repair': (context) => ServerRepairScreen(serverMessage: serverRepairMessage),
+          '/edit_result': (context) => const EditResultScreen(),
         },
         navigatorObservers: analytics != null
             ? [
                 FirebaseAnalyticsObserver(analytics: analytics!),
               ]
             : [],
-        // home: serverRepairMessage != SERVER_SAFE_MSG
-        //     ? ServerRepairScreen(serverMessage: serverRepairMessage)
-        //     : RootTab(
-        //         isForceUpdate: isForceUpdate,
-        //       ),
       ),
     );
   }
@@ -176,7 +195,7 @@ Future<(bool?, String)> checkRemoteConfig() async {
   /// 가져오기 간격을 최솟값으로 설정. 상시적으로 새로고침
   await remoteConfig.setConfigSettings(RemoteConfigSettings(
     fetchTimeout: const Duration(minutes: 1),
-    minimumFetchInterval: const Duration(hours: 6),
+    minimumFetchInterval: const Duration(minutes: 10),
   ));
 
   await remoteConfig.fetchAndActivate();

@@ -8,7 +8,8 @@ import 'package:hairbe_front/common/component/update_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/common/utills/fcm_get_editor_result.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
@@ -16,7 +17,9 @@ import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../haireditor/provider/hair_editor_result_path_provider.dart';
+import '../../haireditor/provider/hair_editor_state_provider.dart';
+import '../../haireditor/utills/check_editor_state.dart';
+import '../../haireditor/view/edit_result_screen.dart';
 
 class RootTab extends ConsumerStatefulWidget {
   final bool? isForceUpdate;
@@ -41,31 +44,97 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
         _handleForegroundMessage(message);
       },
     );
+
+    /// FCM message 눌렀을 때 처리
+    FirebaseMessaging.onMessageOpenedApp.listen(_movePage);
+  }
+
+  void _movePage(RemoteMessage message) async {
+    if (message.data['type'] == 'editor') {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? imgName = prefs.getString('image_name');
+      if(imgName==null){
+        return;
+      }
+      ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+
+      if (context.mounted && ModalRoute.of(context)?.settings.name != '/edit_result') {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) {
+              return const EditResultScreen();
+            },
+          ),
+        );
+      }
+    }
   }
 
   void _handleForegroundMessage(RemoteMessage message) async {
     final data = message.data;
     String? type = data['type'];
-    if(type=='editor'){
+    if (type == 'editor') {
       String? imgUrl = data['img_url'];
-      if(imgUrl==null){
+      if (imgUrl == null) {
         return;
       }
-      await getEditorResult(imgUrl);
-      Directory dir = await getApplicationDocumentsDirectory();
-      String path = '${dir.path}/ResultImages/resultImg.png';
-      ref.read(hairEditorResultPathProvider.notifier).update((state) => path);
+
+      final Directory dir = await getApplicationDocumentsDirectory();
+      final SharedPreferences pref = await SharedPreferences.getInstance();
+      String dirPath = '${dir.path}/ResultImages';
+      String imgPath = '${dir.path}/ResultImages/resultImg.png';
+      bool saveImg = await downloadAndSaveImg(
+        imgUrl: imgUrl,
+        dirPath: dirPath,
+        imgPath: imgPath,
+        isResult: true,
+      );
+
+      if (saveImg) {
+        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+      } else {
+        /// 이미지 저장 과정에서 에러가 발생한 경우
+        /// 일단 사람들이 사용가능하게 만들어놓자
+        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+        await pref.remove('image_name');
+        await pref.remove('image_updated');
+        await pref.remove('part');
+      }
     }
+  }
+
+  void storageInit() async {
+    try{
+      final prefs = await SharedPreferences.getInstance();
+      final tmpDir = await getTemporaryDirectory();
+      final appDir = await getApplicationDocumentsDirectory();
+
+      ref.read(prefProvider.notifier).update((state) => prefs);
+      ref.read(tempDirPathProvider.notifier).update((state) => tmpDir.path);
+      ref.read(appDirPathProvider.notifier).update((state) => appDir.path);
+      checkEditorState(ref);
+    } catch(e){
+      ref.read(prefProvider.notifier).update((state) => null);
+      ref.read(tempDirPathProvider.notifier).update((state) => null);
+      ref.read(appDirPathProvider.notifier).update((state) => null);
+    }
+  }
+
+  void tabListener() {
+    setState(() {
+      index = controller.index;
+    });
   }
 
   @override
   void initState() {
     super.initState();
     logScreenView('HomeScreen');
-
-    /// FCM Message control settings
+    /// Storage Provider Init
+    storageInit();
+    /// FCM Message control 초기화
     setupInteractedMessage();
-
+    /// Tab bar 컨트롤러 초기화
     controller = TabController(
       length: 1,
       vsync: this,
@@ -77,12 +146,6 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   void dispose() {
     controller.removeListener(tabListener);
     super.dispose();
-  }
-
-  void tabListener() {
-    setState(() {
-      index = controller.index;
-    });
   }
 
   @override

@@ -40,20 +40,20 @@ class ErrorScreen extends StatelessWidget {
       child: SafeArea(
         bottom: true,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22.0),
+          padding: const EdgeInsets.symmetric(horizontal: 32.0),
           child: Column(
             children: [
-              // const SizedBox(height: 24.0,),
               Expanded(
-                child: ListView(
+                child: Column(
                   children: [
                     SizedBox(
                       width: screenW,
                       child: Text(
                         errorText,
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 24.0,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),

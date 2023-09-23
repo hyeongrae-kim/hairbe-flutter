@@ -7,11 +7,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/dio/dio.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
+import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/repository/hair_editor_repository.dart';
 import 'package:hairbe_front/haireditor/repository/hair_editor_s3_repository.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../model/hair_editor_upload_url_model.dart';
 
@@ -53,7 +56,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     required this.dio,
   }) : super(ModelLoading());
 
-  getResultImg() async {
+  getEditorWaitingRank() async {
     try {
       state = ModelLoading();
       if (hairEditorRequestFiles == null || hairEditorId == null) {
@@ -118,7 +121,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
           },
         ),
       );
-      if(!(uploadResOrigin.statusCode==200 && uploadResCanny.statusCode==200 && uploadResMask.statusCode==200)){
+      if (!(uploadResOrigin.statusCode == 200 && uploadResCanny.statusCode == 200 && uploadResMask.statusCode == 200)) {
         state = ModelError(message: '서버에 이미지 업로드 중 문제가 생겼어요.');
         return;
       }
@@ -140,13 +143,55 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         token: token,
       );
       final hairEditorResp = await repository.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
-      if(!hairEditorResp.success){
+      if (!hairEditorResp.success) {
         state = ModelError(message: '이미지 생성에 실패했어요');
-      } else{
+      } else {
         state = hairEditorResp;
       }
     } catch (e) {
       state = ModelError(message: '이미지 생성에 실패했어요');
+    }
+  }
+
+  Future<bool?> getResultImgTF({
+    required String imgName,
+    required String part,
+  }) async {
+    try {
+      final resp = await repository.getResultImgExist(
+        imgName: imgName,
+        part: part,
+      );
+      if (!resp.success || resp.data == null) {
+        return null;
+      }
+      return resp.data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<bool> saveResultImgFromServer(String imgName, String part) async {
+    const String errorMsg = '';
+    try {
+      final resp = await repository.getResultImg(imgName: imgName, part: part);
+      if (!resp.success || resp.data == null) {
+        return false;
+      }
+      final Directory dir = await getApplicationDocumentsDirectory();
+      String dirPath = '${dir.path}/ResultImages';
+      String imgPath = '${dir.path}/ResultImages/resultImg.png';
+      bool saveImg = await downloadAndSaveImg(
+        imgUrl: resp.data!,
+        dirPath: dirPath,
+        imgPath: imgPath,
+        isResult: true,
+      );
+
+
+      return saveImg;
+    } catch (e) {
+      return false;
     }
   }
 }

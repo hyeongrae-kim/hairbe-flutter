@@ -2,24 +2,24 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/component/skeleton_widget.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
+import 'package:hairbe_front/haireditor/component/save_complete_dialog.dart';
+import 'package:hairbe_front/haireditor/utills/check_editor_state.dart';
 import 'package:hairbe_front/haireditor/utills/editor_prefs_clear.dart';
-import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
+import 'package:image_gallery_saver/image_gallery_saver.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 
-import '../../common/const/ai_img_values.dart';
 import '../../common/const/colors.dart';
-import '../provider/hair_editor_result_path_provider.dart';
+import '../provider/hair_editor_state_provider.dart';
 
 class EditResultScreen extends ConsumerWidget {
-  final File beforeImg;
-
   const EditResultScreen({
-    required this.beforeImg,
     Key? key,
   }) : super(key: key);
 
@@ -28,14 +28,23 @@ class EditResultScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final screenW = MediaQuery.of(context).size.width;
+    final screenH = MediaQuery.of(context).size.height;
+    final spaces = MediaQuery.of(context).padding.top + MediaQuery.of(context).padding.bottom + AppBar().preferredSize.height;
+    final bottomH = screenH - (screenW + spaces);
+
+    final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
 
     return WillPopScope(
       onWillPop: () async {
-        return false;
+        if (hairEditorState == HairEditorState.loading) {
+          return false;
+        } else {
+          return true;
+        }
       },
       child: DefaultLayout(
         backgroundColor: Colors.white,
-        appbar: _appbar(context),
+        appbar: _appbar(context, ref),
         child: SafeArea(
           top: true,
           bottom: true,
@@ -43,14 +52,19 @@ class EditResultScreen extends ConsumerWidget {
             children: [
               Stack(
                 children: [
-                  _ResultImage(
-                    beforeImg: beforeImg,
-                  ),
-                  const _CustomLoadingIndicator(),
+                  const _ResultImage(),
+                  if(hairEditorState!=HairEditorState.complete)
+                    const _CustomLoadingIndicator(),
                 ],
               ),
-              const Expanded(
-                child: _Buttons(),
+              SizedBox(
+                height: bottomH,
+                child: const Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _Buttons(),
+                  ],
+                ),
               ),
             ],
           ),
@@ -59,7 +73,7 @@ class EditResultScreen extends ConsumerWidget {
     );
   }
 
-  AppBar _appbar(BuildContext context) {
+  AppBar _appbar(BuildContext context, WidgetRef ref) {
     return AppBar(
       backgroundColor: Colors.white,
       foregroundColor: Colors.black,
@@ -67,10 +81,19 @@ class EditResultScreen extends ConsumerWidget {
       centerTitle: false,
       leading: IconButton(
         onPressed: () {
-          Navigator.popUntil(context, ModalRoute.withName('/editor'));
+          HairEditorState state = ref.read(hairEditorStateProvider);
+          if (state == HairEditorState.complete) {
+            ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+          }
+
+          if (state == HairEditorState.loading) {
+            Navigator.popUntil(context, ModalRoute.withName('/editor'));
+          } else {
+            Navigator.of(context).pop();
+          }
         },
-        icon: const Icon(
-          Icons.arrow_back_ios_outlined,
+        icon: Icon(
+          ref.read(hairEditorStateProvider) == HairEditorState.loading ? Icons.home_rounded : Icons.arrow_back_ios_outlined,
           color: Colors.black,
           size: 24.0,
         ),
@@ -86,8 +109,8 @@ class _CustomLoadingIndicator extends ConsumerStatefulWidget {
   ConsumerState<_CustomLoadingIndicator> createState() => _CustomLoadingIndicatorState();
 }
 
-class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator>{
-  late Timer? _timer;
+class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator> {
+  Timer? _timer;
   int percentage = 0;
 
   @override
@@ -98,7 +121,7 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
 
   @override
   void dispose() {
-    if(_timer!=null){
+    if (_timer != null) {
       _timer?.cancel();
     }
     super.dispose();
@@ -106,16 +129,17 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
 
   @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
-    final resultImgPath = ref.watch(hairEditorResultPathProvider);
-    if (resultImgPath != NO_PATH) {
+    final double screenW = MediaQuery.of(context).size.width;
+    final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
+
+    if (hairEditorState == HairEditorState.complete) {
       setState(() {
         percentage = 100;
       });
     }
 
     return AnimatedOpacity(
-      opacity: resultImgPath == NO_PATH ? 1.0 : 0.0,
+      opacity: hairEditorState == HairEditorState.loading ? 1.0 : 0.0,
       duration: const Duration(milliseconds: 500),
       child: Container(
         width: screenW,
@@ -176,26 +200,26 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
     }
 
     if (percentage != 100) {
-      _timer = Timer.periodic(Duration(milliseconds: intervalTime.toInt()), (timer) {
-        setState(() {
-          if (percentage < 100) {
-            if (percentage == 99 && ref.read(hairEditorResultPathProvider) == NO_PATH) {
-              return;
-            } else {
-              percentage += 1;
+      _timer = Timer.periodic(
+        Duration(milliseconds: intervalTime.toInt()),
+        (timer) {
+          setState(() {
+            if (percentage < 100) {
+              if (percentage == 99 && ref.read(hairEditorStateProvider) != HairEditorState.complete) {
+                return;
+              } else {
+                percentage += 1;
+              }
             }
-          }
-        });
-      });
+          });
+        },
+      );
     }
   }
 }
 
 class _ResultImage extends ConsumerStatefulWidget {
-  final File beforeImg;
-
   const _ResultImage({
-    required this.beforeImg,
     Key? key,
   }) : super(key: key);
 
@@ -203,27 +227,15 @@ class _ResultImage extends ConsumerStatefulWidget {
   ConsumerState<_ResultImage> createState() => _ResultImageState();
 }
 
-class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingObserver{
+class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingObserver {
   bool showDialog = false;
 
-  void checkEditResult() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    Directory dir = await getApplicationDocumentsDirectory();
-
-    String path = '${dir.path}/ResultImages';
-    bool hasResultFile = File('$path/resultImg.png').existsSync();
-
-    bool? updated = prefs.getBool('image_updated');
-    if(hasResultFile && (updated!=null && updated)){
-      ref.read(hairEditorResultPathProvider.notifier).update((state) => '$path/resultImg.png');
-    }
-  }
 
   @override
   void initState() {
     super.initState();
-    checkEditResult();
     WidgetsBinding.instance.addObserver(this);
+    checkEditorState(ref);
   }
 
   @override
@@ -235,86 +247,184 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    print(state);
-    if(state==AppLifecycleState.resumed){
-      checkEditResult();
+    if (state == AppLifecycleState.resumed) {
+      checkEditorState(ref);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    SharedPreferences? prefs = ref.read(prefProvider);
+    String beforeImgPath = 'none';
+    if(prefs!=null){
+      String? tmp = prefs.getString('before_image');
+      if(tmp!=null){
+        beforeImgPath = tmp;
+      }
+    }
     final screenW = MediaQuery.of(context).size.width;
-    final resultImgPath = ref.watch(hairEditorResultPathProvider);
+    final hairEditorState = ref.watch(hairEditorStateProvider);
+    final appDirPath = ref.read(appDirPathProvider);
+    final resultImgPath = '${appDirPath!}/ResultImages/resultImg.png';
 
-    if (resultImgPath != NO_PATH) {
+    if (hairEditorState == HairEditorState.complete) {
       editorPrefsClear();
     }
 
     return Stack(
       children: [
-        SizedBox(
-          width: screenW,
-          child: Image.file(widget.beforeImg),
-        ),
-        if (resultImgPath != NO_PATH)
-          AnimatedOpacity(
-            opacity: resultImgPath == NO_PATH ? 0.0 : 1.0,
-            duration: const Duration(milliseconds: 2000),
-            child: SizedBox(
-              width: screenW,
-              child: Image.file(
-                File(resultImgPath),
-                fit: BoxFit.fitWidth,
-              ),
-            ),
-          ),
-        Positioned(
-          top: 24.0,
-          left: screenW / 2 - 64,
-          child: AnimatedOpacity(
-            opacity: showDialog ? 1.0 : 0.0,
-            duration: const Duration(
-              milliseconds: 600,
-            ),
-            curve: showDialog ? Curves.easeIn : Curves.easeOut,
-            child: saveDialog(),
-          ),
+        renderBeforeImage(screenW, beforeImgPath),
+        AnimatedOpacity(
+          opacity: hairEditorState != HairEditorState.complete ? 0.0 : 1.0,
+          duration: const Duration(milliseconds: 1500),
+          child: hairEditorState != HairEditorState.complete
+              ? Container(color: Colors.transparent,)
+              : SizedBox(
+                  width: screenW,
+                  child: Image.file(
+                    File(resultImgPath),
+                    fit: BoxFit.fitWidth,
+                  ),
+                ),
         ),
       ],
     );
   }
 
-  Widget saveDialog() {
-    return Container(
-      width: 128.0,
-      height: 40.0,
-      decoration: BoxDecoration(
-        color: PRIMARY_BLUE.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(16.0),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+  Widget renderBeforeImage(double screenW, String beforeImgPath) {
+    if (beforeImgPath == 'none') {
+      return SkeletonWidget(width: screenW, height: screenW, radius: 0);
+    } else if (beforeImgPath == 'error') {
+      return Container(
+        width: screenW,
+        height: screenW,
+        color: LIGHT_GREY,
+        child: const Center(
+          child: Text(
+            '저장 공간에 문제가 발생했습니다.',
+            style: TextStyle(
+              fontSize: 17.0,
+              fontWeight: FontWeight.w400,
+              color: Colors.black,
+            ),
+          ),
+        ),
+      );
+    } else {
+      return SizedBox(
+        width: screenW,
+        child: Image.file(File(beforeImgPath)),
+      );
+    }
+  }
+}
+
+class _Buttons extends ConsumerStatefulWidget {
+  const _Buttons({
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  ConsumerState<_Buttons> createState() => _ButtonsState();
+}
+
+class _ButtonsState extends ConsumerState<_Buttons> {
+  bool clickSave = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final double screenW = MediaQuery.of(context).size.width;
+    final double buttonSize = screenW / 3.5;
+    final double iconSize = buttonSize / 2.5;
+    final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
+
+    return AnimatedOpacity(
+      opacity: hairEditorState == HairEditorState.loading ? 0.0 : 1.0,
+      duration: const Duration(milliseconds: 500),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            Icons.check_circle_outline_rounded,
-            color: Colors.white,
-            size: 17.0,
-          ),
-          SizedBox(width: 10.0),
-          Text(
-            '저장완료!',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 13.0,
-              fontWeight: FontWeight.w400,
+          GestureDetector(
+            onTap: () {
+              String? appDirPath = ref.read(appDirPathProvider);
+              XFile file = XFile('$appDirPath/ResultImages/resultImg.png');
+              Share.shareXFiles([file]);
+            },
+            child: CircleButton(
+              buttonSize: buttonSize,
+              buttonColor: LIGHT_GREY,
+              iconSize: iconSize,
+              iconColor: Colors.black,
+              icon: Icons.link_rounded,
+              buttonName: '공유',
+              buttonNameColor: Colors.black,
             ),
-          )
+          ),
+          GestureDetector(
+            onTap: () async {
+              if (clickSave) {
+                return;
+              }
+              setState(() {
+                clickSave = true;
+              });
+              String? appDirPath = ref.read(appDirPathProvider);
+              final result = await ImageGallerySaver.saveFile(
+                '$appDirPath/ResultImages/resultImg.png',
+              );
+
+              if (context.mounted) showSaveCompleteDialog(context, result['isSuccess']);
+              setState(() {
+                clickSave = false;
+              });
+            },
+            child: CircleButton(
+              buttonSize: buttonSize,
+              buttonColor: PRIMARY_BLUE,
+              iconSize: iconSize,
+              iconColor: Colors.white,
+              icon: Icons.save_alt_rounded,
+              buttonName: '저장',
+              buttonNameColor: Colors.black,
+            ),
+          ),
         ],
       ),
     );
   }
+}
 
+// Widget saveDialog() {
+//   return Container(
+//     width: 128.0,
+//     height: 40.0,
+//     decoration: BoxDecoration(
+//       color: PRIMARY_BLUE.withOpacity(0.5),
+//       borderRadius: BorderRadius.circular(16.0),
+//     ),
+//     child: const Row(
+//       mainAxisAlignment: MainAxisAlignment.center,
+//       crossAxisAlignment: CrossAxisAlignment.center,
+//       children: [
+//         Icon(
+//           Icons._circle_outline_rounded,
+//           color: Colors.white,
+//           size: 17.0,
+//         ),
+//         SizedBox(width: 10.0),
+//         Text(
+//           '저장완료!',
+//           style: TextStyle(
+//             color: Colors.white,
+//             fontSize: 13.0,
+//             fontWeight: FontWeight.w400,
+//           ),
+//         )
+//       ],
+//     ),
+//   );
+// }
 // void _showSaveDialog() {
 //   setState(() {
 //     _showDialog = true;
@@ -327,48 +437,15 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
 //     });
 //   });
 // }
-}
-
-class _Buttons extends ConsumerWidget {
-  const _Buttons({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final resultImgPath = ref.watch(hairEditorResultPathProvider);
-
-    return AnimatedOpacity(
-      opacity: resultImgPath == NO_PATH ? 0.0 : 1.0,
-      duration: const Duration(milliseconds: 500),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          GestureDetector(
-            onTap: () {},
-            child: const CircleButton(
-              buttonSize: 75.0,
-              buttonColor: LIGHT_GREY,
-              iconSize: 40.0,
-              iconColor: Colors.black,
-              icon: Icons.link_rounded,
-              buttonName: '공유',
-              buttonNameColor: Colors.black,
-            ),
-          ),
-          GestureDetector(
-            onTap: () {},
-            child: const CircleButton(
-              buttonSize: 75.0,
-              buttonColor: PRIMARY_BLUE,
-              iconSize: 40.0,
-              iconColor: Colors.white,
-              icon: Icons.save_alt_rounded,
-              buttonName: '저장',
-              buttonNameColor: Colors.black,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// Positioned(
+//   top: 24.0,
+//   left: screenW / 2 - 64,
+//   child: AnimatedOpacity(
+//     opacity: showDialog ? 1.0 : 0.0,
+//     duration: const Duration(
+//       milliseconds: 600,
+//     ),
+//     curve: showDialog ? Curves.easeIn : Curves.easeOut,
+//     child: saveDialog(),
+//   ),
+// ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart' hide Headers;
@@ -11,6 +12,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../../common/dio/dio.dart';
 import '../../common/model/base_model.dart';
+import '../model/hair_editor_images_model.dart';
 
 part 'hair_editor_repository.g.dart';
 
@@ -24,15 +26,6 @@ final hairEditorRepositoryProvider = Provider((ref) {
 @RestApi()
 abstract class HairEditorRepository {
   factory HairEditorRepository(Dio dio, {String baseUrl}) = _HairEditorRepository;
-
-  /// 사용안함
-  @POST('/api/v2/HairEditTool/bang')
-  @MultiPart()
-  Future<Model<HairEditorResponseModel?>> getCompositeBangImg({
-    @Part(contentType: "image/jpg") required File originalImg,
-    @Part(contentType: "image/jpg") required File cannyImg,
-    @Part(contentType: "image/jpg") required File maskImg,
-  });
 
   @GET('/api/v1/HairEditTool/presignUploadUrls')
   Future<Model<List<HairEditorUploadUrlModel>?>> getImgUploadAuthorization({
@@ -55,5 +48,10 @@ abstract class HairEditorRepository {
   @POST('/api/v2/HairEditTool/bang')
   Future<Model<int?>> requestBangImgGeneration({
     @Body() required HairEditorRequestModel hairEditorRequest,
+  });
+
+  @GET('/api/v1/HairEditTool/getHairImgs')
+  Future<Model<List<HairEditorImagesModel>?>> getHairEditorImages({
+    @Query('part') required String part,
   });
 }

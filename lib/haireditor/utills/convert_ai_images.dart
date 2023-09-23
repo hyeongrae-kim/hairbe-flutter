@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/services.dart';
-import 'package:hairbe_front/common/const/ai_img_values.dart';
 import 'package:image/image.dart' as img;
 
 Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
@@ -45,8 +44,8 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
     bangRotateImageMemory,
     dstW: ((bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio).toInt(), // strokeSize/2 *2
     dstH: ((bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio).toInt(),
-    dstX: ((bangImgPosition.dx + tmpPosX / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
-    dstY: ((bangImgPosition.dy + tmpPosY / 2 + 14) * ratio).toInt(),
+    dstX: ((bangImgPosition.dx + tmpPosX / 2 + 17) * ratio).toInt(), // strokeSize/2+marginSize
+    dstY: ((bangImgPosition.dy + tmpPosY / 2 + 17) * ratio).toInt(),
   );
   // print('뱅 이미지 회전 끝 ${stopwatch.elapsed}');
 
@@ -90,8 +89,8 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
     bangRotateImageMemory,
     dstW: (newWidth).toInt(), // strokeSize/2 *2
     dstH: (newHeight).toInt(),
-    dstX: ((bangImgPosition.dx + (tmpPosX) / 2 + 14) * ratio).toInt(), // strokeSize/2+marginSize
-    dstY: ((bangImgPosition.dy + (tmpPosY) / 2 + 14) * ratio).toInt(),
+    dstX: ((bangImgPosition.dx + (tmpPosX) / 2 + 17) * ratio).toInt(), // strokeSize/2+marginSize
+    dstY: ((bangImgPosition.dy + (tmpPosY) / 2 + 17) * ratio).toInt(),
   );
 
   // ('검정, 뱅 이미지 합성 ${stopwatch.elapsed}');

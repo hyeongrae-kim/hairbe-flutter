@@ -5,5 +5,6 @@ void editorPrefsClear() async {
   prefs.remove('image_name');
   prefs.remove('wait_rank');
   prefs.remove('start_time');
-  await prefs.setBool('image_updated', false);
+  prefs.remove('part');
+  prefs.remove('image_updated');
 }

@@ -3,6 +3,8 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/const/ai_img_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
@@ -10,7 +12,7 @@ import 'package:image/image.dart' as img;
 
 import '../component/image_crop_grid_painter.dart';
 
-class ImageCropScreen extends StatefulWidget {
+class ImageCropScreen extends ConsumerStatefulWidget {
   final File imgFile;
 
   const ImageCropScreen({
@@ -19,10 +21,10 @@ class ImageCropScreen extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<ImageCropScreen> createState() => _ImageCropScreenState();
+  ConsumerState<ImageCropScreen> createState() => _ImageCropScreenState();
 }
 
-class _ImageCropScreenState extends State<ImageCropScreen> {
+class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
   GlobalKey key1 = GlobalKey();
   GlobalKey key2 = GlobalKey();
 
@@ -49,7 +51,8 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
   late Size bottomWidgetSize;
 
   bool isReSizing = false;
-  bool initLoading = true;
+  bool loading = true;
+  bool loadingImg = true;
 
   String? errorState;
 
@@ -69,14 +72,20 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
       final RenderBox renderBox = key1.currentContext!.findRenderObject() as RenderBox;
       size1 = renderBox.size;
     } else {
-      errorState = '사진 선택에 문제가 생겼어요.\n다시 진행해 주세요.';
+      showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+      setState(() {
+        loading = false;
+      });
       return;
     }
     if (key2.currentContext != null) {
       final RenderBox renderBox = key2.currentContext!.findRenderObject() as RenderBox;
       size2 = renderBox.size;
     } else {
-      errorState = '사진 선택에 문제가 생겼어요.\n다시 진행해 주세요.';
+      showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+      setState(() {
+        loading = false;
+      });
       return;
     }
 
@@ -119,7 +128,8 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
         cropPosX = (newWidth - newHeight) / 2;
         cropPosY = 0;
       }
-      initLoading = false;
+      loading = false;
+      loadingImg = false;
     });
   }
 
@@ -128,99 +138,135 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     final double screenW = MediaQuery.of(context).size.width;
     final double screenH = MediaQuery.of(context).size.height;
 
-    return DefaultLayout(
-      backgroundColor: Colors.black,
-      child: SafeArea(
-        bottom: true,
-        top: true,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
+    return WillPopScope(
+      onWillPop: () async {
+        return false;
+      },
+      child: DefaultLayout(
+        backgroundColor: Colors.black,
+        child: Stack(
           children: [
-            Column(
-              children: [
-                const SizedBox(height: 32.0),
-                Container(
-                  key: key1,
-                  child: const Text(
-                    '1:1 비율로\n사진을 잘라주세요!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 17.0,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (initLoading)
-              const Center(
-                child: CircularProgressIndicator(),
-              ),
-            if (!initLoading) renderImg(screenW),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              key: key2,
-              children: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    size: 24.0,
-                    color: Colors.white,
-                  ),
-                ),
-                const Text(
-                  '자르기',
-                  style: TextStyle(
-                    fontSize: 17.0,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.white,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () async {
-                    img.Image? cropImg = img.decodeImage(widget.imgFile.readAsBytesSync());
-                    if (cropImg == null) {
-                      /// Todo img error 처리
-                      return;
-                    }
-
-                    /// image crop 후 512*512로 리사이즈
-                    cropImg = img.copyCrop(
-                      cropImg,
-                      x: cropPosX ~/ imgRatio,
-                      y: cropPosY ~/ imgRatio,
-                      width: cropSize ~/ imgRatio,
-                      height: cropSize ~/ imgRatio,
-                    );
-                    cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
-                    Uint8List cropImgRawData = img.encodePng(cropImg);
-                    if (context.mounted) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return BangEditScreen(
-                              cropImgRawData: cropImgRawData,
-                              userImageRatio: imgRatio,
-                            );
-                          },
+            SafeArea(
+              bottom: true,
+              top: true,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Column(
+                    children: [
+                      const SizedBox(height: 32.0),
+                      Container(
+                        key: key1,
+                        child: const Text(
+                          '1:1 비율로\n사진을 잘라주세요!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 17.0,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white,
+                          ),
                         ),
-                      );
-                    }
-                  },
-                  icon: const Icon(
-                    Icons.check_rounded,
-                    size: 24.0,
-                    color: Colors.white,
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  if (!loadingImg) renderImg(screenW),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    key: key2,
+                    children: [
+                      IconButton(
+                        onPressed: () {
+                          if(loading){
+                            return;
+                          }
+                          Navigator.of(context).pop();
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 24.0,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const Text(
+                        '자르기',
+                        style: TextStyle(
+                          fontSize: 17.0,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.white,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () async {
+                          if(loading){
+                            return;
+                          }
+                          setState(() {
+                            loading = true;
+                          });
+                          try{
+                            img.Image? cropImg = img.decodeImage(widget.imgFile.readAsBytesSync());
+                            if (cropImg == null) {
+                              showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+                              setState(() {
+                                loading = false;
+                              });
+                              return;
+                            }
+
+                            /// image crop 후 512*512로 리사이즈
+                            cropImg = img.copyCrop(
+                              cropImg,
+                              x: cropPosX ~/ imgRatio,
+                              y: cropPosY ~/ imgRatio,
+                              width: cropSize ~/ imgRatio,
+                              height: cropSize ~/ imgRatio,
+                            );
+                            cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
+                            Uint8List cropImgRawData = img.encodePng(cropImg);
+
+                            if (context.mounted) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) {
+                                    return BangEditScreen(
+                                      cropImgRawData: cropImgRawData,
+                                      userImageRatio: imgRatio,
+                                    );
+                                  },
+                                ),
+                              );
+                            }
+                            setState(() {
+                              loading = false;
+                            });
+                          } catch(e){
+                            showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+                            setState(() {
+                              loading = false;
+                            });
+                            return;
+                          }
+                        },
+                        icon: const Icon(
+                          Icons.check_rounded,
+                          size: 24.0,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
+            if(!loadingImg && loading)
+              Container(
+                color: Colors.black.withOpacity(0.5),
+                child: const Center(
+                  child: CircularProgressIndicator(),
+                ),
+              ),
           ],
         ),
       ),
@@ -452,7 +498,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
           ),
 
           /// Bottom Right Vertex
-          if (!initLoading)
+          if (!loading)
             Positioned(
               top: cropPosY + cropSize - vertexSize,
               left: cropPosX + cropSize - vertexSize,

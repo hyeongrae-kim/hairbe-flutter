@@ -23,7 +23,7 @@ class Env {
 
   String getHost() {
     if (_buildType == BuildType.dev) {
-      return '43.200.183.28:8080';
+      return '43.200.180.73:8080';
     } else {
       return '15.164.10.179:8080';
     }

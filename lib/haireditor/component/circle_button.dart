@@ -46,7 +46,7 @@ class CircleButton extends StatelessWidget {
           buttonName,
           style: TextStyle(
             color: buttonNameColor,
-            fontSize: 13.0,
+            fontSize: 15.0,
             fontWeight: FontWeight.w400,
           ),
         ),
