@@ -123,8 +123,13 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     }
 
     final screenW = MediaQuery.of(context).size.width;
+    final screenH = MediaQuery.of(context).size.height;
     final topSpace = AppBar().preferredSize.height + MediaQuery.of(context).padding.top + 10.0; // 10.0 -> Container size top of image
     const double horizontalPad = 16.0;
+    double imgSize = screenW;
+    if(250>screenH-topSpace-screenW){
+      imgSize = screenH-topSpace-250;
+    }
 
     if (parts is ModelError) {
       return ErrorScreen(errorText: parts.message);
@@ -157,7 +162,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
               children: [
                 _appBar(),
                 const SizedBox(height: 10.0),
-                renderMainImage(screenW, topSpace),
+                renderMainImage(imgSize, topSpace),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: horizontalPad),
@@ -397,7 +402,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                   userImageMemory: userImageMemory,
                                   originUserImgWidth: IMG_RESIZE_SIZE,
                                   originUserImgHeight: IMG_RESIZE_SIZE,
-                                  screenW: screenW,
+                                  screenW: imgSize,
                                   bangImgAngle: bangImgAngle,
                                   bangImgWidth: bangImgWidth,
                                   bangImgHeight: bangImgHeight,
@@ -505,6 +510,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                     ),
                   ),
                 ),
+                const SizedBox(height: 10.0),
               ],
             ),
           ),
