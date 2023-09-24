@@ -23,6 +23,7 @@ Future<void> checkEditorState(WidgetRef ref) async {
   } else {
     /// Editor 생성 중 앱을 종료시켰고, 아직 로딩중이지만 혹시나 모를 데이터 누락을 위해 점검.
     bool? result = await ref.read(hairEditorProvider.notifier).getResultImgTF(imgName: imgName, part: part,);
+    print('check state result: $result');
     if(result==null){
       return;
     } else if(!result){

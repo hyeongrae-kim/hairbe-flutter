@@ -8,6 +8,7 @@ import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/const/ai_img_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
 import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
 import 'package:image/image.dart' as img;
 
@@ -227,18 +228,20 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                             );
                             cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
                             Uint8List cropImgRawData = img.encodePng(cropImg);
+                            ref.read(cropImageProvider.notifier).update((state) => cropImgRawData);
 
                             if (context.mounted) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) {
-                                    return BangEditScreen(
-                                      cropImgRawData: cropImgRawData,
-                                      userImageRatio: imgRatio,
-                                    );
-                                  },
-                                ),
-                              );
+                              Navigator.of(context).pushNamed('/hair_editor');
+                              // Navigator.of(context).push(
+                              //   MaterialPageRoute(
+                              //     builder: (context) {
+                              //       return BangEditScreen(
+                              //         // cropImgRawData: cropImgRawData,
+                              //         // userImageRatio: imgRatio,
+                              //       );
+                              //     },
+                              //   ),
+                              // );
                             }
                             setState(() {
                               loading = false;
@@ -259,6 +262,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 10.0),
                 ],
               ),
             ),

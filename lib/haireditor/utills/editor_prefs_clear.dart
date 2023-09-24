@@ -2,9 +2,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void editorPrefsClear() async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();
-  prefs.remove('image_name');
-  prefs.remove('wait_rank');
-  prefs.remove('start_time');
-  prefs.remove('part');
-  prefs.remove('image_updated');
+  String? imgName = prefs.getString('image_name');
+  String? part = prefs.getString('part');
+  int? waitRank = prefs.getInt('wait_rank');
+  String? startTime = prefs.getString('start_time');
+  bool? updated = prefs.getBool('image_updated');
+
+  if(imgName!=null) prefs.remove('image_name');
+  if(part!=null) prefs.remove('part');
+  if(waitRank!=null) prefs.remove('wait_rank');
+  if(startTime!=null) prefs.remove('start_time');
+  if(updated!=null) prefs.remove('image_updated');
 }

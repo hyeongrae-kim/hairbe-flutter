@@ -53,19 +53,12 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     if (message.data['type'] == 'editor') {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       String? imgName = prefs.getString('image_name');
-      if(imgName==null){
-        return;
-      }
-      ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
-
-      if (context.mounted && ModalRoute.of(context)?.settings.name != '/edit_result') {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) {
-              return const EditResultScreen();
-            },
-          ),
-        );
+      bool? updated = prefs.getBool('image_updated');
+      if(imgName!=null && updated!=null && updated){
+        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+        if (context.mounted && ModalRoute.of(context)?.settings.name != '/edit_result') {
+          Navigator.of(context).pushNamed('edit_result');
+        }
       }
     }
   }
@@ -73,9 +66,10 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   void _handleForegroundMessage(RemoteMessage message) async {
     final data = message.data;
     String? type = data['type'];
+    String? title = message.notification?.title;
     if (type == 'editor') {
       String? imgUrl = data['img_url'];
-      if (imgUrl == null) {
+      if (imgUrl == null || title != null) {
         return;
       }
 

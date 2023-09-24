@@ -5,6 +5,7 @@ import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/model/user_collect_model.dart';
 import 'package:hairbe_front/user/model/user_collect_request_model.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
+import 'package:hairbe_front/user/model/user_fcm_update_model.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../common/model/base_model.dart';
@@ -39,4 +40,9 @@ abstract class UserRepository {
   Future<Model<UserCollectModel>> postUserCollect(
     @Body() UserCollectRequestModel userCollectRequest,
   );
+
+  @POST('/token')
+  Future<Model<bool?>> updateUserFCMToken({
+    @Body() required UserFCMUpdateModel userFCMUpdateModel,
+  });
 }

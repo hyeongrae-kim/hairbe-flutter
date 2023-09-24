@@ -35,7 +35,6 @@ class HomeScreen extends ConsumerWidget {
         GestureDetector(
           onTap: () async {
             var checkStatus = await Permission.camera.status;
-
             if (checkStatus.isDenied) {
               await [Permission.camera].request();
               bool isCameraAccepted = await Permission.camera.isGranted;

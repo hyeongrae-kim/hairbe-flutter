@@ -54,7 +54,7 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
   // print('앞머리 씌운 사진 생성 ${stopwatch.elapsed}');
 
   /// 3. Generate maskImgRawData - 검은 바탕에 앞머리를 흰색으로 덮은 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
-  double scale = 1.2;
+  // double scale = 1.2;
 
   /// 검은색 바탕 이미지 생성
   img.Image diffusionImage = img.Image(
@@ -64,25 +64,25 @@ Future<(Uint8List, Uint8List, Uint8List)> convertAiImages({
 
   // print('검정색 바탕 사진 생성 ${stopwatch.elapsed}');
 
-  /// bang image 1.2배로 늘려주기
-  img.Image bangScaleImageMemory = img.copyResize(
-    bangImageMemory,
-    width: (bangImageMemory.width * scale).toInt(),
-    height: (bangImageMemory.height * scale).toInt(),
-  );
+  // /// bang image 1.2배로 늘려주기
+  // img.Image bangScaleImageMemory = img.copyResize(
+  //   bangImageMemory,
+  //   width: (bangImageMemory.width * scale).toInt(),
+  //   height: (bangImageMemory.height * scale).toInt(),
+  // );
+  //
+  // /// 1.2배 늘린 이미지 rotate
+  // bangRotateImageMemory = img.copyRotate(bangScaleImageMemory, angle: degree);
 
-  /// 1.2배 늘린 이미지 rotate
-  bangRotateImageMemory = img.copyRotate(bangScaleImageMemory, angle: degree);
-
-  /// Rotate로 인해 재조정 필요 값들 조정
-  tmpPosX = bangImgWidth - bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth);
-  tmpPosY = bangImgHeight - bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight);
+  // /// Rotate로 인해 재조정 필요 값들 조정
+  // tmpPosX = bangImgWidth - bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth);
+  // tmpPosY = bangImgHeight - bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight);
   // print('뱅 이미지 리사이징 ${stopwatch.elapsed}');
 
   /// 검정 바탕색 채운 후 뱅 이미지 합성
   double newWidth = (bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio;
   double newHeight = (bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio;
-  // img.gaussianBlur(bangRotateImageMemory, radius: 30);
+  img.gaussianBlur(bangRotateImageMemory, radius: 30);
   img.fill(diffusionImage, color: img.ColorFloat32.rgb(0, 0, 0));
   img.compositeImage(
     diffusionImage,

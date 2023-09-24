@@ -24,6 +24,7 @@ import 'package:image/image.dart' as img;
 
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
+import 'haireditor/view/bang_edit_screen.dart';
 import 'haireditor/view/editor_select_screen.dart';
 
 ///  background message 처리
@@ -31,14 +32,23 @@ import 'haireditor/view/editor_select_screen.dart';
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // If you're going to use other Firebase services in the background, such as Firestore,
   // make sure you call `initializeApp` before using other Firebase services.=
+  // print('fcm from background');
+  // print(message.notification?.title);
+  // print(message.notification?.body);
+  // print(message.data);
   await Firebase.initializeApp();
   final data = message.data;
   final Directory dir = await getApplicationDocumentsDirectory();
   final SharedPreferences pref = await SharedPreferences.getInstance();
 
   String? type = data['type'];
+  String? title = message.notification?.title;
   if(type=='editor'){
     String? imgUrl = data['img_url'];
+    if(title!=null){
+      return;
+    }
+    // print('fcm: save image');
     if(imgUrl==null){
       await pref.remove('image_name');
       await pref.remove('image_updated');
@@ -177,6 +187,7 @@ class _App extends StatelessWidget {
           '/editor': (context) => const EditorSelectScreen(),
           '/server_repair': (context) => ServerRepairScreen(serverMessage: serverRepairMessage),
           '/edit_result': (context) => const EditResultScreen(),
+          '/hair_editor': (context) => const BangEditScreen(),
         },
         navigatorObservers: analytics != null
             ? [

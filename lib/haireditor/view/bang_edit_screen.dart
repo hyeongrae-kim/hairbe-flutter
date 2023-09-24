@@ -14,6 +14,7 @@ import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
+import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
@@ -22,6 +23,7 @@ import 'package:hairbe_front/haireditor/utills/convert_ai_images.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
 import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
+import 'package:hairbe_front/test/imagetset.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -40,12 +42,12 @@ import '../../common/const/ai_img_values.dart';
 // var bottomRightPosX = radius*cos(bangImgAngle+initialAngle+pi) + bangImgCenter.dx+space;
 
 class BangEditScreen extends ConsumerStatefulWidget {
-  final Uint8List cropImgRawData;
-  final double userImageRatio;
+  // final Uint8List cropImgRawData;
+  // final double userImageRatio;
 
   const BangEditScreen({
-    required this.cropImgRawData,
-    required this.userImageRatio,
+    // required this.cropImgRawData,
+    // required this.userImageRatio,
     Key? key,
   }) : super(key: key);
 
@@ -55,7 +57,7 @@ class BangEditScreen extends ConsumerStatefulWidget {
 
 class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProviderStateMixin {
   List<List<img.Point>>? eyes;
-  final List<String> bangType = ['ALL', '풀뱅', '시스루뱅', '처피뱅', '사이드뱅'];
+  final List<String> bangType = ['ALL', '풀뱅', '시스루뱅', '사이드뱅'];
 
   /// Bang Image Edit 조작 변수
   Offset bangImgPosition = Offset.zero;
@@ -84,8 +86,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
   bool isLoading = false;
 
   /// 사진의 눈 위치를 찍어서 좌표 저장
-  setEyes() async {
-    final tmp = await getEyePoints(widget.cropImgRawData);
+  setEyes(Uint8List cropImgRawData) async {
+    final tmp = await getEyePoints(cropImgRawData);
     setState(() {
       eyes = tmp;
     });
@@ -97,7 +99,11 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     logScreenView('HairEditorScreen');
     ref.read(hairEditorPartsProvider.notifier).getHairParts('BANG');
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      setEyes();
+      final cropImgRawData = ref.read(cropImageProvider);
+      if(cropImgRawData==null){
+        return;
+      }
+      setEyes(cropImgRawData);
     });
   }
 
@@ -106,8 +112,9 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     final parts = ref.watch(hairEditorPartsProvider);
     final appDirPath = ref.watch(appDirPathProvider);
     final prefs = ref.watch(prefProvider);
+    final cropImgRawData = ref.read(cropImageProvider);
 
-    if (prefs == null || appDirPath == null) {
+    if (prefs == null || appDirPath == null || cropImgRawData==null) {
       return const ErrorScreen(errorText: '파일 접근권한을 허용해야 합니다.');
     }
 
@@ -143,8 +150,11 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
         return const ErrorScreen(errorText: '파일 접근권한을 허용해야 합니다.');
       }
       for (final name in imgNames) {
-        thumbnailImgPaths.add('$appDirPath/BANG/thumbnail/$name');
-        partImgPaths.add('$appDirPath/BANG/parts/$name');
+        /// choppy 제외
+        if(!name.contains('choppy')){
+          thumbnailImgPaths.add('$appDirPath/BANG/thumbnail/$name');
+          partImgPaths.add('$appDirPath/BANG/parts/$name');
+        }
       }
     }
 
@@ -162,11 +172,12 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
               children: [
                 _appBar(),
                 const SizedBox(height: 10.0),
-                renderMainImage(imgSize, topSpace),
+                renderMainImage(imgSize, topSpace, cropImgRawData),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: horizontalPad),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 15.0),
 
@@ -240,9 +251,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                 return Container();
                               } else if (selectTypeIdx == 2 && !thumbnailImgPaths[index].contains('see_through')) {
                                 return Container();
-                              } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('choppy')) {
-                                return Container();
-                              } else if (selectTypeIdx == 4 && !thumbnailImgPaths[index].contains('side')) {
+                              } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
                                 return Container();
                               }
 
@@ -319,9 +328,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                 return Container();
                               } else if (selectTypeIdx == 2 && !thumbnailImgPaths[index].contains('see_through')) {
                                 return Container();
-                              } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('choppy')) {
-                                return Container();
-                              } else if (selectTypeIdx == 4 && !thumbnailImgPaths[index].contains('side')) {
+                              } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
                                 return Container();
                               }
                               return const SizedBox(width: 10.0);
@@ -351,7 +358,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                           builder: (context) => ImageCropScreen(
                                             imgFile: imgFile,
                                           ),
-                                        ),
+                                        ) ,
                                         ModalRoute.withName('/editor'),
                                       );
                                     }
@@ -384,7 +391,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
                                 final ByteData data = await rootBundle.load(selectedImage!);
                                 img.Image? bangImageMemory = img.decodeImage(data.buffer.asUint8List());
-                                img.Image? userImageMemory = img.decodeImage(widget.cropImgRawData);
+                                img.Image? userImageMemory = img.decodeImage(cropImgRawData);
                                 if (bangImageMemory == null || userImageMemory == null) {
                                   setState(() {
                                     isLoading = false;
@@ -480,13 +487,14 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                     isLoading = false;
                                   });
                                   if (context.mounted) {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return const EditResultScreen();
-                                        },
-                                      ),
-                                    );
+                                    Navigator.of(context).pushNamed('/edit_result');
+                                    // Navigator.of(context).push(
+                                    //   MaterialPageRoute(
+                                    //     builder: (context) {
+                                    //       return const ImageTest();
+                                    //     },
+                                    //   ),
+                                    // );
                                   }
                                 } catch (e) {
                                   setState(() {
@@ -568,7 +576,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     );
   }
 
-  Widget renderMainImage(double screenW, double topSpace) {
+  Widget renderMainImage(double screenW, double topSpace, Uint8List cropImgRawData) {
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -580,7 +588,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
         height: screenW,
         child: Stack(
           children: [
-            Image.memory(widget.cropImgRawData),
+            Image.memory(cropImgRawData),
             if (selectedImage != null) bangImgWidget(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
           ],
         ),

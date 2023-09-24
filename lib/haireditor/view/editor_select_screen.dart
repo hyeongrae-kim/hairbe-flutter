@@ -99,8 +99,9 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                       } else{
                         String imgPath = '$tempDirPath/EditorImages';
                         String? imgName = pref.getString('image_name');
+                        bool? updated = pref.getBool('image_updated');
                         File beforeImg = File('$imgPath/${imgName}_cannyImg.png');
-                        if (imgName != null && beforeImg.existsSync()) {
+                        if (imgName != null && beforeImg.existsSync() && (updated!=null && updated)) {
                           if (context.mounted) {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -244,28 +245,28 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                     }
                   } else if (checkStatus.isPermanentlyDenied) {
                     if (context.mounted) showPermissionDialog(context, '앨범 접근');
-                  }
-
-                  try{
-                    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-                    if (image != null) {
-                      File imgFile = File(image.path);
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) {
-                              return ImageCropScreen(
-                                imgFile: imgFile,
-                              );
-                            },
-                          ),
-                        );
+                  } else{
+                    try{
+                      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+                      if (image != null) {
+                        File imgFile = File(image.path);
+                        if (context.mounted) {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return ImageCropScreen(
+                                  imgFile: imgFile,
+                                );
+                              },
+                            ),
+                          );
+                        }
                       }
+                    } catch(e){
+                      if(context.mounted )showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+                      return;
                     }
-                  } catch(e){
-                    if(context.mounted )showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
-                    return;
                   }
                 },
                 child: CustomTextButton(
@@ -404,7 +405,7 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
                     ),
                   ],
                 ),
-                SizedBox(height: 24.0),
+                const SizedBox(height: 24.0),
               ],
             ),
           ),

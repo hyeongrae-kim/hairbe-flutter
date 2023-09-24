@@ -473,14 +473,7 @@ class RenderAvoidStyleButtons extends StatelessWidget {
         GestureDetector(
           onTap: () {
             logButtonClick('CheckHairOverlayImageButton');
-
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) {
-                  return const ReservationScreen();
-                },
-              ),
-            );
+            Navigator.of(context).pushNamed('/editor');
           },
           child: const ReportButton(
             isMainButton: false,

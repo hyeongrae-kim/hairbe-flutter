@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/skeleton_widget.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
@@ -82,14 +83,11 @@ class EditResultScreen extends ConsumerWidget {
       leading: IconButton(
         onPressed: () {
           HairEditorState state = ref.read(hairEditorStateProvider);
-          if (state == HairEditorState.complete) {
-            ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
-          }
-
           if (state == HairEditorState.loading) {
             Navigator.popUntil(context, ModalRoute.withName('/editor'));
-          } else {
-            Navigator.of(context).pop();
+          } else{
+            ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+            Navigator.of(context).popUntil((route) => (route.settings.name=='/hair_editor' || route.settings.name=='/'));
           }
         },
         icon: Icon(
@@ -235,7 +233,26 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
     super.initState();
     logScreenView('EditorResultLoadingScreen');
     WidgetsBinding.instance.addObserver(this);
-    checkEditorState(ref);
+    checkFCMErrorState();
+  }
+
+  void checkFCMErrorState() async {
+    SharedPreferences? pref = ref.read(prefProvider);
+    if(pref==null){
+      return;
+    }
+    int? seconds = pref.getInt('wait_rank');
+    if(seconds==null){
+      return;
+    }
+
+    await Future.delayed(Duration(seconds: (seconds+1)*4*2));
+    bool? updated = pref.getBool('image_updated');
+    if(updated==null || updated==true){
+      return;
+    } else{
+      if(context.mounted) showErrorDialog(context, '서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요.');
+    }
   }
 
   @override
@@ -248,7 +265,17 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      checkEditorState(ref);
+      SharedPreferences? pref = ref.read(prefProvider);
+      if(pref==null){
+        return;
+      }
+      int? seconds = pref.getInt('wait_rank');
+      bool? updated = pref.getBool('image_updated');
+      if(seconds==null || updated==null || updated==true){
+        return;
+      } else{
+        checkEditorState(ref);
+      }
     }
   }
 
@@ -293,7 +320,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   }
 
   Widget renderBeforeImage(double screenW, String beforeImgPath) {
-    if (beforeImgPath == 'none') {
+    if (beforeImgPath == 'none' || !File(beforeImgPath).existsSync()) {
       return SkeletonWidget(width: screenW, height: screenW, radius: 0);
     } else if (beforeImgPath == 'error') {
       return Container(
