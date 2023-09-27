@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -20,7 +21,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yaml/yaml.dart';
-import 'package:image/image.dart' as img;
 
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
@@ -30,26 +30,22 @@ import 'haireditor/view/editor_select_screen.dart';
 ///  background message 처리
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // If you're going to use other Firebase services in the background, such as Firestore,
-  // make sure you call `initializeApp` before using other Firebase services.=
-  // print('fcm from background');
-  // print(message.notification?.title);
-  // print(message.notification?.body);
-  // print(message.data);
+  // print('fcm from background: ${message.notification?.title}');
   await Firebase.initializeApp();
   final data = message.data;
   final Directory dir = await getApplicationDocumentsDirectory();
   final SharedPreferences pref = await SharedPreferences.getInstance();
+  await pref.reload();
 
   String? type = data['type'];
   String? title = message.notification?.title;
-  if(type=='editor'){
+  if (type == 'editor') {
     String? imgUrl = data['img_url'];
-    if(title!=null){
+    if (title != null) {
       return;
     }
-    // print('fcm: save image');
-    if(imgUrl==null){
+
+    if (imgUrl == null) {
       await pref.remove('image_name');
       await pref.remove('image_updated');
       await pref.remove('part');
@@ -64,8 +60,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       isResult: true,
     );
 
-    if(saveImg){
-      pref.setBool('updated', true);
+    if (saveImg) {
+      pref.setBool('image_updated', true);
     } else {
       /// 이미지 저장 과정에서 에러가 발생한 경우
       /// 일단 사람들이 사용가능하게 만들어놓자
@@ -73,13 +69,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       await pref.remove('image_updated');
       await pref.remove('part');
     }
+
   }
 }
 
 /// 기본적인 notificatnion 설정
 void initializeNotification() async {
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
   final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
   FirebaseMessaging messaging = FirebaseMessaging.instance;
 
@@ -90,11 +85,28 @@ void initializeNotification() async {
     await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(
         const AndroidNotificationChannel('high_importance_channel', 'high_importance_notification', importance: Importance.max));
 
-    await flutterLocalNotificationsPlugin.initialize(const InitializationSettings(
-      android: AndroidInitializationSettings("@mipmap/ic_launcher"),
-    ));
+    await flutterLocalNotificationsPlugin.initialize(
+      const InitializationSettings(
+        android: AndroidInitializationSettings("@mipmap/ic_launcher"),
+      ),
+    );
+
+    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+    AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+    int androidVersion = int.parse(androidInfo.version.release);
+    if (androidVersion >= 13) {
+      /// 안드로이드 버전이 13 이상일 경우 알림 허가를 받아야함.
+      NotificationSettings settings = await messaging.requestPermission(
+        alert: true,
+        announcement: false,
+        badge: false,
+        carPlay: false,
+        criticalAlert: false,
+        provisional: false,
+        sound: true,
+      );
+    }
   } else if (Platform.isIOS) {
-    /// IOS일 경우 알림 허가를 받아야함.
     NotificationSettings settings = await messaging.requestPermission(
       alert: true,
       announcement: false,
@@ -104,12 +116,14 @@ void initializeNotification() async {
       provisional: false,
       sound: true,
     );
+    await messaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: false,
+      sound: true,
+    );
   }
-  await messaging.setForegroundNotificationPresentationOptions(
-    alert: true,
-    badge: false,
-    sound: true,
-  );
+
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 }
 
 /// FirebaseOptions 초기화
@@ -181,7 +195,7 @@ class _App extends StatelessWidget {
           fontFamily: 'NotoSans',
         ),
         debugShowCheckedModeBanner: false,
-        initialRoute: serverRepairMessage == SERVER_SAFE_MSG ?'/' : '/server_repair',
+        initialRoute: serverRepairMessage == SERVER_SAFE_MSG ? '/' : '/server_repair',
         routes: {
           '/': (context) => RootTab(isForceUpdate: isForceUpdate),
           '/editor': (context) => const EditorSelectScreen(),

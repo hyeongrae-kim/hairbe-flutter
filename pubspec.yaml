@@ -43,7 +43,6 @@ dependencies:
       url: https://github.com/flutter/plugins
       path: packages/camera/camera
       ref: 9e46048ad2e1f085c1e8f6c77391fa52025e681f
-  flutter_native_image: ^0.0.6+1
   native_image_cropper: ^0.3.1
   image: ^4.0.17
   dio: ^5.2.1+1
@@ -71,12 +70,12 @@ dependencies:
   webview_flutter: ^4.2.2
   package_info_plus: ^4.1.0
   image_picker: ^1.0.2
-  opencv_4: ^1.0.0
   google_mlkit_face_detection: ^0.8.0
   uuid: ^3.0.7
   shared_preferences: ^2.2.1
   shimmer: ^3.0.0
   image_gallery_saver: ^2.0.3
+  device_info_plus: ^9.0.3
 
 dev_dependencies:
   flutter_test:

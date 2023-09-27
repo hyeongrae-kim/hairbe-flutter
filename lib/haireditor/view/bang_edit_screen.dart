@@ -21,9 +21,7 @@ import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:hairbe_front/haireditor/utills/convert_ai_images.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
-import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
-import 'package:hairbe_front/test/imagetset.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -262,11 +260,17 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                   }
                                   Scrollable.ensureVisible(bangsGlobalKeys[index].currentContext!,
                                       alignment: 0.5, duration: const Duration(milliseconds: 350));
-                                  final ByteData data = await rootBundle.load(partImgPaths[index]);
-                                  img.Image? partMemory = img.decodeImage(data.buffer.asUint8List());
 
-                                  double originBangImgWidth = partMemory!.width.toDouble();
-                                  double originBangImgHeight = partMemory.height.toDouble();
+                                  File partImgFile = File(partImgPaths[index]);
+                                  Uint8List partImgBytes = await partImgFile.readAsBytes();
+                                  img.Image? partImg = img.decodeImage(partImgBytes);
+                                  if(partImg==null){
+                                    if(context.mounted) showErrorDialog(context, '파트 이미지 불러오기를\n실패하였습니다.');
+                                    return;
+                                  }
+
+                                  double originBangImgWidth = partImg.width.toDouble();
+                                  double originBangImgHeight = partImg.height.toDouble();
 
                                   setState(() {
                                     bangImgOriginWidth = originBangImgWidth;
@@ -282,7 +286,6 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                     }
 
                                     selectImgIdx = index;
-                                    // selectedImage ='$appDirPath/BANG/parts/$category/$imgName';
                                     selectedImage = partImgPaths[index];
                                     bangImgPosition = Offset(screenW / 3, screenW / 3);
                                     toggleBangImg = true;
@@ -389,8 +392,10 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                   isLoading = true;
                                 });
 
-                                final ByteData data = await rootBundle.load(selectedImage!);
-                                img.Image? bangImageMemory = img.decodeImage(data.buffer.asUint8List());
+                                File selectedImgFile = File(selectedImage!);
+                                Uint8List imageBytes = await selectedImgFile.readAsBytes();
+
+                                img.Image? bangImageMemory = img.decodeImage(imageBytes);
                                 img.Image? userImageMemory = img.decodeImage(cropImgRawData);
                                 if (bangImageMemory == null || userImageMemory == null) {
                                   setState(() {
@@ -424,6 +429,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                   final tempDir = await getTemporaryDirectory();
                                   final appDir = await getApplicationDocumentsDirectory();
                                   final SharedPreferences prefs = await SharedPreferences.getInstance();
+                                  await prefs.reload();
 
                                   String imgPath = '${tempDir.path}/EditorImages';
                                   String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
@@ -526,7 +532,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
             Container(
               color: Colors.black.withOpacity(0.5),
               child: const Center(
-                child: CircularProgressIndicator(),
+                child: CircularProgressIndicator(color: Colors.white,),
               ),
             ),
           if (thumbnailImgPaths.isEmpty)
@@ -538,7 +544,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                   children: [
                     Flexible(
                       child: Text(
-                        '앱 설치 직후 이미지 로딩은\n15-20초 가량 걸릴 수 있어요!',
+                        '앱 설치 직후 이미지 로딩은\n15초 가량 걸릴 수 있어요!',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 15.0,
@@ -650,8 +656,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                     width: borderWidth,
                   ),
                 ),
-                child: Image.asset(
-                  selectedImage!,
+                child: Image.file(
+                  File(selectedImage!),
                   width: bangImgWidth,
                   height: bangImgHeight,
                   fit: BoxFit.fill,

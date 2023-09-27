@@ -25,9 +25,10 @@ Future<bool> downloadAndSaveImg({
 
     /// image 중복에러 방지
     imageCache.clear();
-    if (File(imgPath).existsSync()) {
-      await File(imgPath).delete();
+    if (!File(imgPath).existsSync()) {
+      await File(imgPath).create();
     }
+    File file = File(imgPath);
     if (isResult) {
       /// 서버에서 받아온 이미지를 Image 형식으로 변환
       img.Image? resultImg = img.decodeImage(bytes);
@@ -46,12 +47,8 @@ Future<bool> downloadAndSaveImg({
       img.compositeImage(resultImg, watermarkMemory);
       final watermarkImgRawData = img.encodePng(resultImg);
 
-      File file = await File(imgPath).create();
       await file.writeAsBytes(watermarkImgRawData, mode: FileMode.writeOnly);
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('image_updated', true);
     } else{
-      File file = await File(imgPath).create();
       await file.writeAsBytes(bytes, mode: FileMode.writeOnly);
     }
   } catch (e) {

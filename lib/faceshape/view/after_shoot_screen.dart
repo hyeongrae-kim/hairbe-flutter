@@ -1,13 +1,12 @@
 import 'dart:io';
 
-import 'package:exif/exif.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_native_image/flutter_native_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
@@ -59,6 +58,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
             width: screenW,
             child: Image.file(
               File(widget.imgFile.path),
+              fit: BoxFit.fitHeight,
             ),
           ),
         ),
@@ -74,24 +74,27 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 GestureDetector(
-                  onTap: () {
+                  onTap: () async {
                     logButtonClick('TakePhotoAgainButton');
-                    Navigator.pushReplacement(
-                      context,
-                      PageRouteBuilder(
-                        pageBuilder: (context, animation, secondaryAnimation) => const CameraScreen(isReportCamera: true),
-                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                          var begin = Offset.zero;
-                          var end = Offset.zero;
-                          var tween = Tween(begin: begin, end: end);
+                    await widget.imgFile.delete();
+                    if(context.mounted){
+                      Navigator.pushReplacement(
+                        context,
+                        PageRouteBuilder(
+                          pageBuilder: (context, animation, secondaryAnimation) => const CameraScreen(isReportCamera: true),
+                          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                            var begin = Offset.zero;
+                            var end = Offset.zero;
+                            var tween = Tween(begin: begin, end: end);
 
-                          return SlideTransition(
-                            position: animation.drive(tween),
-                            child: child,
-                          );
-                        },
-                      ),
-                    );
+                            return SlideTransition(
+                              position: animation.drive(tween),
+                              child: child,
+                            );
+                          },
+                        ),
+                      );
+                    }
                   },
                   child: Text(
                     '다시찍기',
@@ -131,42 +134,58 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
   }
 
   void cropImages(double screenW, double screenH) async {
-    ImageProperties properties = await FlutterNativeImage.getImageProperties(widget.imgFile.path);
-    final int? width = properties.width;
-    final int? height = properties.height;
-    if (width == null || height == null) {
-      /// error screen
-      moveErrorScreen('이미지 로딩에 실패하였습니다.');
-      return;
-    }
-    ref.read(faceFromUserProvider.notifier).changeOriginalImageFile(widget.imgFile);
+    try {
+      Uint8List imageBytes = await widget.imgFile.readAsBytes();
+      img.Image? image = img.decodeImage(imageBytes);
+      String? tempDirPath = ref.read(tempDirPathProvider);
+      if (image == null || tempDirPath == null) {
+        print('error1');
+        moveErrorScreen('이미지 로딩에 실패하였습니다.');
+        return;
+      }
+      final int width = image.width;
+      final int height = image.height;
 
-    final ovalW = screenW * 0.54;
-    final ovalH = ovalW * 1.3;
-    final spaceH = screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125;
+      ref.read(faceFromUserProvider.notifier).changeOriginalImageFile(widget.imgFile);
 
-    File cheekTmp = await FlutterNativeImage.cropImage(
-        widget.imgFile.path, 0, (spaceH * (width / screenW)).toInt(), width, (ovalH * (width / screenW)).toInt());
-    File? cheekImageFile = await fixImageRotate(cheekTmp);
-    if (cheekImageFile != null) {
-      ref.read(faceFromUserProvider.notifier).changeCheekImageFile(cheekImageFile);
-    } else {
-      /// error screen
-      moveErrorScreen('이미지 로딩에 실패하였습니다.');
-      return;
-    }
+      final ovalW = screenW * 0.54;
+      final ovalH = ovalW * 1.3;
+      final spaceH = screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125;
 
-    File chinTmp = await FlutterNativeImage.cropImage(
-        widget.imgFile.path,
-        0,
-        ((spaceH + ovalH / 2) * (width / screenW)).toInt(), // 0.375
-        width,
-        (ovalH / 2 * (width / screenW)).toInt()); // 0.18
-    File? chinImageFile = await fixImageRotate(chinTmp);
-    if (chinImageFile != null) {
-      ref.read(faceFromUserProvider.notifier).changeChinImageFile(chinImageFile);
-    } else {
-      /// error screen
+      if(!Directory('$tempDirPath/ReportTempPhotos').existsSync()){
+        await Directory('$tempDirPath/ReportTempPhotos').create();
+      }
+
+      img.Image cheekImgTmp = img.copyCrop(
+        image,
+        x: 0,
+        y: (spaceH * (width / screenW)).toInt(),
+        width: width,
+        height: (ovalH * (width / screenW)).toInt(),
+      );
+      imageCache.clear();
+      if (File('$tempDirPath/ReportTempPhotos/cheek.jpg').existsSync()) {
+        await File('$tempDirPath/ReportTempPhotos/cheek.jpg').delete();
+      }
+      File cheekFile = await File('$tempDirPath/ReportTempPhotos/cheek.jpg').create();
+      cheekFile.writeAsBytesSync(img.encodeJpg(cheekImgTmp));
+      ref.read(faceFromUserProvider.notifier).changeCheekImageFile(cheekFile);
+
+      img.Image chinImgTmp = img.copyCrop(
+        image,
+        x: 0,
+        y: ((spaceH + ovalH / 2) * (width / screenW)).toInt(),
+        width: width,
+        height: (ovalH / 2 * (width / screenW)).toInt(),
+      );
+      imageCache.clear();
+      if (File('$tempDirPath/ReportTempPhotos/chin.jpg').existsSync()) {
+        await File('$tempDirPath/ReportTempPhotos/chin.jpg').delete();
+      }
+      File chinFile = await File('$tempDirPath/ReportTempPhotos/chin.jpg').create();
+      chinFile.writeAsBytesSync(img.encodeJpg(chinImgTmp));
+      ref.read(faceFromUserProvider.notifier).changeChinImageFile(chinFile);
+    } catch (e) {
       moveErrorScreen('이미지 로딩에 실패하였습니다.');
       return;
     }
@@ -198,28 +217,5 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
         },
       ),
     );
-  }
-
-  Future<File?> fixImageRotate(File image) async {
-    File fixedImageFile = image;
-
-    Uint8List imageBytes = await image.readAsBytes();
-    final exifData = await readExifFromBytes(imageBytes);
-    final originalImage = img.decodeImage(imageBytes);
-    // print(exifData['Image Orientation']!.printable);
-
-    if (exifData['Image Orientation'] == null || originalImage == null) {
-      return null;
-    }
-
-    if (exifData['Image Orientation']!.printable.contains('90')) {
-      final fixedImage = img.copyRotate(originalImage, angle: 90);
-      fixedImageFile.writeAsBytesSync(img.encodeJpg(fixedImage));
-    } else if (exifData['Image Orientation']!.printable.contains('180')) {
-      final fixedImage = img.copyRotate(originalImage, angle: 180);
-      fixedImageFile.writeAsBytesSync(img.encodeJpg(fixedImage));
-    }
-
-    return fixedImageFile;
   }
 }

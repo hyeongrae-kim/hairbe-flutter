@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/init_agree_dialog.dart';
 import 'package:hairbe_front/common/component/update_dialog.dart';
@@ -38,7 +39,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   int index = 0;
 
   Future<void> setupInteractedMessage() async {
-    /// 포그라운드 상태에서 메시지 핸들링
+    /// Android & IOS 포그라운드 상태에서 메시지 핸들링
     FirebaseMessaging.onMessage.listen(
       (RemoteMessage message) async {
         _handleForegroundMessage(message);
@@ -50,55 +51,82 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   }
 
   void _movePage(RemoteMessage message) async {
+    // print('when fcm is clicked: ${message.notification?.title}');
     if (message.data['type'] == 'editor') {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? imgName = prefs.getString('image_name');
-      bool? updated = prefs.getBool('image_updated');
-      if(imgName!=null && updated!=null && updated){
+      final SharedPreferences pref = await SharedPreferences.getInstance();
+      String? imgName = pref.getString('image_name');
+      bool? updated = pref.getBool('image_updated');
+      if (imgName != null && updated != null && updated) {
         ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
         if (context.mounted && ModalRoute.of(context)?.settings.name != '/edit_result') {
-          Navigator.of(context).pushNamed('edit_result');
+          Navigator.of(context).pushNamed('/edit_result');
         }
       }
     }
   }
 
+  Future<void> showPushAlarm(String title, String body) async {
+    FlutterLocalNotificationsPlugin localNotification = FlutterLocalNotificationsPlugin();
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails('high_importance_channel', 'high_importance_notification'),
+    );
+    await localNotification.show(0, title, body, details);
+  }
+
   void _handleForegroundMessage(RemoteMessage message) async {
+    print('fcm from foreground: ${message.notification?.title}');
     final data = message.data;
     String? type = data['type'];
     String? title = message.notification?.title;
+    String? body = message.notification?.body;
     if (type == 'editor') {
-      String? imgUrl = data['img_url'];
-      if (imgUrl == null || title != null) {
-        return;
-      }
+      if (title != null && body != null) {
+        /// notification 전송
+        if (message.notification == null) {
+          return;
+        }
+        if (Platform.isAndroid) {
+          showPushAlarm(title, body);
+          return;
+        }
+      } else{
+        /// data 전송
+        final Directory dir = await getApplicationDocumentsDirectory();
+        final SharedPreferences pref = await SharedPreferences.getInstance();
+        String? imgUrl = data['img_url'];
+        String dirPath = '${dir.path}/ResultImages';
+        String imgPath = '${dir.path}/ResultImages/resultImg.png';
+        if(imgUrl==null){
+          // 서버 전송 에러
+          await pref.remove('image_name');
+          await pref.remove('image_updated');
+          await pref.remove('part');
+          return;
+        }
+        bool saveImg = await downloadAndSaveImg(
+          imgUrl: imgUrl,
+          dirPath: dirPath,
+          imgPath: imgPath,
+          isResult: true,
+        );
 
-      final Directory dir = await getApplicationDocumentsDirectory();
-      final SharedPreferences pref = await SharedPreferences.getInstance();
-      String dirPath = '${dir.path}/ResultImages';
-      String imgPath = '${dir.path}/ResultImages/resultImg.png';
-      bool saveImg = await downloadAndSaveImg(
-        imgUrl: imgUrl,
-        dirPath: dirPath,
-        imgPath: imgPath,
-        isResult: true,
-      );
-
-      if (saveImg) {
-        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
-      } else {
-        /// 이미지 저장 과정에서 에러가 발생한 경우
-        /// 일단 사람들이 사용가능하게 만들어놓자
-        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
-        await pref.remove('image_name');
-        await pref.remove('image_updated');
-        await pref.remove('part');
+        if (saveImg) {
+          pref.setBool('image_updated', true);
+          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+        } else {
+          /// 이미지 저장 과정에서 에러가 발생한 경우
+          /// 일단 사람들이 사용가능하게 만들어놓자
+          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+          await pref.remove('image_name');
+          await pref.remove('image_updated');
+          await pref.remove('part');
+        }
       }
     }
   }
 
   void storageInit() async {
-    try{
+    try {
       final prefs = await SharedPreferences.getInstance();
       final tmpDir = await getTemporaryDirectory();
       final appDir = await getApplicationDocumentsDirectory();
@@ -107,7 +135,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       ref.read(tempDirPathProvider.notifier).update((state) => tmpDir.path);
       ref.read(appDirPathProvider.notifier).update((state) => appDir.path);
       checkEditorState(ref);
-    } catch(e){
+    } catch (e) {
       ref.read(prefProvider.notifier).update((state) => null);
       ref.read(tempDirPathProvider.notifier).update((state) => null);
       ref.read(appDirPathProvider.notifier).update((state) => null);
@@ -124,10 +152,13 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   void initState() {
     super.initState();
     logScreenView('HomeScreen');
+
     /// Storage Provider Init
     storageInit();
+
     /// FCM Message control 초기화
     setupInteractedMessage();
+
     /// Tab bar 컨트롤러 초기화
     controller = TabController(
       length: 1,

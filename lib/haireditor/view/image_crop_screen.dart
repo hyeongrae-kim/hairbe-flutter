@@ -9,7 +9,6 @@ import 'package:hairbe_front/common/const/ai_img_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
-import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
 import 'package:image/image.dart' as img;
 
 import '../component/image_crop_grid_painter.dart';
@@ -174,95 +173,89 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                     ],
                   ),
                   if (!loadingImg) renderImg(screenW),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    key: key2,
+                  Column(
                     children: [
-                      IconButton(
-                        onPressed: () {
-                          if(loading){
-                            return;
-                          }
-                          Navigator.of(context).pop();
-                        },
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          size: 24.0,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const Text(
-                        '자르기',
-                        style: TextStyle(
-                          fontSize: 17.0,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.white,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () async {
-                          if(loading){
-                            return;
-                          }
-                          setState(() {
-                            loading = true;
-                          });
-                          try{
-                            img.Image? cropImg = img.decodeImage(widget.imgFile.readAsBytesSync());
-                            if (cropImg == null) {
-                              showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        key: key2,
+                        children: [
+                          IconButton(
+                            onPressed: () {
+                              if(loading){
+                                return;
+                              }
+                              Navigator.of(context).pop();
+                            },
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 24.0,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const Text(
+                            '자르기',
+                            style: TextStyle(
+                              fontSize: 17.0,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.white,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () async {
+                              if(loading){
+                                return;
+                              }
                               setState(() {
-                                loading = false;
+                                loading = true;
                               });
-                              return;
-                            }
+                              try{
+                                img.Image? cropImg = img.decodeImage(widget.imgFile.readAsBytesSync());
+                                if (cropImg == null) {
+                                  showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+                                  setState(() {
+                                    loading = false;
+                                  });
+                                  return;
+                                }
 
-                            /// image crop 후 512*512로 리사이즈
-                            cropImg = img.copyCrop(
-                              cropImg,
-                              x: cropPosX ~/ imgRatio,
-                              y: cropPosY ~/ imgRatio,
-                              width: cropSize ~/ imgRatio,
-                              height: cropSize ~/ imgRatio,
-                            );
-                            cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
-                            Uint8List cropImgRawData = img.encodePng(cropImg);
-                            ref.read(cropImageProvider.notifier).update((state) => cropImgRawData);
+                                /// image crop 후 512*512로 리사이즈
+                                cropImg = img.copyCrop(
+                                  cropImg,
+                                  x: cropPosX ~/ imgRatio,
+                                  y: cropPosY ~/ imgRatio,
+                                  width: cropSize ~/ imgRatio,
+                                  height: cropSize ~/ imgRatio,
+                                );
+                                cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
+                                Uint8List cropImgRawData = img.encodePng(cropImg);
+                                ref.read(cropImageProvider.notifier).update((state) => cropImgRawData);
 
-                            if (context.mounted) {
-                              Navigator.of(context).pushNamed('/hair_editor');
-                              // Navigator.of(context).push(
-                              //   MaterialPageRoute(
-                              //     builder: (context) {
-                              //       return BangEditScreen(
-                              //         // cropImgRawData: cropImgRawData,
-                              //         // userImageRatio: imgRatio,
-                              //       );
-                              //     },
-                              //   ),
-                              // );
-                            }
-                            setState(() {
-                              loading = false;
-                            });
-                          } catch(e){
-                            showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
-                            setState(() {
-                              loading = false;
-                            });
-                            return;
-                          }
-                        },
-                        icon: const Icon(
-                          Icons.check_rounded,
-                          size: 24.0,
-                          color: Colors.white,
-                        ),
+                                if (context.mounted) {
+                                  Navigator.of(context).pushNamed('/hair_editor');
+                                }
+                                setState(() {
+                                  loading = false;
+                                });
+                              } catch(e){
+                                showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+                                setState(() {
+                                  loading = false;
+                                });
+                                return;
+                              }
+                            },
+                            icon: const Icon(
+                              Icons.check_rounded,
+                              size: 24.0,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: 10.0),
                     ],
                   ),
-                  const SizedBox(height: 10.0),
                 ],
               ),
             ),

@@ -188,7 +188,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         isResult: true,
       );
 
-
       return saveImg;
     } catch (e) {
       return false;

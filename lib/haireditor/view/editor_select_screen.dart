@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
@@ -9,28 +10,25 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
-import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../common/const/colors.dart';
 import '../component/image_generating_dialog.dart';
-import '../provider/hair_editor_parts_provider.dart';
 import '../utills/check_editor_state.dart';
 
-class EditorSelectScreen extends ConsumerStatefulWidget{
+class EditorSelectScreen extends ConsumerStatefulWidget {
   const EditorSelectScreen({Key? key}) : super(key: key);
 
   @override
   ConsumerState<EditorSelectScreen> createState() => _EditorSelectScreenState();
 }
 
-class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with WidgetsBindingObserver{
+class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -65,6 +63,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
       appbar: AppBar(
         elevation: 0,
         backgroundColor: Colors.white,
+        centerTitle: true,
         title: const Text(
           'AI 헤어 스타일 체험',
           style: TextStyle(
@@ -87,21 +86,21 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: ListView(
           children: [
-            if(hairEditorState==HairEditorState.complete)
+            if (hairEditorState == HairEditorState.complete)
               Column(
                 children: [
                   const SizedBox(height: 10.0),
                   GestureDetector(
                     onTap: () async {
                       logButtonClick('CheckResultImageButton');
-                      if(pref==null || tempDirPath==null || appDirPath==null){
+                      if (pref == null || tempDirPath == null || appDirPath == null) {
                         showErrorDialog(context, '저장공간 접근 권한을\n허용해야 합니다.');
-                      } else{
+                      } else {
                         String imgPath = '$tempDirPath/EditorImages';
                         String? imgName = pref.getString('image_name');
                         bool? updated = pref.getBool('image_updated');
                         File beforeImg = File('$imgPath/${imgName}_cannyImg.png');
-                        if (imgName != null && beforeImg.existsSync() && (updated!=null && updated)) {
+                        if (imgName != null && beforeImg.existsSync() && (updated != null && updated)) {
                           if (context.mounted) {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -115,9 +114,9 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                           String? imgName = pref.getString('image_name');
                           bool? updated = pref.getBool('image_updated');
                           String? part = pref.getString('part');
-                          if(imgName!=null) pref.remove('image_name');
-                          if(updated!=null) pref.remove('image_updated');
-                          if(part!=null) pref.remove('part');
+                          if (imgName != null) pref.remove('image_name');
+                          if (updated != null) pref.remove('image_updated');
+                          if (part != null) pref.remove('part');
                         }
                       }
                     },
@@ -127,13 +126,13 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
               ),
             const SizedBox(height: 10.0),
             GestureDetector(
-              onTap: ()  async {
+              onTap: () async {
                 logButtonClick('BangEditorButton');
-                if(pref==null || tempDirPath==null || appDirPath==null){
+                if (pref == null || tempDirPath == null || appDirPath == null) {
                   showErrorDialog(context, '저장공간 접근 권한을\n허용해야 합니다.');
-                } else{
-                  if(context.mounted){
-                    if(hairEditorState == HairEditorState.loading){
+                } else {
+                  if (context.mounted) {
+                    if (hairEditorState == HairEditorState.loading) {
                       showImageGeneratingDialog(context);
                       return;
                     }
@@ -235,38 +234,32 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
               GestureDetector(
                 onTap: () async {
                   /// 앨범접근권한 확인
-                  var checkStatus = await Permission.photos.status;
                   logButtonClick('EditorScreenPhotoButton');
+
+                  /// Android 13 이하에서는 권한 확인이 필요 없음.
+                  if (Platform.isAndroid) {
+                    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+                    AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+                    int androidVersion = int.parse(androidInfo.version.release);
+                    if(androidVersion<13){
+                      moveCropPage(picker);
+                      return;
+                    }
+                  }
+
+                  var checkStatus = await Permission.photos.status;
                   if (checkStatus.isDenied) {
                     await [Permission.photos].request();
                     bool isPhotoAccepted = await Permission.photos.isGranted;
                     if (!isPhotoAccepted) {
                       if (context.mounted) showPermissionDialog(context, '앨범 접근');
+                    } else {
+                      moveCropPage(picker);
                     }
                   } else if (checkStatus.isPermanentlyDenied) {
                     if (context.mounted) showPermissionDialog(context, '앨범 접근');
-                  } else{
-                    try{
-                      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-                      if (image != null) {
-                        File imgFile = File(image.path);
-                        if (context.mounted) {
-                          Navigator.of(context).pop();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return ImageCropScreen(
-                                  imgFile: imgFile,
-                                );
-                              },
-                            ),
-                          );
-                        }
-                      }
-                    } catch(e){
-                      if(context.mounted )showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
-                      return;
-                    }
+                  } else {
+                    moveCropPage(picker);
                   }
                 },
                 child: CustomTextButton(
@@ -285,6 +278,31 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
         );
       },
     );
+  }
+
+  void moveCropPage(ImagePicker picker) async {
+    try{
+      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+      if (image != null) {
+        File imgFile = File(image.path);
+        if(context.mounted){
+          Navigator.of(context).pop();
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) {
+                return ImageCropScreen(
+                  imgFile: imgFile,
+                );
+              },
+            ),
+          );
+        }
+      } else{
+        return;
+      }
+    } catch(e){
+      if(context.mounted) showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+    }
   }
 
   void moveCameraPage(BuildContext context) {

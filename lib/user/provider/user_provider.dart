@@ -61,11 +61,11 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       if (resp.data == null || resp.success==false) {
         state = ModelError(message: 'Login Error');
         return;
-      } else if (!resp.data!) {
+      }
+      if (resp.data ==false) {
         state = ModelError(message: 'First Login');
         return;
       }
-      // name = await storage.read(key: "name");
 
       /// FCM 토큰 검사.
       String? beforeToken = await storage.read(key: 'fcmToken');

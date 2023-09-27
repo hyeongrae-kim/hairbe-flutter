@@ -9,6 +9,8 @@ Future<void> checkEditorState(WidgetRef ref) async {
   if(pref==null){
     return;
   }
+  await pref.reload();
+
   String? imgName = pref.getString('image_name');
   String? part = pref.getString('part');
   bool? updated = pref.getBool('image_updated');
@@ -23,7 +25,6 @@ Future<void> checkEditorState(WidgetRef ref) async {
   } else {
     /// Editor 생성 중 앱을 종료시켰고, 아직 로딩중이지만 혹시나 모를 데이터 누락을 위해 점검.
     bool? result = await ref.read(hairEditorProvider.notifier).getResultImgTF(imgName: imgName, part: part,);
-    print('check state result: $result');
     if(result==null){
       return;
     } else if(!result){
@@ -34,6 +35,7 @@ Future<void> checkEditorState(WidgetRef ref) async {
       /// 서버로부터 사진 받아온 후 Editor State 수정
       bool success = await ref.read(hairEditorProvider.notifier).saveResultImgFromServer(imgName, part);
       if(success){
+        await pref.setBool('image_updated', true);
         ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
       } else {
         /// 이미지 저장 과정에서 에러가 발생한 경우

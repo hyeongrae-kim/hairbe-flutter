@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
-import 'package:flutter_native_image/flutter_native_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/component/camera_guide_dialog.dart';
@@ -39,6 +38,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   List<CameraDescription>? cameras;
   CameraController? controller;
   bool isRotating = false;
+  bool takePictureState = false;
   String? _errorState;
 
   // 1 -> front camera, 0 -> rear camera
@@ -243,12 +243,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
           /// Take photo button
           GestureDetector(
             onTap: () async {
-              if (controller == null || isRotating) {
+              if (controller == null || isRotating || takePictureState) {
                 return;
               }
+              setState(() {
+                takePictureState=true;
+              });
 
               logButtonClick('TakePhotoButton');
-
               takePicture(screenW, screenH);
             },
             child: Container(
@@ -292,24 +294,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   }
 
   void moveNextPage(File imgFile, double screenW, double screenH) async {
-    double originImgWidth = 0;
-    double originImgHeight = 0;
-    if (widget.isEditorCamera == true) {
-      var decodedImage = await decodeImageFromList(imgFile.readAsBytesSync());
-      originImgWidth = decodedImage.width.toDouble();
-      originImgHeight = decodedImage.height.toDouble();
-
-      imgFile = await FlutterNativeImage.cropImage(
-        imgFile.path,
-        0, // x pos
-        0, // y pos
-        originImgWidth.toInt(), // 자를 너비
-        (screenH * 0.75 * (originImgWidth / screenW)).toInt(), // 자를 높이
-      );
-
-      originImgHeight = originImgHeight * 0.75;
-    }
-
     if (context.mounted) {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
@@ -359,30 +343,55 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       return;
     }
 
-    /// Flip image
-    /// If take photo with selfie camera, need to flip result image
-    File originFile = File(imgFile.path);
+    String imgPath = imgFile.path;
+    File originFile = File(imgPath);
     try {
+      /// 이미지 데이터 변환
       Uint8List imageBytes = await originFile.readAsBytes();
       img.Image? image = img.decodeImage(imageBytes);
-
       if (image == null) {
         setState(() {
           _errorState = '파일 변환과정에서 오류가 있습니다.';
         });
         return;
       }
-      if (currentCameraIndex == 1) {
-        img.Image flippedImage = img.flipHorizontal(image);
-        File flippedFile = await originFile.writeAsBytes(img.encodeJpg(flippedImage));
-        setState(() {
-          isRotating = false;
-        });
-        moveNextPage(flippedFile, screenW, screenH);
-      } else {
-        File imgFile = await originFile.writeAsBytes(img.encodeJpg(image));
-        moveNextPage(File(imgFile.path), screenW, screenH);
+      int imgWidth = image.width;
+      int imgHeight = image.height;
+
+      /// 안드로이드 카메라 Auto Rotate 이슈 해결
+      image = img.bakeOrientation(image);
+      // final exifData = await readExifFromBytes(imageBytes);
+      // print(exifData['Image Orientation']?.printable);
+      // if (exifData['Image Orientation'] != null) {
+      //   if (exifData['Image Orientation']!.printable.contains('90')) {
+      //     img.Image fixedImage = img.copyRotate(image, angle: 90);
+      //     originFile.writeAsBytesSync(img.encodeJpg(fixedImage), mode: FileMode.write);
+      //   } else if (exifData['Image Orientation']!.printable.contains('180')) {
+      //     img.Image fixedImage = img.copyRotate(image, angle: 180);
+      //     originFile.writeAsBytesSync(img.encodeJpg(fixedImage), mode: FileMode.write);
+      //   }
+      // } else{
+      //   setState(() {
+      //     _errorState = '파일 변환과정에서 오류가 있습니다.';
+      //   });
+      //   return;
+      // }
+      /// 사진 크롭하기
+      image = img.copyCrop(image, x: 0, y: 0, width: imgWidth, height: ((imgWidth/screenW)*screenH*0.75).toInt());
+      originFile.writeAsBytesSync(img.encodeJpg(image), mode: FileMode.write);
+
+
+      /// 셀프 카메라는 기본이 좌우반전이라, 좌우반전 넣어줘야함
+      if (currentCameraIndex == 1){
+        image = img.flipHorizontal(image);
+        originFile.writeAsBytesSync(img.encodeJpg(image), mode: FileMode.write);
       }
+
+      setState(() {
+        isRotating = false;
+        takePictureState = false;
+      });
+      moveNextPage(originFile, screenW, screenH);
     } catch (e) {
       setState(() {
         _errorState = '파일 변환과정에서 오류가 있습니다.';
@@ -401,4 +410,25 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       isRotating = false;
     });
   }
+
+  // Future<File?> fixImageRotate(File image) async {
+  //   File fixedImageFile = image;
+  //
+  //   Uint8List imageBytes = await image.readAsBytes();
+  //   final exifData = await readExifFromBytes(imageBytes);
+  //   final originalImage = img.decodeImage(imageBytes);
+  //
+  //   if (exifData['Image Orientation']!.printable.contains('90')) {
+  //     final fixedImage = img.copyRotate(originalImage, angle: 90);
+  //     fixedImageFile.writeAsBytesSync(img.encodeJpg(fixedImage), mode: FileMode.writeOnly);
+  //   } else if (exifData['Image Orientation']!.printable.contains('180')) {
+  //     final fixedImage = img.copyRotate(originalImage, angle: 180);
+  //     fixedImageFile.writeAsBytesSync(img.encodeJpg(fixedImage), mode: FileMode.writeOnly);
+  //   }
+  //   final bytes = await fixedImageFile.readAsBytes();
+  //   final exData = await readExifFromBytes(bytes);
+  //   print(exData['Image Orientation']);
+  //
+  //   return fixedImageFile;
+  // }
 }

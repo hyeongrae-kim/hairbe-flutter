@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void editorPrefsClear() async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
   String? imgName = prefs.getString('image_name');
   String? part = prefs.getString('part');
   int? waitRank = prefs.getInt('wait_rank');

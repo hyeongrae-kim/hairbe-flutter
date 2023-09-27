@@ -26,8 +26,10 @@ class HomeScreen extends ConsumerWidget {
       children: [
         const SizedBox(height: 10.0),
         GestureDetector(
-          onTap: () {
-            Navigator.pushNamed(context, '/editor');
+          onTap: () async {
+            var checkStatus = await Permission.notification.status;
+            print(checkStatus);
+            if(context.mounted) Navigator.pushNamed(context, '/editor');
           },
           child: const EditorNavigateButton(),
         ),
@@ -39,7 +41,7 @@ class HomeScreen extends ConsumerWidget {
               await [Permission.camera].request();
               bool isCameraAccepted = await Permission.camera.isGranted;
               if (isCameraAccepted) {
-                if (context.mounted){
+                if (context.mounted) {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) {
@@ -54,7 +56,7 @@ class HomeScreen extends ConsumerWidget {
             } else if (checkStatus.isPermanentlyDenied) {
               if (context.mounted) showPermissionDialog(context, '사진 촬영');
             } else {
-              if (context.mounted){
+              if (context.mounted) {
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) {
@@ -216,7 +218,7 @@ class EditorNavigateButton extends StatefulWidget {
   State<EditorNavigateButton> createState() => _EditorNavigateButtonState();
 }
 
-class _EditorNavigateButtonState extends State<EditorNavigateButton> with TickerProviderStateMixin{
+class _EditorNavigateButtonState extends State<EditorNavigateButton> with TickerProviderStateMixin {
   late AnimationController _afterImgController = AnimationController(
     duration: const Duration(seconds: 2),
     vsync: this,
@@ -242,18 +244,18 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
       vsync: this,
       duration: const Duration(seconds: 3),
     )..addStatusListener((status) async {
-      if (status == AnimationStatus.completed) {
-        setState(() {
-          _currentIndex = (_currentIndex + 1) % _imagePaths.length;
-        });
-        if(_currentIndex%2!=0){
-          _afterImgController.duration = const Duration(milliseconds: 2200);
-        } else{
-          _afterImgController.duration = const Duration(milliseconds: 4200);
+        if (status == AnimationStatus.completed) {
+          setState(() {
+            _currentIndex = (_currentIndex + 1) % _imagePaths.length;
+          });
+          if (_currentIndex % 2 != 0) {
+            _afterImgController.duration = const Duration(milliseconds: 2200);
+          } else {
+            _afterImgController.duration = const Duration(milliseconds: 4200);
+          }
+          _afterImgController.forward(from: 0.0);
         }
-        _afterImgController.forward(from: 0.0);
-      }
-    });
+      });
     _afterImgController.forward(from: 0.5);
   }
 
@@ -339,7 +341,11 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
                         ),
                       ),
                       Expanded(child: Container()),
-                      const Icon(Icons.navigate_next_rounded, size: 32.0, color: Colors.white,),
+                      const Icon(
+                        Icons.navigate_next_rounded,
+                        size: 32.0,
+                        color: Colors.white,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 24.0),

@@ -124,7 +124,6 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
           /// 이미지 이름 업데이트
           partImgNames.add(imgName);
         }
-
         /// 업데이트 완료
         await prefs.setStringList('${partType}_imgNames', partImgNames);
       }

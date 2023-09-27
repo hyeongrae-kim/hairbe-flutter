@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
+import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/component/skeleton_widget.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
@@ -13,6 +16,7 @@ import 'package:hairbe_front/haireditor/component/save_complete_dialog.dart';
 import 'package:hairbe_front/haireditor/utills/check_editor_state.dart';
 import 'package:hairbe_front/haireditor/utills/editor_prefs_clear.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -179,6 +183,7 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
 
   void setPercentage() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
     int? waitRank = prefs.getInt('wait_rank');
     String? startTimeTmp = prefs.getString('start_time');
     if (waitRank == null || startTimeTmp == null) {
@@ -241,18 +246,25 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
     if(pref==null){
       return;
     }
+    await pref.reload();
+
     int? seconds = pref.getInt('wait_rank');
     if(seconds==null){
       return;
     }
+    await Future.delayed(Duration(seconds: (seconds+1)*4*2)).then((value) async {
+      await checkEditorState(ref);
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      await pref.reload();
+      bool? updated = pref.getBool('image_updated');
 
-    await Future.delayed(Duration(seconds: (seconds+1)*4*2));
-    bool? updated = pref.getBool('image_updated');
-    if(updated==null || updated==true){
-      return;
-    } else{
-      if(context.mounted) showErrorDialog(context, '서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요.');
-    }
+      if(updated==null || updated==true){
+        return;
+      } else{
+        editorPrefsClear();
+        if(context.mounted) showErrorDialog(context, '서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요.');
+      }
+    });
   }
 
   @override
@@ -265,17 +277,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      SharedPreferences? pref = ref.read(prefProvider);
-      if(pref==null){
-        return;
-      }
-      int? seconds = pref.getInt('wait_rank');
-      bool? updated = pref.getBool('image_updated');
-      if(seconds==null || updated==null || updated==true){
-        return;
-      } else{
-        checkEditorState(ref);
-      }
+      checkEditorState(ref);
     }
   }
 
@@ -398,11 +400,41 @@ class _ButtonsState extends ConsumerState<_Buttons> {
                 clickSave = true;
               });
               String? appDirPath = ref.read(appDirPathProvider);
-              final result = await ImageGallerySaver.saveFile(
-                '$appDirPath/ResultImages/resultImg.png',
-              );
+              if(appDirPath==null){
+                setState(() {
+                  clickSave = false;
+                });
+                return;
+              }
+              if (Platform.isAndroid) {
+                DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+                AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+                int androidVersion = int.parse(androidInfo.version.release);
 
-              if (context.mounted) showSaveCompleteDialog(context, result['isSuccess']);
+                if(androidVersion<13){
+                  /// 안드로이드 버전이 티라미슈 미만일 때 (<13)
+                  var checkStatus = await Permission.storage.status;
+                  if (checkStatus.isDenied) {
+                    await [Permission.storage].request();
+                    bool isStorageAccepted = await Permission.storage.isGranted;
+                    if (isStorageAccepted) {
+                      savePhoto(appDirPath);
+                    } else {
+                      if(context.mounted) showPermissionDialog(context, '사진 저장');
+                    }
+                  } else if (checkStatus.isPermanentlyDenied) {
+                    if(context.mounted) showPermissionDialog(context, '사진 저장');
+                  } else {
+                    savePhoto(appDirPath);
+                  }
+                } else{
+                  /// 안드로이드 버전이 티라미슈 이상일 때 (>=13)
+                  savePhoto(appDirPath);
+                }
+              } else{
+                /// IOS
+                savePhoto(appDirPath);
+              }
               setState(() {
                 clickSave = false;
               });
@@ -420,6 +452,15 @@ class _ButtonsState extends ConsumerState<_Buttons> {
         ],
       ),
     );
+  }
+
+  Future<void> savePhoto(String appDirPath) async {
+    Uint8List imageBytes = File('$appDirPath/ResultImages/resultImg.png').readAsBytesSync();
+    final result = await ImageGallerySaver.saveImage(imageBytes, quality: 100);
+    // final result = await ImageGallerySaver.saveFile(
+    //   '$appDirPath/ResultImages/resultImg.png',
+    // );
+    if (context.mounted) showSaveCompleteDialog(context, result['isSuccess']);
   }
 }
 
