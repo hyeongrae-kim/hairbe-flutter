@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/init_agree_dialog.dart';
@@ -54,13 +55,18 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     // print('when fcm is clicked: ${message.notification?.title}');
     if (message.data['type'] == 'editor') {
       final SharedPreferences pref = await SharedPreferences.getInstance();
+      await pref.reload();
       String? imgName = pref.getString('image_name');
       bool? updated = pref.getBool('image_updated');
-      if (imgName != null && updated != null && updated) {
+
+      if (updated != null && updated) {
         ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
-        if (context.mounted && ModalRoute.of(context)?.settings.name != '/edit_result') {
-          Navigator.of(context).pushNamed('/edit_result');
-        }
+        // Wrap Navigator with SchedulerBinding to wait for rendering state before navigating
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted && ModalRoute.of(context)?.settings.name != '/edit_result'){
+            Navigator.of(context).pushNamed('/edit_result');
+          }
+        });
       }
     }
   }
@@ -74,7 +80,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   }
 
   void _handleForegroundMessage(RemoteMessage message) async {
-    print('fcm from foreground: ${message.notification?.title}');
+    // print('fcm from foreground: ${message.notification?.title}');
     final data = message.data;
     String? type = data['type'];
     String? title = message.notification?.title;

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
@@ -44,6 +45,8 @@ class EditResultScreen extends ConsumerWidget {
         if (hairEditorState == HairEditorState.loading) {
           return false;
         } else {
+          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+          editorPrefsClear();
           return true;
         }
       },
@@ -58,8 +61,7 @@ class EditResultScreen extends ConsumerWidget {
               Stack(
                 children: [
                   const _ResultImage(),
-                  if(hairEditorState!=HairEditorState.complete)
-                    const _CustomLoadingIndicator(),
+                  if (hairEditorState != HairEditorState.complete) const _CustomLoadingIndicator(),
                 ],
               ),
               SizedBox(
@@ -89,9 +91,10 @@ class EditResultScreen extends ConsumerWidget {
           HairEditorState state = ref.read(hairEditorStateProvider);
           if (state == HairEditorState.loading) {
             Navigator.popUntil(context, ModalRoute.withName('/editor'));
-          } else{
+          } else {
             ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
-            Navigator.of(context).popUntil((route) => (route.settings.name=='/hair_editor' || route.settings.name=='/'));
+            editorPrefsClear();
+            Navigator.of(context).popUntil((route) => (route.settings.name == '/hair_editor' || route.settings.name == '/'));
           }
         },
         icon: Icon(
@@ -242,27 +245,35 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   }
 
   void checkFCMErrorState() async {
+    /// 완료받아서 들어올 시 검사안함
+    if(ref.read(hairEditorStateProvider) == HairEditorState.complete){
+      return;
+    }
     SharedPreferences? pref = ref.read(prefProvider);
-    if(pref==null){
+    if (pref == null) {
       return;
     }
     await pref.reload();
-
     int? seconds = pref.getInt('wait_rank');
-    if(seconds==null){
+    if (seconds == null) {
       return;
     }
-    await Future.delayed(Duration(seconds: (seconds+1)*4*2)).then((value) async {
-      await checkEditorState(ref);
+
+    await Future.delayed(Duration(seconds: (seconds + 1) * 4 * 2)).then((value) async {
       SharedPreferences pref = await SharedPreferences.getInstance();
       await pref.reload();
       bool? updated = pref.getBool('image_updated');
 
-      if(updated==null || updated==true){
+      if (updated == null || updated == true) {
         return;
-      } else{
-        editorPrefsClear();
-        if(context.mounted) showErrorDialog(context, '서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요.');
+      } else {
+        await checkEditorState(ref);
+        await pref.reload();
+        bool? updated = pref.getBool('image_updated');
+        if(updated==false){
+          editorPrefsClear();
+          if (context.mounted) showErrorDialog(context, '서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요.');
+        }
       }
     });
   }
@@ -277,7 +288,9 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      checkEditorState(ref);
+      if(ref.read(hairEditorStateProvider)!=HairEditorState.complete){
+        checkEditorState(ref);
+      }
     }
   }
 
@@ -285,9 +298,9 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   Widget build(BuildContext context) {
     SharedPreferences? prefs = ref.read(prefProvider);
     String beforeImgPath = 'none';
-    if(prefs!=null){
+    if (prefs != null) {
       String? tmp = prefs.getString('before_image');
-      if(tmp!=null){
+      if (tmp != null) {
         beforeImgPath = tmp;
       }
     }
@@ -308,7 +321,9 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
           opacity: hairEditorState != HairEditorState.complete ? 0.0 : 1.0,
           duration: const Duration(milliseconds: 1500),
           child: hairEditorState != HairEditorState.complete
-              ? Container(color: Colors.transparent,)
+              ? Container(
+                  color: Colors.transparent,
+                )
               : SizedBox(
                   width: screenW,
                   child: Image.file(
@@ -400,7 +415,7 @@ class _ButtonsState extends ConsumerState<_Buttons> {
                 clickSave = true;
               });
               String? appDirPath = ref.read(appDirPathProvider);
-              if(appDirPath==null){
+              if (appDirPath == null) {
                 setState(() {
                   clickSave = false;
                 });
@@ -411,7 +426,7 @@ class _ButtonsState extends ConsumerState<_Buttons> {
                 AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
                 int androidVersion = int.parse(androidInfo.version.release);
 
-                if(androidVersion<13){
+                if (androidVersion < 13) {
                   /// 안드로이드 버전이 티라미슈 미만일 때 (<13)
                   var checkStatus = await Permission.storage.status;
                   if (checkStatus.isDenied) {
@@ -420,18 +435,18 @@ class _ButtonsState extends ConsumerState<_Buttons> {
                     if (isStorageAccepted) {
                       savePhoto(appDirPath);
                     } else {
-                      if(context.mounted) showPermissionDialog(context, '사진 저장');
+                      if (context.mounted) showPermissionDialog(context, '사진 저장');
                     }
                   } else if (checkStatus.isPermanentlyDenied) {
-                    if(context.mounted) showPermissionDialog(context, '사진 저장');
+                    if (context.mounted) showPermissionDialog(context, '사진 저장');
                   } else {
                     savePhoto(appDirPath);
                   }
-                } else{
+                } else {
                   /// 안드로이드 버전이 티라미슈 이상일 때 (>=13)
                   savePhoto(appDirPath);
                 }
-              } else{
+              } else {
                 /// IOS
                 savePhoto(appDirPath);
               }

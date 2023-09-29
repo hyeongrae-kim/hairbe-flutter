@@ -69,7 +69,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       await pref.remove('image_updated');
       await pref.remove('part');
     }
-
   }
 }
 
@@ -225,8 +224,8 @@ Future<(bool?, String)> checkRemoteConfig() async {
 
   await remoteConfig.fetchAndActivate();
 
-  String minAppVersion = remoteConfig.getString('min_version');
-  String latestAppVersion = remoteConfig.getString('latest_version');
+  String minAppVersion = Platform.isAndroid ? remoteConfig.getString('min_version') :  remoteConfig.getString('ios_min_version');
+  String latestAppVersion = Platform.isAndroid ? remoteConfig.getString('latest_version') : remoteConfig.getString('ios_latest_version');
   String serverRepairMessage = remoteConfig.getString('server_repair');
 
   if (serverRepairMessage != SERVER_SAFE_MSG) {

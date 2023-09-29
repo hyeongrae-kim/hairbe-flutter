@@ -1,14 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../common/storages/storages.dart';
 import '../provider/hair_editor_provider.dart';
 import '../provider/hair_editor_state_provider.dart';
 
 Future<void> checkEditorState(WidgetRef ref) async {
-  final pref = ref.read(prefProvider);
-  if(pref==null){
-    return;
-  }
+  final pref = await SharedPreferences.getInstance();
   await pref.reload();
 
   String? imgName = pref.getString('image_name');
@@ -18,7 +15,6 @@ Future<void> checkEditorState(WidgetRef ref) async {
     /// Editor 생성 중 앱을 종료시키지 않음.
     return;
   }
-
   if(updated){
     /// Editor 생성 중 앱을 종료시켰지만 FCM을 통해 정상적으로 데이터를 받음.
     ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);

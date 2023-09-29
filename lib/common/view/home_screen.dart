@@ -26,10 +26,8 @@ class HomeScreen extends ConsumerWidget {
       children: [
         const SizedBox(height: 10.0),
         GestureDetector(
-          onTap: () async {
-            var checkStatus = await Permission.notification.status;
-            print(checkStatus);
-            if(context.mounted) Navigator.pushNamed(context, '/editor');
+          onTap: () {
+            Navigator.pushNamed(context, '/editor');
           },
           child: const EditorNavigateButton(),
         ),
