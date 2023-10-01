@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/init_agree_dialog.dart';
@@ -7,13 +10,22 @@ import 'package:hairbe_front/common/component/update_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../haireditor/provider/hair_editor_state_provider.dart';
+import '../../haireditor/utills/check_editor_state.dart';
+import '../../haireditor/view/edit_result_screen.dart';
 
 class RootTab extends ConsumerStatefulWidget {
   final bool? isForceUpdate;
+
   const RootTab({
     required this.isForceUpdate,
     Key? key,
@@ -23,44 +35,137 @@ class RootTab extends ConsumerStatefulWidget {
   ConsumerState<RootTab> createState() => _RootTabState();
 }
 
-class _RootTabState extends ConsumerState<RootTab>
-    with SingleTickerProviderStateMixin {
+class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStateMixin {
   late TabController controller;
   int index = 0;
+
+  Future<void> setupInteractedMessage() async {
+    /// Android & IOS 포그라운드 상태에서 메시지 핸들링
+    FirebaseMessaging.onMessage.listen(
+      (RemoteMessage message) async {
+        _handleForegroundMessage(message);
+      },
+    );
+
+    /// FCM message 눌렀을 때 처리
+    FirebaseMessaging.onMessageOpenedApp.listen(_movePage);
+  }
+
+  void _movePage(RemoteMessage message) async {
+    // print('when fcm is clicked: ${message.notification?.title}');
+    if (message.data['type'] == 'editor') {
+      final SharedPreferences pref = await SharedPreferences.getInstance();
+      await pref.reload();
+      String? imgName = pref.getString('image_name');
+      bool? updated = pref.getBool('image_updated');
+
+      if (updated != null && updated) {
+        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+        // Wrap Navigator with SchedulerBinding to wait for rendering state before navigating
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted && ModalRoute.of(context)?.settings.name != '/edit_result'){
+            Navigator.of(context).pushNamed('/edit_result');
+          }
+        });
+      }
+    }
+  }
+
+  Future<void> showPushAlarm(String title, String body) async {
+    FlutterLocalNotificationsPlugin localNotification = FlutterLocalNotificationsPlugin();
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails('high_importance_channel', 'high_importance_notification'),
+    );
+    await localNotification.show(0, title, body, details);
+  }
+
+  void _handleForegroundMessage(RemoteMessage message) async {
+    // print('fcm from foreground: ${message.notification?.title}');
+    final data = message.data;
+    String? type = data['type'];
+    String? title = message.notification?.title;
+    String? body = message.notification?.body;
+    if (type == 'editor') {
+      if (title != null && body != null) {
+        /// notification 전송
+        if (message.notification == null) {
+          return;
+        }
+        if (Platform.isAndroid) {
+          showPushAlarm(title, body);
+          return;
+        }
+      } else{
+        /// data 전송
+        final Directory dir = await getApplicationDocumentsDirectory();
+        final SharedPreferences pref = await SharedPreferences.getInstance();
+        String? imgUrl = data['img_url'];
+        String dirPath = '${dir.path}/ResultImages';
+        String imgPath = '${dir.path}/ResultImages/resultImg.png';
+        if(imgUrl==null){
+          // 서버 전송 에러
+          await pref.remove('image_name');
+          await pref.remove('image_updated');
+          await pref.remove('part');
+          return;
+        }
+        bool saveImg = await downloadAndSaveImg(
+          imgUrl: imgUrl,
+          dirPath: dirPath,
+          imgPath: imgPath,
+          isResult: true,
+        );
+
+        if (saveImg) {
+          pref.setBool('image_updated', true);
+          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+        } else {
+          /// 이미지 저장 과정에서 에러가 발생한 경우
+          /// 일단 사람들이 사용가능하게 만들어놓자
+          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+          await pref.remove('image_name');
+          await pref.remove('image_updated');
+          await pref.remove('part');
+        }
+      }
+    }
+  }
+
+  void storageInit() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final tmpDir = await getTemporaryDirectory();
+      final appDir = await getApplicationDocumentsDirectory();
+
+      ref.read(prefProvider.notifier).update((state) => prefs);
+      ref.read(tempDirPathProvider.notifier).update((state) => tmpDir.path);
+      ref.read(appDirPathProvider.notifier).update((state) => appDir.path);
+      checkEditorState(ref);
+    } catch (e) {
+      ref.read(prefProvider.notifier).update((state) => null);
+      ref.read(tempDirPathProvider.notifier).update((state) => null);
+      ref.read(appDirPathProvider.notifier).update((state) => null);
+    }
+  }
+
+  void tabListener() {
+    setState(() {
+      index = controller.index;
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     logScreenView('HomeScreen');
 
-    /// Foreground 상태에서 메시지 받기위한 함수
-    FirebaseMessaging.onMessage.listen(
-          (RemoteMessage message) async {
-        RemoteNotification? notification = message.notification;
+    /// Storage Provider Init
+    storageInit();
 
-        if (notification != null) {
-          FlutterLocalNotificationsPlugin().show(
-            notification.hashCode,
-            notification.title,
-            notification.body,
-            const NotificationDetails(
-              android: AndroidNotificationDetails(
-                'high_importance_channel',
-                'high_importance_notification',
-                importance: Importance.max,
-              ),
-              // iOS: DarwinNotificationDetails(
-              // ),
-            ),
-          );
-          setState(() {
-            // messageString = message.notification!.body!;
-            // print("Foreground 메시지 수신: $messageString");
-          });
-        }
-      },
-    );
+    /// FCM Message control 초기화
+    setupInteractedMessage();
 
+    /// Tab bar 컨트롤러 초기화
     controller = TabController(
       length: 1,
       vsync: this,
@@ -74,15 +179,9 @@ class _RootTabState extends ConsumerState<RootTab>
     super.dispose();
   }
 
-  void tabListener() {
-    setState(() {
-      index = controller.index;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    if(widget.isForceUpdate!=null){
+    if (widget.isForceUpdate != null) {
       return UpdateDialog(isForceUpdate: widget.isForceUpdate!);
     }
 

@@ -12,13 +12,21 @@ import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/view/after_shoot_screen.dart';
+import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 
 import '../secure_storage/secure_storage.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {
+  final bool? isPlainCamera;
+  final bool? isReportCamera;
+  final bool? isEditorCamera;
+
   const CameraScreen({
+    this.isPlainCamera,
+    this.isReportCamera,
+    this.isEditorCamera,
     Key? key,
   }) : super(key: key);
 
@@ -26,11 +34,11 @@ class CameraScreen extends ConsumerStatefulWidget {
   ConsumerState<CameraScreen> createState() => _CameraScreenState();
 }
 
-class _CameraScreenState extends ConsumerState<CameraScreen>
-    with WidgetsBindingObserver {
+class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBindingObserver {
   List<CameraDescription>? cameras;
   CameraController? controller;
   bool isRotating = false;
+  bool takePictureState = false;
   String? _errorState;
 
   // 1 -> front camera, 0 -> rear camera
@@ -47,21 +55,22 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     /// initState중에 dialog를 실행하면, widget이 전부 render되지않았는데 실행되어 에러를 일으킬 수 있음.
     /// 이를 막기위해 render 끝나자마자 호출하도록 설정.
     // Call your function to show the dialog with a slight delay
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      FlutterSecureStorage storage = ref.watch(secureStorageProvider);
-      String? date = await storage.read(key: "camera_dialog_date");
+    if (widget.isReportCamera == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        FlutterSecureStorage storage = ref.watch(secureStorageProvider);
+        String? date = await storage.read(key: "camera_dialog_date");
 
-
-      if (date == null) {
-        showCameraGuideDialog();
-      } else {
-        DateTime now = DateTime.now();
-        DateTime saved = DateTime.parse(date);
-        if (now.difference(saved).inDays > 7) {
+        if (date == null) {
           showCameraGuideDialog();
+        } else {
+          DateTime now = DateTime.now();
+          DateTime saved = DateTime.parse(date);
+          if (now.difference(saved).inDays > 7) {
+            showCameraGuideDialog();
+          }
         }
-      }
-    });
+      });
+    }
   }
 
   @override
@@ -171,9 +180,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
 
     return Stack(
       children: [
-        if (!isRotating &&
-            controller != null &&
-            controller!.value.isInitialized)
+        if (!isRotating && controller != null && controller!.value.isInitialized)
           Positioned(
             top: 0,
             child: SizedBox(
@@ -181,13 +188,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
               child: CameraPreview(controller!),
             ),
           ),
-        if (!isRotating &&
-            controller != null &&
-            controller!.value.isInitialized)
+        if (!isRotating && controller != null && controller!.value.isInitialized && widget.isReportCamera == true)
           Positioned(
-            top: screenH * 0.75 > ovalH
-                ? (screenH * 0.75 - ovalH) / 2
-                : screenH * 0.125,
+            top: screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125,
             left: screenW * 0.23,
             child: Container(
               width: ovalW,
@@ -240,12 +243,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
           /// Take photo button
           GestureDetector(
             onTap: () async {
-              if (controller == null || isRotating) {
+              if (controller == null || isRotating || takePictureState) {
                 return;
               }
+              setState(() {
+                takePictureState=true;
+              });
 
               logButtonClick('TakePhotoButton');
-
               takePicture(screenW, screenH);
             },
             child: Container(
@@ -288,28 +293,36 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
     );
   }
 
-  void moveNextPage(File imgFile) {
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            AfterShootScreen(imageFile: imgFile),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          // 애니메이션 없이 새로운 route로 이동합니다.
-          // 이동 전후의 화면을 투명하게 만들어 반짝임을 제거합니다.
-          var begin = Offset.zero;
-          var end = Offset.zero;
-          // var curve = Curves.ease;
+  void moveNextPage(File imgFile, double screenW, double screenH) async {
+    if (context.mounted) {
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) {
+            if (widget.isReportCamera == true) {
+              return AfterShootScreen(imgFile: imgFile);
+            } else if (widget.isEditorCamera == true) {
+              return ImageCropScreen(
+                imgFile: imgFile,
+              );
+            } else {
+              return const ErrorScreen(errorText: '카메라 오류');
+            }
+          },
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            // 애니메이션 없이 새로운 route로 이동합니다.
+            // 이동 전후의 화면을 투명하게 만들어 반짝임을 제거합니다.
+            var begin = Offset.zero;
+            var end = Offset.zero;
+            var tween = Tween(begin: begin, end: end);
 
-          var tween = Tween(begin: begin, end: end);
-          // .chain(CurveTween(curve: curve))
-
-          return SlideTransition(
-            position: animation.drive(tween),
-            child: child,
-          );
-        },
-      ),
-    );
+            return SlideTransition(
+              position: animation.drive(tween),
+              child: child,
+            );
+          },
+        ),
+      );
+    }
   }
 
   void takePicture(double screenW, double screenH) async {
@@ -330,31 +343,55 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       return;
     }
 
-    /// Flip image
-    /// If take photo with selfie camera, need to flip result image
-    File originFile = File(imgFile.path);
+    String imgPath = imgFile.path;
+    File originFile = File(imgPath);
     try {
+      /// 이미지 데이터 변환
       Uint8List imageBytes = await originFile.readAsBytes();
       img.Image? image = img.decodeImage(imageBytes);
-
       if (image == null) {
         setState(() {
           _errorState = '파일 변환과정에서 오류가 있습니다.';
         });
         return;
       }
-      if (currentCameraIndex == 1) {
-        img.Image flippedImage = img.flipHorizontal(image);
-        File flippedFile =
-            await originFile.writeAsBytes(img.encodeJpg(flippedImage));
-        setState(() {
-          isRotating = false;
-        });
-        moveNextPage(flippedFile);
-      } else {
-        File imgFile = await originFile.writeAsBytes(img.encodeJpg(image));
-        moveNextPage(File(imgFile.path));
+      int imgWidth = image.width;
+      int imgHeight = image.height;
+
+      /// 안드로이드 카메라 Auto Rotate 이슈 해결
+      image = img.bakeOrientation(image);
+      // final exifData = await readExifFromBytes(imageBytes);
+      // print(exifData['Image Orientation']?.printable);
+      // if (exifData['Image Orientation'] != null) {
+      //   if (exifData['Image Orientation']!.printable.contains('90')) {
+      //     img.Image fixedImage = img.copyRotate(image, angle: 90);
+      //     originFile.writeAsBytesSync(img.encodeJpg(fixedImage), mode: FileMode.write);
+      //   } else if (exifData['Image Orientation']!.printable.contains('180')) {
+      //     img.Image fixedImage = img.copyRotate(image, angle: 180);
+      //     originFile.writeAsBytesSync(img.encodeJpg(fixedImage), mode: FileMode.write);
+      //   }
+      // } else{
+      //   setState(() {
+      //     _errorState = '파일 변환과정에서 오류가 있습니다.';
+      //   });
+      //   return;
+      // }
+      /// 사진 크롭하기
+      image = img.copyCrop(image, x: 0, y: 0, width: imgWidth, height: ((imgWidth/screenW)*screenH*0.75).toInt());
+      originFile.writeAsBytesSync(img.encodeJpg(image), mode: FileMode.write);
+
+
+      /// 셀프 카메라는 기본이 좌우반전이라, 좌우반전 넣어줘야함
+      if (currentCameraIndex == 1){
+        image = img.flipHorizontal(image);
+        originFile.writeAsBytesSync(img.encodeJpg(image), mode: FileMode.write);
       }
+
+      setState(() {
+        isRotating = false;
+        takePictureState = false;
+      });
+      moveNextPage(originFile, screenW, screenH);
     } catch (e) {
       setState(() {
         _errorState = '파일 변환과정에서 오류가 있습니다.';
@@ -373,4 +410,25 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       isRotating = false;
     });
   }
+
+  // Future<File?> fixImageRotate(File image) async {
+  //   File fixedImageFile = image;
+  //
+  //   Uint8List imageBytes = await image.readAsBytes();
+  //   final exifData = await readExifFromBytes(imageBytes);
+  //   final originalImage = img.decodeImage(imageBytes);
+  //
+  //   if (exifData['Image Orientation']!.printable.contains('90')) {
+  //     final fixedImage = img.copyRotate(originalImage, angle: 90);
+  //     fixedImageFile.writeAsBytesSync(img.encodeJpg(fixedImage), mode: FileMode.writeOnly);
+  //   } else if (exifData['Image Orientation']!.printable.contains('180')) {
+  //     final fixedImage = img.copyRotate(originalImage, angle: 180);
+  //     fixedImageFile.writeAsBytesSync(img.encodeJpg(fixedImage), mode: FileMode.writeOnly);
+  //   }
+  //   final bytes = await fixedImageFile.readAsBytes();
+  //   final exData = await readExifFromBytes(bytes);
+  //   print(exData['Image Orientation']);
+  //
+  //   return fixedImageFile;
+  // }
 }

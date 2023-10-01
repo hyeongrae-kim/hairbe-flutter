@@ -7,6 +7,7 @@ import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
+import 'package:hairbe_front/user/model/user_fcm_update_model.dart';
 import 'package:hairbe_front/user/repository/user_repository.dart';
 
 final userCreateParamsProvider = StateProvider<UserCreateModel>(
@@ -57,18 +58,37 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
 
       final resp = await repository.getUserExistence(name);
 
-      if (resp.data == null) {
+      if (resp.data == null || resp.success==false) {
         state = ModelError(message: 'Login Error');
         return;
-      } else if (!resp.data!) {
+      }
+      if (resp.data ==false) {
         state = ModelError(message: 'First Login');
         return;
       }
-      name = await storage.read(key: "name");
+
+      /// FCM 토큰 검사.
+      String? beforeToken = await storage.read(key: 'fcmToken');
+      String? newToken = await FirebaseMessaging.instance.getToken();
+      if(newToken==null){
+        state = ModelError(message: 'FCM 토큰값에 에러가 발생하였습니다.');
+        return;
+      }
+      // 토큰이 로컬에 저장된 값과 비교했을 때 유효하지 않으면 서버에 업데이트 후 로컬에 저장
+      if(beforeToken==null || beforeToken!=newToken){
+        UserFCMUpdateModel fcmUpdate = UserFCMUpdateModel(username: name, newToken: newToken, beforeToken: beforeToken ?? "");
+        final successUpdate = await repository.updateUserFCMToken(userFCMUpdateModel: fcmUpdate);
+        if(successUpdate.success==false || successUpdate.data==null || successUpdate.data==false){
+          state = ModelError(message: 'FCM 토큰 업데이트 과정에서\n 에러가 발생하였습니다.');
+          return;
+        } else {
+          await storage.write(key: 'fcmToken', value: newToken);
+        }
+      }
 
       /// GA set user
       if(Env.instance.getType() == BuildType.prod){
-        FirebaseAnalytics.instance.setUserId(id: name!);
+        FirebaseAnalytics.instance.setUserId(id: name);
       }
 
       state = resp;
@@ -77,6 +97,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
     }
   }
 
+  /// 신규 유저시 Init Dialog에서 사용
   getUserName() async {
     String? fcmToken = await FirebaseMessaging.instance.getToken();
 

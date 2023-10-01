@@ -63,6 +63,7 @@ class AnalysisReportScreen extends ConsumerWidget {
       );
     }
 
+
     data as Model<FaceReportDataModel?>;
     final report = data.data;
     if (report == null) {
@@ -73,6 +74,8 @@ class AnalysisReportScreen extends ConsumerWidget {
     }
 
     logScreenView('FaceReportScreen');
+    // FaceReportDataModel dummyModel = FaceReportDataModel.fromJson(dummyData);
+    // final dummyReport = dummyModel;
 
     final faceShapeReport = report.faceShapeReportDto;
     final faceRatioReport = report.faceRatioReportDto;
@@ -82,6 +85,15 @@ class AnalysisReportScreen extends ConsumerWidget {
     final recommendedStyles = report.recommendedStylesDto;
     final stylesToAvoid = report.stylesToAvoidDto;
     final faceAnalysisId = report.faceAnalysisId;
+
+    // final faceShapeReport = dummyReport.faceShapeReportDto;
+    // final faceRatioReport = dummyReport.faceRatioReportDto;
+    // final faceFeatureReport = dummyReport.faceEyesReportDto;
+    // final faceTempleReport = dummyReport.faceTempleReportDto;
+    // final facePhiltrmReport = dummyReport.facePhiltrumReportDto;
+    // final recommendedStyles = dummyReport.recommendedStylesDto;
+    // final stylesToAvoid = dummyReport.stylesToAvoidDto;
+    // final faceAnalysisId = dummyReport.faceAnalysisId;
 
     final String webLink =
         'https://hairbe.netlify.app/?faceShape=${faceShapeReport.faceLengthType}-${faceShapeReport.faceShapeType}';
