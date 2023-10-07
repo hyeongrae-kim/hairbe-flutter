@@ -4,8 +4,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
-import 'package:hairbe_front/common/const/ai_img_values.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
@@ -14,10 +15,10 @@ import 'package:image/image.dart' as img;
 import '../component/image_crop_grid_painter.dart';
 
 class ImageCropScreen extends ConsumerStatefulWidget {
-  final File imgFile;
+  final String imgFilePath;
 
   const ImageCropScreen({
-    required this.imgFile,
+    required this.imgFilePath,
     Key? key,
   }) : super(key: key);
 
@@ -96,7 +97,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
     final double padTop = MediaQuery.of(context).padding.top;
     final double padBottom = MediaQuery.of(context).padding.bottom;
 
-    var decodedImage = await decodeImageFromList(widget.imgFile.readAsBytesSync());
+    var decodedImage = await decodeImageFromList(File(widget.imgFilePath).readAsBytesSync());
 
     double originImgWidth = decodedImage.width.toDouble();
     double originImgHeight = decodedImage.height.toDouble();
@@ -138,7 +139,6 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
   @override
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
-    final double screenH = MediaQuery.of(context).size.height;
 
     return WillPopScope(
       onWillPop: () async {
@@ -185,7 +185,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                               if(loading){
                                 return;
                               }
-                              Navigator.of(context).pop();
+                              context.pop();
                             },
                             icon: const Icon(
                               Icons.close_rounded,
@@ -210,7 +210,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                 loading = true;
                               });
                               try{
-                                img.Image? cropImg = img.decodeImage(widget.imgFile.readAsBytesSync());
+                                img.Image? cropImg = img.decodeImage(File(widget.imgFilePath).readAsBytesSync());
                                 if (cropImg == null) {
                                   showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
                                   setState(() {
@@ -219,7 +219,6 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   return;
                                 }
 
-                                /// image crop 후 512*512로 리사이즈
                                 cropImg = img.copyCrop(
                                   cropImg,
                                   x: cropPosX ~/ imgRatio,
@@ -227,12 +226,12 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   width: cropSize ~/ imgRatio,
                                   height: cropSize ~/ imgRatio,
                                 );
-                                cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
+                                // cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
                                 Uint8List cropImgRawData = img.encodePng(cropImg);
                                 ref.read(cropImageProvider.notifier).update((state) => cropImgRawData);
 
                                 if (context.mounted) {
-                                  Navigator.of(context).pushNamed('/hair_editor');
+                                  context.push('/hair_editor');
                                 }
                                 setState(() {
                                   loading = false;
@@ -283,7 +282,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
           SizedBox(
             width: screenW,
             child: Image.file(
-              widget.imgFile,
+              File(widget.imgFilePath),
               fit: BoxFit.fitWidth,
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 
 class PrivateAgreementScreen extends StatelessWidget {
@@ -7,7 +8,7 @@ class PrivateAgreementScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultLayout(
-      appbar: renderAppBar(context),
+      appbar: defaultAppBar(context: context, title: '개인정보 수집 및 이용약관'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 22.0),
         child: ListView(
@@ -22,29 +23,6 @@ class PrivateAgreementScreen extends StatelessWidget {
                 '\n이용자의 동의는 얼굴형 분석 서비스 종료 시까지 유지되며,  개인정보의 수집 및 이용에 대한 동의를 거부할 수 있습니다.'
                 '\n다만, 거부하시는 경우 얼굴형 분석 서비스를 이용할 수 없습니다.'),
           ],
-        ),
-      ),
-    );
-  }
-
-  AppBar renderAppBar(BuildContext context) {
-    return AppBar(
-      elevation: 0,
-      backgroundColor: Colors.white,
-      title: const Text(
-        '개인정보 수집 및 이용약관',
-        style: TextStyle(
-          color: Colors.black,
-          fontSize: 17,
-        ),
-      ),
-      leading: IconButton(
-        onPressed: () {
-          Navigator.pop(context);
-        },
-        icon: const Icon(
-          Icons.arrow_back_ios_outlined,
-          color: Colors.black,
         ),
       ),
     );

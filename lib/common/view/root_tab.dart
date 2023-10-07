@@ -6,7 +6,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/init_agree_dialog.dart';
-import 'package:hairbe_front/common/component/update_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
@@ -21,13 +20,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../haireditor/provider/hair_editor_state_provider.dart';
 import '../../haireditor/utills/check_editor_state.dart';
-import '../../haireditor/view/edit_result_screen.dart';
 
 class RootTab extends ConsumerStatefulWidget {
-  final bool? isForceUpdate;
 
   const RootTab({
-    required this.isForceUpdate,
     Key? key,
   }) : super(key: key);
 
@@ -181,17 +177,13 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    if (widget.isForceUpdate != null) {
-      return UpdateDialog(isForceUpdate: widget.isForceUpdate!);
-    }
-
     final resp = ref.watch(userProvider);
 
     if (resp is ModelLoading) {
       return const DefaultLayout(
         backgroundColor: PRIMARY_BLUE,
         child: Center(
-          child: CircularProgressIndicator(),
+          child: CircularProgressIndicator(color: Colors.white,),
         ),
       );
     } else if (resp is ModelError) {

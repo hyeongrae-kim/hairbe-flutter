@@ -48,6 +48,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
 
   checkUserState() async {
     try {
+      // await storage.delete(key: 'name');
       String? name = await storage.read(key: "name");
 
       if (name == null) {
@@ -98,9 +99,8 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
   }
 
   /// 신규 유저시 Init Dialog에서 사용
-  getUserName() async {
+  Future<void> getUserName() async {
     String? fcmToken = await FirebaseMessaging.instance.getToken();
-
     try {
       if (userCreateData.privacyPolicyAgreementRequest.privacyPolicyConsent ==
           false) {

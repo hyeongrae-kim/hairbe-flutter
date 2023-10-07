@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 
 class ErrorScreen extends StatelessWidget {
-  final String errorText;
+  final String? errorText;
   final bool? offPageMove;
   final bool? goHomeScreen;
 
@@ -28,7 +29,7 @@ class ErrorScreen extends StatelessWidget {
         leading: offPageMove != true
             ? IconButton(
                 onPressed: () {
-                  Navigator.pop(context);
+                  context.pop();
                 },
                 icon: const Icon(
                   Icons.arrow_back_ios_outlined,
@@ -49,7 +50,7 @@ class ErrorScreen extends StatelessWidget {
                     SizedBox(
                       width: screenW,
                       child: Text(
-                        errorText,
+                        errorText ?? '오류가 발생했습니다.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 24.0,
@@ -69,10 +70,9 @@ class ErrorScreen extends StatelessWidget {
               if (goHomeScreen == true)
                 GestureDetector(
                   onTap: () {
-                    Navigator.popUntil(
-                      context,
-                      (route) => route.isFirst,
-                    );
+                    while(context.canPop()){
+                      context.pop();
+                    }
                   },
                   child: CustomTextButton(
                     buttonName: '홈화면으로 가기',

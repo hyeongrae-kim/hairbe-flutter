@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../common/const/colors.dart';
 
@@ -43,7 +44,7 @@ void showErrorDialog(BuildContext context, String msg) {
               ),
               GestureDetector(
                 onTap: (){
-                  Navigator.of(context).pop();
+                  context.pop();
                 },
                 child: Container(
                   height: 54.0,

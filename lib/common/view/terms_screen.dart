@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 
 class TermsScreen extends StatelessWidget {
@@ -7,7 +8,7 @@ class TermsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultLayout(
-      appbar: renderAppBar(context),
+      appbar: defaultAppBar(context: context, title: '이용약관'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 22.0),
         child: ListView(
@@ -25,29 +26,6 @@ class TermsScreen extends StatelessWidget {
               '\n당사를 통해 제공되는 모든 서비스 내용물의 저작권은 당사와 내용물을 제공한 해당 이용자에게 귀속됩니다. 이용자는 당사의 서면 승인 없이 서비스 내용물을 변경,출판 (온라인, 오프라인 포함)  방법에 의하여 이용하게 하여서는 아니 됩니다.',
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  AppBar renderAppBar(BuildContext context) {
-    return AppBar(
-      elevation: 0,
-      backgroundColor: Colors.white,
-      title: const Text(
-        '이용약관',
-        style: TextStyle(
-          color: Colors.black,
-          fontSize: 17,
-        ),
-      ),
-      leading: IconButton(
-        onPressed: () {
-          Navigator.pop(context);
-        },
-        icon: const Icon(
-          Icons.arrow_back_ios_outlined,
-          color: Colors.black,
         ),
       ),
     );

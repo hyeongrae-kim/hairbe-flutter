@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/private_agreement_screen.dart';
@@ -76,9 +77,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                     privacyPolicyAgreementRequest: policy,
                   );
 
-                  ref
-                      .read(userCreateParamsProvider.notifier)
-                      .update((state) => userCreateParams);
+                  ref.read(userCreateParamsProvider.notifier).update((state) => userCreateParams);
                   await ref.read(userProvider.notifier).getUserName();
                   if(essentialCheck){
                     logFirstUser('InitUserEssentialCheck');
@@ -87,7 +86,6 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                     logFirstUser('InitUserSelectCheck');
                   }
                   logFirstUser('InitUserEnterService');
-                  moveRootTab();
                 },
                 child: Container(
                   height: 54,
@@ -115,16 +113,6 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
         ),
       ),
     );
-  }
-
-  void moveRootTab() {
-    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (_) => const RootTab(isForceUpdate: null,),
-      ),
-      (route) => false,
-    );
-    // Navigator.of(context).pop();
   }
 
   Widget totalCheck() {
@@ -186,11 +174,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
           ),
           GestureDetector(
             onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const PrivateAgreementScreen(),
-                ),
-              );
+              context.push('/private_agreement');
             },
             child: const Icon(
               Icons.keyboard_arrow_right,

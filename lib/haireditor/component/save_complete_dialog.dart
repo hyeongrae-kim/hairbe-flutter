@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../common/const/colors.dart';
 
@@ -45,7 +46,7 @@ void showSaveCompleteDialog(BuildContext context, bool complete) {
                         overlayColor: MaterialStateColor.resolveWith((states) => PRIMARY_BLUE.withOpacity(0.1)),
                       ),
                       onPressed: () {
-                        Navigator.of(context).pop();
+                        context.pop();
                       },
                       child: const Text(
                         '확인',

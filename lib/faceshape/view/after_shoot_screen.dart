@@ -81,7 +81,7 @@ class _AfterShootScreenState extends ConsumerState<AfterShootScreen> {
                       Navigator.pushReplacement(
                         context,
                         PageRouteBuilder(
-                          pageBuilder: (context, animation, secondaryAnimation) => const CameraScreen(isReportCamera: true),
+                          pageBuilder: (context, animation, secondaryAnimation) => const CameraScreen(type: 'report'),
                           transitionsBuilder: (context, animation, secondaryAnimation, child) {
                             var begin = Offset.zero;
                             var end = Offset.zero;

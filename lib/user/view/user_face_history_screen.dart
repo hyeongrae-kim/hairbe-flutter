@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
@@ -19,7 +21,7 @@ class UserFaceHistoryScreen extends ConsumerWidget {
 
     if (data is ModelLoading) {
       return DefaultLayout(
-        appbar: renderAppBar(context),
+        appbar: defaultAppBar(context: context),
         child: const Center(
           child: CircularProgressIndicator(),
         ),
@@ -34,7 +36,7 @@ class UserFaceHistoryScreen extends ConsumerWidget {
     logScreenView('UserHistoryScreen');
 
     return DefaultLayout(
-      appbar: renderAppBar(context),
+      appbar: defaultAppBar(context: context, title: '얼굴형 검사 결과',),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 22.0),
         child: userHistoryList != null && userHistoryList.isNotEmpty
@@ -44,17 +46,8 @@ class UserFaceHistoryScreen extends ConsumerWidget {
                   return GestureDetector(
                     onTap: () {
                       logButtonClick('UserHistoryReportButton');
-
-                      /// Todo delete
-                      gaEvent('UserHistoryButton', null);
                       ref.read(reportProvider.notifier).getPreviousReport(userHistoryList[index].id);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return const AnalysisReportScreen(isCreateReport: false);
-                          },
-                        ),
-                      );
+                      context.push('/analysis_report');
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -119,29 +112,5 @@ class UserFaceHistoryScreen extends ConsumerWidget {
         ),
       );
     }
-  }
-
-  AppBar renderAppBar(BuildContext context) {
-    return AppBar(
-      elevation: 0,
-      backgroundColor: Colors.white,
-      title: const Text(
-        '얼굴형 검사 결과 ',
-        style: TextStyle(
-          color: Colors.black,
-          fontSize: 17.0,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      leading: IconButton(
-        onPressed: () {
-          Navigator.pop(context);
-        },
-        icon: const Icon(
-          Icons.arrow_back_ios_outlined,
-          color: Colors.black,
-        ),
-      ),
-    );
   }
 }

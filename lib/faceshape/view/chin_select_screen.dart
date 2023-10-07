@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
@@ -12,7 +13,8 @@ import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_analysis_provider.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/provider/report_provider.dart';
-import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
+
+import '../../common/const/default_values.dart';
 
 class ChinSelectScreen extends ConsumerStatefulWidget {
   const ChinSelectScreen({Key? key}) : super(key: key);
@@ -109,13 +111,7 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
                           logButtonClick('ReportButton');
 
                           sendData();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return const AnalysisReportScreen(isCreateReport: true);
-                              },
-                            ),
-                          );
+                          context.push(Uri(path: '/analysis_report', queryParameters: {'report_type': REPORT_TYPE_INIT}).toString());
                         },
                         child: CustomTextButton(
                           buttonName: '결과 보러가기',
@@ -163,7 +159,7 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
       ),
       leading: IconButton(
         onPressed: () {
-          Navigator.pop(context);
+          context.pop();
         },
         icon: const Icon(
           Icons.arrow_back_ios_outlined,

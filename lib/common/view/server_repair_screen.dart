@@ -26,9 +26,6 @@ class ServerRepairScreen extends StatelessWidget {
                 backgroundImage: AssetImage('asset/img/coding_cat.gif'),
                 radius: 120.0,
               ),
-              // Image.asset(
-              //   'asset/img/coding_cat.gif',
-              // ),
               const SizedBox(height: 24.0),
               SizedBox(
                 width: screenW,

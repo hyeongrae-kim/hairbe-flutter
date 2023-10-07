@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
-import 'package:hairbe_front/common/view/camera_screen.dart';
-import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/common/view/terms_screen.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
-import 'package:hairbe_front/user/view/review_event_screen.dart';
-import 'package:hairbe_front/user/view/user_face_history_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../component/permission_dialog.dart';
+import '../const/default_values.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
@@ -27,7 +24,7 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 10.0),
         GestureDetector(
           onTap: () {
-            Navigator.pushNamed(context, '/editor');
+            context.push('/editor');
           },
           child: const EditorNavigateButton(),
         ),
@@ -40,13 +37,7 @@ class HomeScreen extends ConsumerWidget {
               bool isCameraAccepted = await Permission.camera.isGranted;
               if (isCameraAccepted) {
                 if (context.mounted) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return const CameraScreen(isReportCamera: true);
-                      },
-                    ),
-                  );
+                  context.push('/camera/$CAMERA_TYPE_REPORT');
                 }
               } else {
                 if (context.mounted) showPermissionDialog(context, '사진 촬영');
@@ -55,13 +46,7 @@ class HomeScreen extends ConsumerWidget {
               if (context.mounted) showPermissionDialog(context, '사진 촬영');
             } else {
               if (context.mounted) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return const CameraScreen(isReportCamera: true);
-                    },
-                  ),
-                );
+                context.push('/camera/$CAMERA_TYPE_REPORT');
               }
             }
           },
@@ -76,13 +61,7 @@ class HomeScreen extends ConsumerWidget {
         GestureDetector(
           onTap: () {
             ref.read(userHistoryProvider.notifier).getUserFaceHistory();
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) {
-                  return const UserFaceHistoryScreen();
-                },
-              ),
-            );
+            context.push('/report_history');
           },
           child: menuButton(
             screenW,
@@ -97,13 +76,7 @@ class HomeScreen extends ConsumerWidget {
             overlayColor: MaterialStateColor.resolveWith((states) => Colors.black.withOpacity(0.13)),
           ),
           onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) {
-                  return const ReviewEventScreen();
-                },
-              ),
-            );
+            context.push('/review_event');
           },
           child: const Text(
             '카카오톡을 통해 유저 목소리를 들려주세요!',
@@ -121,19 +94,14 @@ class HomeScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return const TermsScreen();
-                        },
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    '이용약관',
-                    style: TextStyle(fontSize: 10.0),
-                  )),
+                onTap: () {
+                  context.push('/terms');
+                },
+                child: const Text(
+                  '이용약관',
+                  style: TextStyle(fontSize: 10.0),
+                ),
+              ),
               const SizedBox(width: 10.0),
               const Text(
                 '|',
@@ -146,13 +114,7 @@ class HomeScreen extends ConsumerWidget {
                     final Uri url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
                     launchUrl(url);
                   } catch (e) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return const ErrorScreen(errorText: '개인정보 처리방침 페이지에\n에러가 발생했어요.');
-                        },
-                      ),
-                    );
+                    context.push(Uri(path: '/error', queryParameters: {'error_text': '개인정보 처리방침 페이지에\n에러가 발생했어요.'}).toString());
                   }
                 },
                 child: const Text(

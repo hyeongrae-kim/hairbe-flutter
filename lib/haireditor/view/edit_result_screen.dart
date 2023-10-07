@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/component/skeleton_widget.dart';
@@ -89,12 +89,27 @@ class EditResultScreen extends ConsumerWidget {
       leading: IconButton(
         onPressed: () {
           HairEditorState state = ref.read(hairEditorStateProvider);
+          final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
           if (state == HairEditorState.loading) {
-            Navigator.popUntil(context, ModalRoute.withName('/editor'));
+            for (var i = length; i > 0; i--) {
+              String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
+              if (routeName != '/editor') {
+                context.pop();
+              } else {
+                break;
+              }
+            }
           } else {
             ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
             editorPrefsClear();
-            Navigator.of(context).popUntil((route) => (route.settings.name == '/hair_editor' || route.settings.name == '/'));
+            for (var i = length; i > 0; i--) {
+              String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
+              if (routeName != '/hair_editor' && routeName!='/' && GoRouter.of(context).canPop()) {
+                context.pop();
+              } else {
+                break;
+              }
+            }
           }
         },
         icon: Icon(

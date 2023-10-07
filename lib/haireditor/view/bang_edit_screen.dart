@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/skeleton_widget.dart';
 import 'package:hairbe_front/common/const/colors.dart';
@@ -21,14 +23,13 @@ import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:hairbe_front/haireditor/utills/convert_ai_images.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
-import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../common/const/ai_img_values.dart';
+import '../../common/const/default_values.dart';
 
 // var radius = sqrt(pow(bangImgPosition.dy + 12 - bangImgCenter.dy, 2) + pow(bangImgPosition.dx + 12 - bangImgCenter.dx, 2));
 // var initialAngle = atan2(bangImgPosition.dy + 12 - bangImgCenter.dy, bangImgPosition.dx + 12 - bangImgCenter.dx);
@@ -98,7 +99,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     ref.read(hairEditorPartsProvider.notifier).getHairParts('BANG');
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final cropImgRawData = ref.read(cropImageProvider);
-      if(cropImgRawData==null){
+      if (cropImgRawData == null) {
         return;
       }
       setEyes(cropImgRawData);
@@ -112,7 +113,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     final prefs = ref.watch(prefProvider);
     final cropImgRawData = ref.read(cropImageProvider);
 
-    if (prefs == null || appDirPath == null || cropImgRawData==null) {
+    if (prefs == null || appDirPath == null || cropImgRawData == null) {
       return const ErrorScreen(errorText: '파일 접근권한을 허용해야 합니다.');
     }
 
@@ -132,8 +133,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     final topSpace = AppBar().preferredSize.height + MediaQuery.of(context).padding.top + 10.0; // 10.0 -> Container size top of image
     const double horizontalPad = 16.0;
     double imgSize = screenW;
-    if(250>screenH-topSpace-screenW){
-      imgSize = screenH-topSpace-250;
+    if (250 > screenH - topSpace - screenW) {
+      imgSize = screenH - topSpace - 250;
     }
 
     if (parts is ModelError) {
@@ -149,7 +150,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
       }
       for (final name in imgNames) {
         /// choppy 제외
-        if(!name.contains('choppy')){
+        if (!name.contains('choppy')) {
           thumbnailImgPaths.add('$appDirPath/BANG/thumbnail/$name');
           partImgPaths.add('$appDirPath/BANG/parts/$name');
         }
@@ -158,7 +159,6 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
     return DefaultLayout(
       backgroundColor: Colors.white,
-      // appbar: _appBar(),
       child: Stack(
         children: [
           SafeArea(
@@ -168,7 +168,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
             right: false,
             child: Column(
               children: [
-                _appBar(),
+                defaultAppBar(context: context),
                 const SizedBox(height: 10.0),
                 renderMainImage(imgSize, topSpace, cropImgRawData),
                 Expanded(
@@ -189,7 +189,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                             itemBuilder: (BuildContext context, int index) {
                               return GestureDetector(
                                 onTap: () {
-                                  if(isLoading){
+                                  if (isLoading) {
                                     return;
                                   }
                                   Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
@@ -255,7 +255,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
                               return GestureDetector(
                                 onTap: () async {
-                                  if(isLoading){
+                                  if (isLoading) {
                                     return;
                                   }
                                   Scrollable.ensureVisible(bangsGlobalKeys[index].currentContext!,
@@ -264,8 +264,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                   File partImgFile = File(partImgPaths[index]);
                                   Uint8List partImgBytes = await partImgFile.readAsBytes();
                                   img.Image? partImg = img.decodeImage(partImgBytes);
-                                  if(partImg==null){
-                                    if(context.mounted) showErrorDialog(context, '파트 이미지 불러오기를\n실패하였습니다.');
+                                  if (partImg == null) {
+                                    if (context.mounted) showErrorDialog(context, '파트 이미지 불러오기를\n실패하였습니다.');
                                     return;
                                   }
 
@@ -345,7 +345,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                           children: [
                             TextButton(
                               onPressed: () async {
-                                if(isLoading){
+                                if (isLoading) {
                                   return;
                                 }
                                 logButtonClick('ChoosePhotoAgainButton');
@@ -353,17 +353,19 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                   final ImagePicker picker = ImagePicker();
                                   final XFile? image = await picker.pickImage(source: ImageSource.gallery);
                                   if (image != null) {
-                                    File imgFile = File(image.path);
                                     if (context.mounted) {
-                                      Navigator.pushAndRemoveUntil(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => ImageCropScreen(
-                                            imgFile: imgFile,
-                                          ),
-                                        ) ,
-                                        ModalRoute.withName('/editor'),
-                                      );
+                                      final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
+                                      for (var i = length; i > 0; i--) {
+                                        if (GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation != '/editor') {
+                                          context.pop();
+                                        } else {
+                                          break;
+                                        }
+                                      }
+                                      context.push(Uri(path: '/image_crop', queryParameters: {
+                                        'image_path': image.path,
+                                        // 'set_photo_again': 'true',
+                                      }).toString());
                                     }
                                   }
                                 } catch (e) {
@@ -412,8 +414,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                 (originalImgRawData, cannyImgRawData, maskImgRawData) = await convertAiImages(
                                   bangImageMemory: bangImageMemory,
                                   userImageMemory: userImageMemory,
-                                  originUserImgWidth: IMG_RESIZE_SIZE,
-                                  originUserImgHeight: IMG_RESIZE_SIZE,
+                                  originUserImgWidth: userImageMemory.width,
+                                  originUserImgHeight: userImageMemory.height,
                                   screenW: imgSize,
                                   bangImgAngle: bangImgAngle,
                                   bangImgWidth: bangImgWidth,
@@ -493,14 +495,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                     isLoading = false;
                                   });
                                   if (context.mounted) {
-                                    Navigator.of(context).pushNamed('/edit_result');
-                                    // Navigator.of(context).push(
-                                    //   MaterialPageRoute(
-                                    //     builder: (context) {
-                                    //       return const ImageTest();
-                                    //     },
-                                    //   ),
-                                    // );
+                                    context.push('/edit_result');
                                   }
                                 } catch (e) {
                                   setState(() {
@@ -532,7 +527,9 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
             Container(
               color: Colors.black.withOpacity(0.5),
               child: const Center(
-                child: CircularProgressIndicator(color: Colors.white,),
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                ),
               ),
             ),
           if (thumbnailImgPaths.isEmpty)
@@ -554,30 +551,14 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                       ),
                     ),
                     SizedBox(height: 32.0),
-                    CircularProgressIndicator(color: Colors.white,),
+                    CircularProgressIndicator(
+                      color: Colors.white,
+                    ),
                   ],
                 ),
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  AppBar _appBar() {
-    return AppBar(
-      elevation: 0,
-      backgroundColor: Colors.white,
-      centerTitle: false,
-      leading: IconButton(
-        onPressed: () {
-          Navigator.pop(context);
-        },
-        icon: const Icon(
-          Icons.arrow_back_ios_outlined,
-          color: Colors.black,
-          size: 24.0,
-        ),
       ),
     );
   }

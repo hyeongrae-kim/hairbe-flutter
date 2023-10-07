@@ -4,18 +4,18 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
+import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
-import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
-import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
-import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../common/const/colors.dart';
 import '../component/image_generating_dialog.dart';
@@ -60,27 +60,9 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
     final String? appDirPath = ref.watch(appDirPathProvider);
 
     return DefaultLayout(
-      appbar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        title: const Text(
-          'AI 헤어 스타일 체험',
-          style: TextStyle(
-            fontSize: 17.0,
-            fontWeight: FontWeight.w500,
-            color: Colors.black,
-          ),
-        ),
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(
-            Icons.arrow_back_ios_outlined,
-            color: Colors.black,
-          ),
-        ),
+      appbar: defaultAppBar(
+        context: context,
+        title: 'AI 헤어 스타일 체험',
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -102,13 +84,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                         File beforeImg = File('$imgPath/${imgName}_cannyImg.png');
                         if (imgName != null && beforeImg.existsSync() && (updated != null && updated)) {
                           if (context.mounted) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return const EditResultScreen();
-                                },
-                              ),
-                            );
+                            context.push('/edit_result');
                           }
                         } else {
                           String? imgName = pref.getString('image_name');
@@ -117,6 +93,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                           if (imgName != null) pref.remove('image_name');
                           if (updated != null) pref.remove('image_updated');
                           if (part != null) pref.remove('part');
+                          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
                         }
                       }
                     },
@@ -241,7 +218,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                     DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
                     AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
                     int androidVersion = int.parse(androidInfo.version.release);
-                    if(androidVersion<13){
+                    if (androidVersion < 13) {
                       moveCropPage(picker);
                       return;
                     }
@@ -281,39 +258,20 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
   }
 
   void moveCropPage(ImagePicker picker) async {
-    try{
+    try {
       final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-      if (image != null) {
-        File imgFile = File(image.path);
-        if(context.mounted){
-          Navigator.of(context).pop();
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) {
-                return ImageCropScreen(
-                  imgFile: imgFile,
-                );
-              },
-            ),
-          );
-        }
-      } else{
-        return;
+      if (image != null && context.mounted) {
+        context.pop();
+        context.push(Uri(path: '/image_crop', queryParameters: {'image_path': image.path}).toString());
       }
-    } catch(e){
-      if(context.mounted) showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+    } catch (e) {
+      if (context.mounted) showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
     }
   }
 
   void moveCameraPage(BuildContext context) {
-    Navigator.of(context).pop();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) {
-          return const CameraScreen(isEditorCamera: true);
-        },
-      ),
-    );
+    context.pop();
+    context.push('/camera/$CAMERA_TYPE_EDITOR');
   }
 }
 
@@ -445,22 +403,6 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class EditorCard extends StatelessWidget {
-  const EditorCard({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: MediaQuery.of(context).size.width,
-      height: 300.0,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22.0),
-        color: DARK_GREY,
       ),
     );
   }

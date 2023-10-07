@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:app_settings/app_settings.dart';
+import 'package:go_router/go_router.dart';
 
 import '../const/colors.dart';
 
@@ -37,7 +38,7 @@ void showPermissionDialog(BuildContext context, String purpose) {
                     Expanded(
                       child: GestureDetector(
                         onTap: () {
-                          Navigator.pop(context);
+                          context.pop();
                         },
                         child: Container(
                           decoration: const BoxDecoration(
