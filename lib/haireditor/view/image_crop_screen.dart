@@ -1,16 +1,16 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
-import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
-import 'package:image/image.dart' as img;
+import 'package:native_image_cropper/native_image_cropper.dart';
 
 import '../component/image_crop_grid_painter.dart';
 
@@ -182,7 +182,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                         children: [
                           IconButton(
                             onPressed: () {
-                              if(loading){
+                              if (loading) {
                                 return;
                               }
                               context.pop();
@@ -203,41 +203,31 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                           ),
                           IconButton(
                             onPressed: () async {
-                              if(loading){
+                              if (loading) {
                                 return;
                               }
                               setState(() {
                                 loading = true;
                               });
-                              try{
-                                img.Image? cropImg = img.decodeImage(File(widget.imgFilePath).readAsBytesSync());
-                                if (cropImg == null) {
-                                  showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
-                                  setState(() {
-                                    loading = false;
-                                  });
-                                  return;
-                                }
-
-                                cropImg = img.copyCrop(
-                                  cropImg,
+                              try {
+                                final cropImgRawData = await NativeImageCropper.cropRect(
+                                  bytes: File(widget.imgFilePath).readAsBytesSync(),
                                   x: cropPosX ~/ imgRatio,
                                   y: cropPosY ~/ imgRatio,
                                   width: cropSize ~/ imgRatio,
                                   height: cropSize ~/ imgRatio,
                                 );
-                                // cropImg = img.copyResize(cropImg, width: IMG_RESIZE_SIZE, height: IMG_RESIZE_SIZE);
-                                Uint8List cropImgRawData = img.encodePng(cropImg);
                                 ref.read(cropImageProvider.notifier).update((state) => cropImgRawData);
 
                                 if (context.mounted) {
                                   context.push('/hair_editor');
                                 }
+
                                 setState(() {
                                   loading = false;
                                 });
-                              } catch(e){
-                                showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+                              } catch (e) {
+                                showErrorDialog(context, '이미지 자르기를 실패하였습니다.');
                                 setState(() {
                                   loading = false;
                                 });
@@ -258,11 +248,11 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                 ],
               ),
             ),
-            if(!loadingImg && loading)
+            if (!loadingImg && loading)
               Container(
                 color: Colors.black.withOpacity(0.5),
                 child: const Center(
-                  child: CircularProgressIndicator(),
+                  child: CircularProgressIndicator(color: Colors.white,),
                 ),
               ),
           ],

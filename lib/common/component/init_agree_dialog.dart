@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
-import 'package:hairbe_front/common/view/private_agreement_screen.dart';
-import 'package:hairbe_front/common/view/root_tab.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 

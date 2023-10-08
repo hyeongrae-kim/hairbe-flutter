@@ -48,7 +48,6 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
 
   checkUserState() async {
     try {
-      // await storage.delete(key: 'name');
       String? name = await storage.read(key: "name");
 
       if (name == null) {
@@ -58,6 +57,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       }
 
       final resp = await repository.getUserExistence(name);
+      print(resp.data);
 
       if (resp.data == null || resp.success==false) {
         state = ModelError(message: 'Login Error');
@@ -79,6 +79,8 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       if(beforeToken==null || beforeToken!=newToken){
         UserFCMUpdateModel fcmUpdate = UserFCMUpdateModel(username: name, newToken: newToken, beforeToken: beforeToken ?? "");
         final successUpdate = await repository.updateUserFCMToken(userFCMUpdateModel: fcmUpdate);
+
+
         if(successUpdate.success==false || successUpdate.data==null || successUpdate.data==false){
           state = ModelError(message: 'FCM 토큰 업데이트 과정에서\n 에러가 발생하였습니다.');
           return;

@@ -24,8 +24,6 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<String?> redirectLogic(BuildContext context, GoRouterState state) async {
-    print(state.fullPath);
-    print(state.fullPath.toString() == '/splash');
     if (state.fullPath.toString() == '/splash') {
       RemoteConfigModel? remoteConfig = ref.read(remoteConfigProvider);
       if (remoteConfig == null) {
