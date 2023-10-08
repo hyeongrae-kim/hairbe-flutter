@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
@@ -7,7 +8,6 @@ import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
 import 'package:hairbe_front/faceshape/utills/render_style_name.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/faceshape/view/hairpick_detail_screen.dart';
-import 'package:hairbe_front/user/view/reservation_screen.dart';
 
 class RenderStyleOne extends StatelessWidget {
   final List<SelectedStyleModel> hairPickDetails;
@@ -473,7 +473,7 @@ class RenderAvoidStyleButtons extends StatelessWidget {
         GestureDetector(
           onTap: () {
             logButtonClick('CheckHairOverlayImageButton');
-            Navigator.of(context).pushNamed('/editor');
+            context.push('/editor');
           },
           child: const ReportButton(
             isMainButton: false,

@@ -1,0 +1,68 @@
+import 'dart:io';
+
+import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:flutter/services.dart';
+import 'package:yaml/yaml.dart';
+
+import '../const/default_values.dart';
+
+
+/// Server 점검 및 App version 확인
+Future<(bool?, String)> checkRemoteConfig() async {
+  final remoteConfig = FirebaseRemoteConfig.instance;
+
+  /// 가져오기 간격을 최솟값으로 설정. 상시적으로 새로고침
+  await remoteConfig.setConfigSettings(RemoteConfigSettings(
+    fetchTimeout: const Duration(minutes: 1),
+    minimumFetchInterval: const Duration(minutes: 10),
+  ));
+
+  await remoteConfig.fetchAndActivate();
+
+  String minAppVersion = Platform.isAndroid ? remoteConfig.getString('min_version') :  remoteConfig.getString('ios_min_version');
+  String latestAppVersion = Platform.isAndroid ? remoteConfig.getString('latest_version') : remoteConfig.getString('ios_latest_version');
+  String serverRepairMessage = remoteConfig.getString('server_repair');
+
+
+  if (serverRepairMessage != SERVER_SAFE_MSG) {
+    return (null, serverRepairMessage);
+  }
+
+  final majorMin = int.parse(minAppVersion[0]);
+  final minorMin = int.parse(minAppVersion[2]);
+  final patchMin = int.parse(minAppVersion[4]);
+
+  final majorLatest = int.parse(latestAppVersion[0]);
+  final minorLatest = int.parse(latestAppVersion[2]);
+  // final thirdLatest = int.parse(latestAppVersion[4]);
+
+  String currentVersion = '';
+  try {
+    var yamlValue = await rootBundle.loadString("pubspec.yaml");
+    var yaml = loadYaml(yamlValue);
+    currentVersion = yaml['version'];
+  } catch (e) {
+    return (null, SERVER_SAFE_MSG);
+  }
+
+  if (currentVersion.isEmpty) {
+    return (null, SERVER_SAFE_MSG);
+  }
+
+  final majorCur = int.parse(currentVersion[0]);
+  final minorCur = int.parse(currentVersion[2]);
+  final patchCur = int.parse(currentVersion[4]);
+
+  /// Force Update 알고리즘
+  /// minAppVersion보다 낮으면 무조건 force Update
+  /// latestsAppVersion은 x.y.z에서 y부터 다르면 업데이트 알림창 띄우기. z가 달라지는 것은 알림창 띄우지 않음.
+  if (majorMin > majorCur || (majorMin >= majorCur && minorMin > minorCur) || (majorMin >= majorCur && minorMin >= minorCur && patchMin > patchCur)) {
+    /// Force Update
+    return (true, SERVER_SAFE_MSG);
+  } else if (majorLatest > majorCur || (majorLatest >= majorCur && minorLatest > minorCur)) {
+    /// Update
+    return (false, SERVER_SAFE_MSG);
+  }
+
+  return (null, SERVER_SAFE_MSG);
+}

@@ -18,12 +18,13 @@ import 'package:hairbe_front/faceshape/provider/face_analysis_provider.dart';
 import 'package:hairbe_front/faceshape/provider/report_provider.dart';
 import 'package:hairbe_front/faceshape/view/hairpick_screen.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:go_router/go_router.dart';
 
 class AnalysisReportScreen extends ConsumerWidget {
-  final bool isCreateReport;
+  final String? reportType;
 
   const AnalysisReportScreen({
-    required this.isCreateReport,
+    this.reportType,
     Key? key,
   }) : super(key: key);
 
@@ -35,7 +36,7 @@ class AnalysisReportScreen extends ConsumerWidget {
     final face = ref.watch(faceAnalysisProvider);
 
     /// report create 시 face photo 분석 후 report가 검사되어야함
-    if (isCreateReport) {
+    if (reportType=='init_report') {
       if (face is ModelError) {
         return ErrorScreen(
           errorText: face.message,
@@ -137,7 +138,7 @@ class AnalysisReportScreen extends ConsumerWidget {
                 renderMainImage(faceShapeReport.imgUrl),
                 RenderFaceShapeReport(
                   faceShapeReport: faceShapeReport,
-                  isCreateReport: isCreateReport,
+                  reportType: reportType,
                   faceAnalysisId: faceAnalysisId,
                   webLink: webLink,
                 ),
@@ -184,18 +185,17 @@ class AnalysisReportScreen extends ConsumerWidget {
               right: 16,
               child: GestureDetector(
                 onTap: () {
-                  if (isCreateReport == false) {
-                    Navigator.of(context).pop();
+                  if (reportType != 'init_report') {
+                    context.pop();
                   } else {
-                    // Navigator.popUntil(
-                    //   context,
-                    //       (route) => route.isFirst,
-                    // );
-                    Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                            builder: (BuildContext context) => const RootTab(isForceUpdate: null,)),
-                        (route) => false);
+                    while(context.canPop()){
+                      context.pop();
+                    }
+                    // Navigator.pushAndRemoveUntil(
+                    //     context,
+                    //     MaterialPageRoute(
+                    //         builder: (BuildContext context) => const RootTab(isForceUpdate: null,)),
+                    //     (route) => false);
                   }
                 },
                 child: Container(
@@ -237,13 +237,13 @@ class AnalysisReportScreen extends ConsumerWidget {
 
 class RenderFaceShapeReport extends ConsumerWidget {
   final FaceShapeReportModel faceShapeReport;
-  final bool isCreateReport;
+  final String? reportType;
   final int faceAnalysisId;
   final String webLink;
 
   const RenderFaceShapeReport({
     required this.faceShapeReport,
-    required this.isCreateReport,
+    this.reportType,
     required this.faceAnalysisId,
     required this.webLink,
     Key? key,
@@ -280,10 +280,8 @@ class RenderFaceShapeReport extends ConsumerWidget {
           GestureDetector(
             onTap: () {
               logButtonClick('FaceAnalysisPhotoButton');
-              if (isCreateReport == false) {
-                ref
-                    .read(faceAnalysisProvider.notifier)
-                    .getFaceAnalysisPhoto(faceAnalysisId);
+              if (reportType != 'init_report') {
+                ref.read(faceAnalysisProvider.notifier).getFaceAnalysisPhoto(faceAnalysisId);
               }
               showDialog(
                 context: context,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -5,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/init_agree_dialog.dart';
-import 'package:hairbe_front/common/component/update_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
@@ -21,13 +22,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../haireditor/provider/hair_editor_state_provider.dart';
 import '../../haireditor/utills/check_editor_state.dart';
-import '../../haireditor/view/edit_result_screen.dart';
 
 class RootTab extends ConsumerStatefulWidget {
-  final bool? isForceUpdate;
 
   const RootTab({
-    required this.isForceUpdate,
     Key? key,
   }) : super(key: key);
 
@@ -36,18 +34,25 @@ class RootTab extends ConsumerStatefulWidget {
 }
 
 class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStateMixin {
+  final firstBuildCompleter = Completer<void>();
   late TabController controller;
   int index = 0;
 
   Future<void> setupInteractedMessage() async {
-    /// Android & IOS 포그라운드 상태에서 메시지 핸들링
+    /// Foreground 상태에서 FCM 처리
     FirebaseMessaging.onMessage.listen(
       (RemoteMessage message) async {
         _handleForegroundMessage(message);
       },
     );
 
-    /// FCM message 눌렀을 때 처리
+    /// Terminate 상태에서 Notification 작용 처리하기
+    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      _movePage(initialMessage);
+    }
+
+    /// Background 상태에서 Notification 작용 처리하기
     FirebaseMessaging.onMessageOpenedApp.listen(_movePage);
   }
 
@@ -60,12 +65,15 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       bool? updated = pref.getBool('image_updated');
 
       if (updated != null && updated) {
-        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
         // Wrap Navigator with SchedulerBinding to wait for rendering state before navigating
         SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted && ModalRoute.of(context)?.settings.name != '/edit_result'){
-            Navigator.of(context).pushNamed('/edit_result');
+          for(final match in GoRouter.of(context).routerDelegate.currentConfiguration.matches){
+            if(match.matchedLocation.toString()=='/edit_result'){
+              return;
+            }
           }
+          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+          context.push('/edit_result');
         });
       }
     }
@@ -163,7 +171,8 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     storageInit();
 
     /// FCM Message control 초기화
-    setupInteractedMessage();
+    firstBuildCompleter.future.then((_) => setupInteractedMessage());
+    // setupInteractedMessage();
 
     /// Tab bar 컨트롤러 초기화
     controller = TabController(
@@ -181,17 +190,14 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    if (widget.isForceUpdate != null) {
-      return UpdateDialog(isForceUpdate: widget.isForceUpdate!);
-    }
-
+    if (!firstBuildCompleter.isCompleted) firstBuildCompleter.complete();
     final resp = ref.watch(userProvider);
 
     if (resp is ModelLoading) {
       return const DefaultLayout(
         backgroundColor: PRIMARY_BLUE,
         child: Center(
-          child: CircularProgressIndicator(),
+          child: CircularProgressIndicator(color: Colors.white,),
         ),
       );
     } else if (resp is ModelError) {

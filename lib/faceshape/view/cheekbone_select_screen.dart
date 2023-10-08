@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
@@ -63,13 +64,7 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
                   GestureDetector(
                     onTap: (){
                       ref.read(faceFromUserProvider.notifier).changeCheek(false);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return const ChinSelectScreen();
-                          },
-                        ),
-                      );
+                      context.push('/chin');
                     },
                     child: renderButton(screenW, '아니오', Icons.close_rounded, PRIMARY_RED),
                   ),
@@ -77,13 +72,7 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
                   GestureDetector(
                     onTap: (){
                       ref.read(faceFromUserProvider.notifier).changeCheek(true);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return const ChinSelectScreen();
-                          },
-                        ),
-                      );
+                      context.push('/chin');
                     },
                     child: renderButton(screenW, '예', Icons.check_rounded, PRIMARY_BLUE),
                   ),
@@ -141,7 +130,7 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
       ),
       leading: IconButton(
         onPressed: () {
-          Navigator.pop(context);
+          context.pop();
         },
         icon: const Icon(
           Icons.arrow_back_ios_outlined,

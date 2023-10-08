@@ -57,6 +57,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       }
 
       final resp = await repository.getUserExistence(name);
+      print(resp.data);
 
       if (resp.data == null || resp.success==false) {
         state = ModelError(message: 'Login Error');
@@ -78,6 +79,8 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       if(beforeToken==null || beforeToken!=newToken){
         UserFCMUpdateModel fcmUpdate = UserFCMUpdateModel(username: name, newToken: newToken, beforeToken: beforeToken ?? "");
         final successUpdate = await repository.updateUserFCMToken(userFCMUpdateModel: fcmUpdate);
+
+
         if(successUpdate.success==false || successUpdate.data==null || successUpdate.data==false){
           state = ModelError(message: 'FCM 토큰 업데이트 과정에서\n 에러가 발생하였습니다.');
           return;
@@ -98,9 +101,8 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
   }
 
   /// 신규 유저시 Init Dialog에서 사용
-  getUserName() async {
+  Future<void> getUserName() async {
     String? fcmToken = await FirebaseMessaging.instance.getToken();
-
     try {
       if (userCreateData.privacyPolicyAgreementRequest.privacyPolicyConsent ==
           false) {
