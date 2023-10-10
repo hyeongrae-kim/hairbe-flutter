@@ -1,13 +1,8 @@
 import 'dart:io';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/view/error_screen.dart';
-
-import '../haireditor/model/hair_editor_request_files_model.dart';
 import '../haireditor/provider/hair_editor_provider.dart';
 
 class ImageTest extends ConsumerStatefulWidget {
@@ -23,45 +18,23 @@ class _ImageTestState extends ConsumerState<ImageTest> {
   @override
   void initState() {
     super.initState();
-    // FirebaseMessaging.onMessage.listen(
-    //       (RemoteMessage message) async {
-    //     RemoteNotification? notification = message.notification;
-    //
-    //     if (notification != null) {
-    //       FlutterLocalNotificationsPlugin().show(
-    //         notification.hashCode,
-    //         notification.title,
-    //         notification.body,
-    //         const NotificationDetails(
-    //           android: AndroidNotificationDetails(
-    //             'high_importance_channel',
-    //             'high_importance_notification',
-    //             importance: Importance.max,
-    //           ),
-    //           iOS: DarwinNotificationDetails(
-    //           ),
-    //         ),
-    //       );
-    //       setState(() {
-    //         // messageString = message.notification!.body!;
-    //         // print("Foreground 메시지 수신: $messageString");
-    //       });
-    //     }
-    //   },
-    // );
   }
 
   @override
   Widget build(BuildContext context) {
-    HairEditorRequestFilesModel? hairEditerRequestModel = ref.watch(hairEditorRequestFilesProvider);
+    final requestFiles = ref.watch(hairEditorRequestFilesProvider);
 
-    if(hairEditerRequestModel==null){
-      return ErrorScreen(errorText: 'asdf');
+    if (requestFiles == null) {
+      return const DefaultLayout(
+        child: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
-    File mask = hairEditerRequestModel.maskImg;
-    File canny = hairEditerRequestModel.cannyImg;
-    File original = hairEditerRequestModel.originalImg;
+    File mask = requestFiles.maskImg;
+    File canny = requestFiles.cannyImg;
+    File original = requestFiles.originalImg;
 
     return DefaultLayout(
       appbar: AppBar(),
@@ -78,7 +51,7 @@ class _ImageTestState extends ConsumerState<ImageTest> {
                 img = 1;
               });
             },
-            child: Text('mask'),
+            child: const Text('mask'),
           ),
           TextButton(
             onPressed: () {
@@ -86,7 +59,7 @@ class _ImageTestState extends ConsumerState<ImageTest> {
                 img = 2;
               });
             },
-            child: Text('canny'),
+            child: const Text('canny'),
           ),
           TextButton(
             onPressed: () {
@@ -94,7 +67,7 @@ class _ImageTestState extends ConsumerState<ImageTest> {
                 img = 3;
               });
             },
-            child: Text('original'),
+            child: const Text('original'),
           ),
         ],
       ),

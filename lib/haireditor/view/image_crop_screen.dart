@@ -11,6 +11,7 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
 import 'package:native_image_cropper/native_image_cropper.dart';
+import 'package:image/image.dart' as img;
 
 import '../component/image_crop_grid_painter.dart';
 
@@ -106,6 +107,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
     double newWidth = screenW - 48;
     double ratio = newWidth / originImgWidth;
     double newHeight = originImgHeight * (ratio);
+
 
     if (newHeight > maxHeight - 20) {
       newHeight = maxHeight - 20;
@@ -210,8 +212,21 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                 loading = true;
                               });
                               try {
+                                /// 이미지 타입 에러 방지
+                                Uint8List bytes = File(widget.imgFilePath).readAsBytesSync();
+                                img.Image? beforeImg = img.decodeImage(bytes);
+                                if(beforeImg==null){
+                                  showErrorDialog(context, '이미지 자르기를 실패하였습니다.');
+                                  setState(() {
+                                    loading = false;
+                                  });
+                                  return;
+                                }
+                                bytes = img.encodeJpg(beforeImg);
+
+                                /// 이미지 크롭
                                 final cropImgRawData = await NativeImageCropper.cropRect(
-                                  bytes: File(widget.imgFilePath).readAsBytesSync(),
+                                  bytes: bytes,
                                   x: cropPosX ~/ imgRatio,
                                   y: cropPosY ~/ imgRatio,
                                   width: cropSize ~/ imgRatio,
@@ -222,7 +237,6 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                 if (context.mounted) {
                                   context.push('/hair_editor');
                                 }
-
                                 setState(() {
                                   loading = false;
                                 });

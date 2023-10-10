@@ -57,7 +57,6 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       }
 
       final resp = await repository.getUserExistence(name);
-      print(resp.data);
 
       if (resp.data == null || resp.success==false) {
         state = ModelError(message: 'Login Error');

@@ -79,19 +79,19 @@ import 'package:image/image.dart' as img;
 
   /// 앞머리 부분 흰색으로 칠하기
   for (var x = 0; x < diffusionImage.width; x++) {
-    var by = 0;
-    var ey = 0;
+    // var by = 0;
+    // var ey = 0;
     for (var y = 0; y < diffusionImage.height; y++) {
       final pixel = diffusionImage.getPixel(x, y);
       if (diffusionImage.getColor(0, 0, 0) != pixel.clone()) {
-        by == 0 ? by = y : ey = y;
+        diffusionImage.setPixelRgb(x, y, 255, 255, 255);
       }
     }
-    if (by != ey) {
-      for (by; by <= ey; by++) {
-        diffusionImage.setPixelRgb(x, by, 255, 255, 255);
-      }
-    }
+    // if (by != ey) {
+    //   for (by; by <= ey; by++) {
+    //     diffusionImage.setPixelRgb(x, by, 255, 255, 255);
+    //   }
+    // }
   }
 
   /// 눈 점 찍기
