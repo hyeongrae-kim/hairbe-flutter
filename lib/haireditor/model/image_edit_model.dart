@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 
 class ImageEditModel {
+  final String bangImagePath;
   final img.Image bangImageMemory;
   final img.Image userImageMemory;
   final double screenW;
@@ -15,6 +16,7 @@ class ImageEditModel {
   final Offset hairImgPosition;
 
   ImageEditModel({
+    required this.bangImagePath,
     required this.bangImageMemory,
     required this.userImageMemory,
     required this.screenW,

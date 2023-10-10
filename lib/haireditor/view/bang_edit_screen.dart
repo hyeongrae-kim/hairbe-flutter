@@ -1,8 +1,11 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/default_appbar.dart';
@@ -40,6 +43,60 @@ import '../../common/const/default_values.dart';
 // var bottomRightPosY = radius*sin(bangImgAngle+initialAngle+pi) + bangImgCenter.dy+space;
 // var bottomRightPosX = radius*cos(bangImgAngle+initialAngle+pi) + bangImgCenter.dx+space;
 
+void computeImage(List<Object> message) {
+  // final stopwatch = Stopwatch()..start();
+  final String bangImgPath = message[0] as String;
+  final String originImgPath = message[1] as String;
+  final String cannyImgPath = message[2] as String;
+  final String maskImgPath = message[3] as String;
+  final double imgSize = message[4] as double;
+  final double bangImgAngle = message[5] as double;
+  final double bangImgWidth = message[6] as double;
+  final double bangImgHeight = message[7] as double;
+  final double bangImgOriginWidth = message[8] as double;
+  final double bangImgOriginHeight = message[9] as double;
+  final double bangImgPositionX = message[10] as double;
+  final double bangImgPositionY = message[11] as double;
+  final List<List<(int, int)>> eyes = message[12] as List<List<(int, int)>>;
+  final SendPort sendPort = message[13] as SendPort;
+
+  final File selectedImgFile = File(bangImgPath);
+  final Uint8List bangImgBytes = selectedImgFile.readAsBytesSync();
+  final Uint8List userImgBytes = File(originImgPath).readAsBytesSync();
+
+  img.Image? bangImageMemory = img.decodeImage(bangImgBytes);
+  img.Image? userImageMemory = img.decodeImage(userImgBytes);
+  if (bangImageMemory == null || userImageMemory == null) {
+    sendPort.send(false);
+    return;
+  }
+
+  Uint8List originalImgRawData;
+  Uint8List cannyImgRawData;
+  Uint8List maskImgRawData;
+
+  (originalImgRawData, cannyImgRawData, maskImgRawData) = convertAiImages(
+    bangImageMemory: bangImageMemory,
+    userImageMemory: userImageMemory,
+    originUserImgWidth: userImageMemory.width,
+    originUserImgHeight: userImageMemory.height,
+    screenW: imgSize,
+    bangImgAngle: bangImgAngle,
+    bangImgWidth: bangImgWidth,
+    bangImgHeight: bangImgHeight,
+    bangImgOriginWidth: bangImgOriginWidth,
+    bangImgOriginHeight: bangImgOriginHeight,
+    bangImgPosition: Offset(bangImgPositionX, bangImgPositionY),
+    eyes: eyes,
+  );
+
+  File(cannyImgPath).writeAsBytesSync(cannyImgRawData, flush: true);
+  File(maskImgPath).writeAsBytesSync(maskImgRawData, flush: true);
+
+  // print('파일 저장 끝 ${stopwatch.elapsed}');
+  sendPort.send(true);
+}
+
 class BangEditScreen extends ConsumerStatefulWidget {
   // final Uint8List cropImgRawData;
   // final double userImageRatio;
@@ -70,7 +127,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
   double bangImgAngle = 0;
 
   /// 선택된 img file path
-  String? selectedImage;
+  String? bangImgPath;
 
   /// 선택중인 bang type idx
   int selectTypeIdx = 0;
@@ -284,9 +341,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                       bangImgRatio = (screenW / 3) / originBangImgHeight;
                                       bangImgWidth = originBangImgWidth * bangImgRatio;
                                     }
-
                                     selectImgIdx = index;
-                                    selectedImage = partImgPaths[index];
+                                    bangImgPath = partImgPaths[index];
                                     bangImgPosition = Offset(screenW / 3, screenW / 3);
                                     toggleBangImg = true;
                                   });
@@ -386,123 +442,137 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                             ),
                             TextButton(
                               onPressed: () async {
-                                if (selectedImage == null || isLoading || eyes == null) {
+                                if (bangImgPath == null || isLoading || eyes == null) {
                                   return;
                                 }
-                                logButtonClick('GeneratePhotoButton');
                                 setState(() {
                                   isLoading = true;
                                 });
+                                logButtonClick('GeneratePhotoButton');
 
-                                File selectedImgFile = File(selectedImage!);
-                                Uint8List imageBytes = await selectedImgFile.readAsBytes();
+                                /// 생성할 이미지 저장 파일 세팅
+                                final tempDir = await getTemporaryDirectory();
+                                String imgPath = '${tempDir.path}/EditorImages';
+                                String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
+                                String id = const Uuid().v4();
+                                String imgName = '${id}_$now';
+                                String originImgPath = '$imgPath/${imgName}_originImg.png';
+                                String cannyImgPath = '$imgPath/${imgName}_cannyImg.png';
+                                String maskImgPath = '$imgPath/${imgName}_maskImg.png';
 
-                                img.Image? bangImageMemory = img.decodeImage(imageBytes);
-                                img.Image? userImageMemory = img.decodeImage(cropImgRawData);
-                                if (bangImageMemory == null || userImageMemory == null) {
-                                  setState(() {
-                                    isLoading = false;
-                                  });
-                                  if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
+                                /// 이미지 압축
+                                final Uint8List userImgCompressMemory = await FlutterImageCompress.compressWithList(
+                                  cropImgRawData,
+                                  minHeight: IMG_RESIZE_SIZE,
+                                  minWidth: IMG_RESIZE_SIZE,
+                                  quality: 100,
+                                );
+                                img.Image? originImg = img.decodeImage(cropImgRawData);
+                                if(originImg==null){
                                   return;
                                 }
+                                final int originWidth = originImg.width;
 
-                                /// AI 이미지 생성위한 이미지 3장 제작
-                                Uint8List originalImgRawData;
-                                Uint8List cannyImgRawData;
-                                Uint8List maskImgRawData;
-                                (originalImgRawData, cannyImgRawData, maskImgRawData) = await convertAiImages(
-                                  bangImageMemory: bangImageMemory,
-                                  userImageMemory: userImageMemory,
-                                  originUserImgWidth: userImageMemory.width,
-                                  originUserImgHeight: userImageMemory.height,
-                                  screenW: imgSize,
-                                  bangImgAngle: bangImgAngle,
-                                  bangImgWidth: bangImgWidth,
-                                  bangImgHeight: bangImgHeight,
-                                  bangImgOriginWidth: bangImgOriginWidth,
-                                  bangImgOriginHeight: bangImgOriginHeight,
-                                  bangImgPosition: bangImgPosition,
-                                  eyes: eyes!,
-                                );
-
-                                try {
-                                  /// 파일 저장소 불러오기, 경로 및 파일이름 제작.
-                                  final tempDir = await getTemporaryDirectory();
-                                  final appDir = await getApplicationDocumentsDirectory();
-                                  final SharedPreferences prefs = await SharedPreferences.getInstance();
-                                  await prefs.reload();
-
-                                  String imgPath = '${tempDir.path}/EditorImages';
-                                  String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
-                                  String imgName = '${const Uuid().v4()}_$now';
-
-                                  String resultPath = '${appDir.path}/ResultImages/resultImg.png';
-                                  if (File(resultPath).existsSync()) {
-                                    await File(resultPath).delete();
-                                  }
-
-                                  /// AI 이미지 생성을 위한 임시파일 생성
-                                  if (Directory(imgPath).existsSync()) {
-                                    await Directory(imgPath).delete(recursive: true);
-                                  }
+                                /// AI 이미지 생성을 위한 임시파일 생성
+                                if (!Directory(imgPath).existsSync()) {
                                   await Directory(imgPath).create();
-                                  File originalImgFile = await File('$imgPath/${imgName}_originImg.png').create();
-                                  await originalImgFile.writeAsBytes(originalImgRawData, flush: true);
-                                  File cannyImgFile = await File('$imgPath/${imgName}_cannyImg.png').create();
-                                  await cannyImgFile.writeAsBytes(cannyImgRawData, flush: true);
-                                  File maskImgFile = await File('$imgPath/${imgName}_maskImg.png').create();
-                                  await maskImgFile.writeAsBytes(maskImgRawData, flush: true);
-
-                                  /// 서버 전송 전 데이터 준비
-                                  ref.read(hairEditorIdProvider.notifier).update((state) => imgName);
-                                  ref.read(hairEditorRequestFilesProvider.notifier).update(
-                                        (state) => HairEditorRequestFilesModel(
-                                          originalImg: originalImgFile,
-                                          cannyImg: cannyImgFile,
-                                          maskImg: maskImgFile,
-                                        ),
-                                      );
-                                  // 아래의 값을 ResultPage가 읽고 로딩을 띄우므로 Result 가기 전 점검
-                                  ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
-                                  await prefs.setString('image_name', imgName);
-                                  await prefs.setString('part', 'BANG');
-                                  await prefs.setBool('image_updated', false);
-                                  await prefs.setString('before_image', '$imgPath/${imgName}_cannyImg.png');
-
-                                  /// 서버 전송
-                                  await ref.read(hairEditorProvider.notifier).getEditorWaitingRank();
-                                  final resp = ref.read(hairEditorProvider);
-                                  if (resp is! Model<int?>) {
-                                    setState(() {
-                                      isLoading = false;
-                                    });
-                                    if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
-                                    return;
-                                  } else if (resp.data == null) {
-                                    setState(() {
-                                      isLoading = false;
-                                    });
-                                    if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
-                                    return;
-                                  }
-                                  int waitRank = resp.data!;
-
-                                  /// 서버 응답 로컬에 저장
-                                  await prefs.setInt('wait_rank', waitRank);
-                                  await prefs.setString('start_time', DateTime.now().toString());
-                                  setState(() {
-                                    isLoading = false;
-                                  });
-                                  if (context.mounted) {
-                                    context.push('/edit_result');
-                                  }
-                                } catch (e) {
-                                  setState(() {
-                                    isLoading = false;
-                                  });
-                                  if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
                                 }
+
+                                await File(originImgPath).create();
+                                await File(originImgPath).writeAsBytes(userImgCompressMemory, flush: true);
+                                await File(cannyImgPath).create();
+                                await File(maskImgPath).create();
+
+                                final receivePort = ReceivePort();
+                                receivePort.listen((message) {
+                                  if (message == true) {
+                                    ref.read(hairEditorIdProvider.notifier).update((state) => imgName);
+                                    ref.read(hairEditorRequestFilesProvider.notifier).update(
+                                          (state) => HairEditorRequestFilesModel(
+                                            originalImg: File(originImgPath),
+                                            cannyImg: File(cannyImgPath),
+                                            maskImg: File(maskImgPath),
+                                          ),
+                                        );
+                                    if (context.mounted) context.push('/image_test');
+                                    setState(() {
+                                      isLoading = false;
+                                    });
+                                  } else {
+                                    if (context.mounted) showErrorDialog(context, '이미지 처리 중\n에러가 발생했습니다.');
+                                  }
+                                });
+
+                                List<List<(int, int)>> eyesList = [];
+                                for (final eye in eyes!) {
+                                  List<(int, int)> tmp = [];
+                                  for (final e in eye) {
+                                    tmp.add((e.xi*IMG_RESIZE_SIZE~/originWidth, e.yi*IMG_RESIZE_SIZE~/originWidth));
+                                  }
+                                  eyesList.add(tmp);
+                                }
+
+                                List<Object> message = [
+                                  bangImgPath!,
+                                  originImgPath,
+                                  cannyImgPath,
+                                  maskImgPath,
+                                  imgSize,
+                                  bangImgAngle,
+                                  bangImgWidth,
+                                  bangImgHeight,
+                                  bangImgOriginWidth,
+                                  bangImgOriginHeight,
+                                  bangImgPosition.dx,
+                                  bangImgPosition.dy,
+                                  eyesList,
+                                  receivePort.sendPort,
+                                ];
+                                await Isolate.spawn(computeImage, message);
+
+                                // try {
+                                //   // 아래의 값을 ResultPage가 읽고 로딩을 띄우므로 Result 가기 전 점검
+                                //   ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
+                                //   await prefs.setString('image_name', imgName);
+                                //   await prefs.setString('part', 'BANG');
+                                //   await prefs.setBool('image_updated', false);
+                                //   await prefs.setString('before_image', '$imgPath/${imgName}_cannyImg.png');
+                                //
+                                //   /// 서버 전송
+                                //   await ref.read(hairEditorProvider.notifier).getEditorWaitingRank();
+                                //   final resp = ref.read(hairEditorProvider);
+                                //   if (resp is! Model<int?>) {
+                                //     setState(() {
+                                //       isLoading = false;
+                                //     });
+                                //     if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
+                                //     return;
+                                //   } else if (resp.data == null) {
+                                //     setState(() {
+                                //       isLoading = false;
+                                //     });
+                                //     if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
+                                //     return;
+                                //   }
+                                //   int waitRank = resp.data!;
+                                //
+                                //   /// 서버 응답 로컬에 저장
+                                //   await prefs.setInt('wait_rank', waitRank);
+                                //   await prefs.setString('start_time', DateTime.now().toString());
+                                //   setState(() {
+                                //     isLoading = false;
+                                //   });
+                                //   print('파일 저장 끝 ${stopwatch.elapsed}');
+                                //   if (context.mounted) {
+                                //     context.push('/edit_result');
+                                //   }
+                                // } catch (e) {
+                                //   print(e);
+                                //   setState(() {
+                                //     isLoading = false;
+                                //   });
+                                //   if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
+                                // }
                               },
                               child: const Text(
                                 '생성',
@@ -576,7 +646,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
         child: Stack(
           children: [
             Image.memory(cropImgRawData),
-            if (selectedImage != null) bangImgWidget(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
+            if (bangImgPath != null) bangImgWidget(bangImgPath!, bangImgWidth, bangImgHeight, topSpace),
           ],
         ),
       ),
@@ -638,7 +708,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                   ),
                 ),
                 child: Image.file(
-                  File(selectedImage!),
+                  File(bangImgPath!),
                   width: bangImgWidth,
                   height: bangImgHeight,
                   fit: BoxFit.fill,
@@ -653,7 +723,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                   child: GestureDetector(
                     onTap: () {
                       setState(() {
-                        selectedImage = null;
+                        bangImgPath = null;
                         selectImgIdx = -1;
                         toggleBangImg = false;
                       });

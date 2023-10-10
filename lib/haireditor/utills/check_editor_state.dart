@@ -11,6 +11,7 @@ Future<void> checkEditorState(WidgetRef ref) async {
   String? imgName = pref.getString('image_name');
   String? part = pref.getString('part');
   bool? updated = pref.getBool('image_updated');
+
   if(imgName==null || part==null || updated==null){
     /// Editor 생성 중 앱을 종료시키지 않음.
     return;

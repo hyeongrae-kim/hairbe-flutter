@@ -13,6 +13,7 @@ import 'package:hairbe_front/haireditor/view/bang_edit_screen.dart';
 import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
+import 'package:hairbe_front/test/imagetset.dart';
 import 'package:hairbe_front/user/view/review_event_screen.dart';
 import 'package:hairbe_front/user/view/user_face_history_screen.dart';
 
@@ -124,6 +125,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/error',
         builder: (context, state) => ErrorScreen(errorText: state.uri.queryParameters['error_text']),
+      ),
+      GoRoute(
+        path: '/image_test',
+        builder: (context, state) => const ImageTest(),
       ),
     ],
   );
