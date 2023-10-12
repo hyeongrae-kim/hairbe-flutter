@@ -8,12 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
-import 'package:hairbe_front/common/component/skeleton_widget.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
 import 'package:hairbe_front/haireditor/component/save_complete_dialog.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/utills/check_editor_state.dart';
 import 'package:hairbe_front/haireditor/utills/editor_prefs_clear.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
@@ -25,7 +25,10 @@ import '../../common/const/colors.dart';
 import '../provider/hair_editor_state_provider.dart';
 
 class EditResultScreen extends ConsumerWidget {
+  final String? beforeImgPath;
+
   const EditResultScreen({
+    this.beforeImgPath,
     Key? key,
   }) : super(key: key);
 
@@ -38,11 +41,16 @@ class EditResultScreen extends ConsumerWidget {
     final spaces = MediaQuery.of(context).padding.top + MediaQuery.of(context).padding.bottom + AppBar().preferredSize.height;
     final bottomH = screenH - (screenW + spaces);
 
+    final appDirPath = ref.read(appDirPathProvider);
+    final resultImgPath = '${appDirPath!}/ResultImages/resultImg.png';
+
+    final waitRank = ref.watch(hairEditorWaitRankProvider);
+
     final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
 
     return WillPopScope(
       onWillPop: () async {
-        if (hairEditorState == HairEditorState.loading) {
+        if (hairEditorState==HairEditorState.loading) {
           return false;
         } else {
           ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
@@ -60,8 +68,17 @@ class EditResultScreen extends ConsumerWidget {
             children: [
               Stack(
                 children: [
-                  const _ResultImage(),
-                  if (hairEditorState != HairEditorState.complete) const _CustomLoadingIndicator(),
+                  if(beforeImgPath!=null)
+                    _ResultImage(beforeImgPath: beforeImgPath!,),
+                  if(beforeImgPath==null)
+                    SizedBox(
+                      width: screenW,
+                      child: Image.file(
+                        File(resultImgPath),
+                        fit: BoxFit.fitWidth,
+                      ),
+                    ),
+                  if (waitRank!=null) const _CustomLoadingIndicator(),
                 ],
               ),
               SizedBox(
@@ -200,36 +217,28 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
   }
 
   void setPercentage() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.reload();
-    int? waitRank = prefs.getInt('wait_rank');
-    String? startTimeTmp = prefs.getString('start_time');
-    if (waitRank == null || startTimeTmp == null) {
-      /// Todo error
+    int? waitRank = ref.read(hairEditorWaitRankProvider);
+    if (waitRank == null) {
       return;
     }
 
     final int time = 4 + 4 * waitRank;
     final intervalTime = time * 1000 / 100;
-    final startTime = DateTime.parse(startTimeTmp);
-    final currentTime = DateTime.now();
-    final diff = currentTime.difference(startTime).inMilliseconds;
-    if (diff > 0) {
-      setState(() {
-        percentage = diff ~/ intervalTime >= 100 ? 99 : diff ~/ intervalTime;
-      });
-    }
 
     if (percentage != 100) {
       _timer = Timer.periodic(
         Duration(milliseconds: intervalTime.toInt()),
         (timer) {
           setState(() {
-            if (percentage < 100) {
-              if (percentage == 99 && ref.read(hairEditorStateProvider) != HairEditorState.complete) {
-                return;
-              } else {
-                percentage += 1;
+            if(ref.read(hairEditorStateProvider) == HairEditorState.complete){
+              percentage = 100;
+            } else{
+              if(percentage < 100){
+                if (percentage == 99 && ref.read(hairEditorStateProvider) != HairEditorState.complete) {
+                  return;
+                } else{
+                  percentage += 1;
+                }
               }
             }
           });
@@ -240,7 +249,10 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
 }
 
 class _ResultImage extends ConsumerStatefulWidget {
+  final String beforeImgPath;
+
   const _ResultImage({
+    required this.beforeImgPath,
     Key? key,
   }) : super(key: key);
 
@@ -311,14 +323,6 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
 
   @override
   Widget build(BuildContext context) {
-    SharedPreferences? prefs = ref.read(prefProvider);
-    String beforeImgPath = 'none';
-    if (prefs != null) {
-      String? tmp = prefs.getString('before_image');
-      if (tmp != null) {
-        beforeImgPath = tmp;
-      }
-    }
     final screenW = MediaQuery.of(context).size.width;
     final hairEditorState = ref.watch(hairEditorStateProvider);
     final appDirPath = ref.read(appDirPathProvider);
@@ -331,7 +335,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
 
     return Stack(
       children: [
-        renderBeforeImage(screenW, beforeImgPath),
+        renderBeforeImage(screenW, widget.beforeImgPath),
         AnimatedOpacity(
           opacity: hairEditorState != HairEditorState.complete ? 0.0 : 1.0,
           duration: const Duration(milliseconds: 1500),
@@ -352,9 +356,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   }
 
   Widget renderBeforeImage(double screenW, String beforeImgPath) {
-    if (beforeImgPath == 'none' || !File(beforeImgPath).existsSync()) {
-      return SkeletonWidget(width: screenW, height: screenW, radius: 0);
-    } else if (beforeImgPath == 'error') {
+    if (!File(beforeImgPath).existsSync()) {
       return Container(
         width: screenW,
         height: screenW,
@@ -487,9 +489,6 @@ class _ButtonsState extends ConsumerState<_Buttons> {
   Future<void> savePhoto(String appDirPath) async {
     Uint8List imageBytes = File('$appDirPath/ResultImages/resultImg.png').readAsBytesSync();
     final result = await ImageGallerySaver.saveImage(imageBytes, quality: 100);
-    // final result = await ImageGallerySaver.saveFile(
-    //   '$appDirPath/ResultImages/resultImg.png',
-    // );
     if (context.mounted) showSaveCompleteDialog(context, result['isSuccess']);
   }
 }

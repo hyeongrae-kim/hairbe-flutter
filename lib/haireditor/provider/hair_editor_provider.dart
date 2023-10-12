@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
@@ -11,9 +12,10 @@ import 'package:hairbe_front/common/dio/dio.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
-import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/repository/hair_editor_repository.dart';
 import 'package:hairbe_front/haireditor/repository/hair_editor_s3_repository.dart';
@@ -34,6 +36,8 @@ final hairEditorProvider = StateNotifierProvider((ref) {
   final repository = ref.watch(hairEditorRepositoryProvider);
   final s3Repository = ref.watch(hairEditorS3RepositoryProvider);
   final imageEditorValues = ref.watch(imageEditProvider);
+  // final hairEditorRequestFiles = ref.watch(hairEditorRequestFilesProvider);
+  // final hairEditorId = ref.watch(hairEditorIdProvider);
   final storage = ref.watch(secureStorageProvider);
   final dio = ref.watch(dioProvider);
   final notifier = HairEditorStateNotifier(
@@ -66,7 +70,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   }) : super(ModelLoading());
 
   static void computeImage(List<Object> message) {
-    // final stopwatch = Stopwatch()..start();
     final String bangImgPath = message[0] as String;
     final String originImgPath = message[1] as String;
     final String cannyImgPath = message[2] as String;
@@ -115,7 +118,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     File(cannyImgPath).writeAsBytesSync(cannyImgRawData, flush: true);
     File(maskImgPath).writeAsBytesSync(maskImgRawData, flush: true);
 
-    // print('파일 저장 끝 ${stopwatch.elapsed}');
     sendPort.send(true);
   }
 
@@ -131,6 +133,9 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       /// Editor 상태 이미지 처리중으로 변경
       ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
 
+      /// Isolate 완료 알려줄 Completer
+      final completer = Completer<void>();
+
       /// 생성할 이미지 저장 파일 세팅
       final tempDir = await getTemporaryDirectory();
       String imgPath = '${tempDir.path}/EditorImages';
@@ -140,6 +145,8 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       String originImgPath = '$imgPath/${imgName}_originImg.png';
       String cannyImgPath = '$imgPath/${imgName}_cannyImg.png';
       String maskImgPath = '$imgPath/${imgName}_maskImg.png';
+
+      ref.read(hairEditorIdProvider.notifier).update((state) => imgName);
 
       if (!Directory(imgPath).existsSync()) {
         await Directory(imgPath).create();
@@ -161,21 +168,19 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
 
       /// 이미지 처리 isolate 전달 위해 포트 생성
       final receivePort = ReceivePort();
-      receivePort.listen((message) {
+      Isolate? isolate;
+      receivePort.listen((message) async {
         if (message == true) {
-          // ref.read(hairEditorRequestFilesProvider.notifier).update((state) => HairEditorRequestFilesModel(
-          //       originalImg: File(originImgPath),
-          //       cannyImg: File(cannyImgPath),
-          //       maskImg: File(maskImgPath),
-          //     ));
-          // return;
-          getEditorWaitingRank(
+          await getEditorWaitingRank(
+            id: id,
+            imgPath: imgPath,
             originalImg: File(originImgPath),
             cannyImg: File(cannyImgPath),
             maskImg: File(maskImgPath),
-            id: id,
-            imgPath: imgPath,
           );
+          completer.complete();
+          receivePort.close();
+          isolate?.kill();
         } else {
           state = ModelError(message: errorMsg);
         }
@@ -198,19 +203,19 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         eyesList,
         receivePort.sendPort,
       ];
-      await Isolate.spawn(computeImage, message);
+      isolate = await Isolate.spawn(computeImage, message);
+      await completer.future;
     } catch (e) {
-      print(e);
       state = ModelError(message: errorMsg);
     }
   }
 
   Future<void> getEditorWaitingRank({
+    required String id,
+    required String imgPath,
     required File originalImg,
     required File cannyImg,
     required File maskImg,
-    required String id,
-    required String imgPath,
   }) async {
     const String errorMsg = '이미지 생성에 실패했습니다.';
     try {
@@ -279,7 +284,8 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         state = ModelError(message: errorMsg);
         return;
       } else {
-        await pref.setInt('wait_rank', hairEditorResp.data!);
+        ref.read(hairEditorWaitRankProvider.notifier).update((state) => hairEditorResp.data!);
+        // await pref.setInt('wait_rank', hairEditorResp.data!);
         state = hairEditorResp;
       }
     } catch (e) {

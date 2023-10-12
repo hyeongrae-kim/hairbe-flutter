@@ -213,16 +213,12 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                               });
                               try {
                                 /// 이미지 타입 에러 방지
+                                final cmd = img.Command()
+                                  ..decodeImageFile(widget.imgFilePath)
+                                  ..encodeJpg()
+                                  ..writeToFile(widget.imgFilePath);
+                                await cmd.executeThread();
                                 Uint8List bytes = File(widget.imgFilePath).readAsBytesSync();
-                                img.Image? beforeImg = img.decodeImage(bytes);
-                                if(beforeImg==null){
-                                  showErrorDialog(context, '이미지 자르기를 실패하였습니다.');
-                                  setState(() {
-                                    loading = false;
-                                  });
-                                  return;
-                                }
-                                bytes = img.encodeJpg(beforeImg);
 
                                 /// 이미지 크롭
                                 final cropImgRawData = await NativeImageCropper.cropRect(

@@ -74,6 +74,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
         state = ModelError(message: 'FCM 토큰값에 에러가 발생하였습니다.');
         return;
       }
+
       // 토큰이 로컬에 저장된 값과 비교했을 때 유효하지 않으면 서버에 업데이트 후 로컬에 저장
       if(beforeToken==null || beforeToken!=newToken){
         UserFCMUpdateModel fcmUpdate = UserFCMUpdateModel(username: name, newToken: newToken, beforeToken: beforeToken ?? "");
@@ -119,6 +120,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
         state = ModelError(message: 'Login Error');
         return;
       }
+      await storage.write(key: 'fcmToken', value: fcmToken);
       await storage.write(key: "name", value: resp.data);
       state = resp;
     } catch (e) {

@@ -82,7 +82,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/edit_result',
-        builder: (context, state) => const EditResultScreen(),
+        builder: (context, state) {
+          if(state.uri.queryParameters['before_img_path']==null){
+            return const EditResultScreen();
+          } else{
+            return EditResultScreen(beforeImgPath: state.uri.queryParameters['before_img_path'],);
+          }
+        },
       ),
 
       /// Report Routes

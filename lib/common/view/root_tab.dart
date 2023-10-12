@@ -191,25 +191,25 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     if (!firstBuildCompleter.isCompleted) firstBuildCompleter.complete();
-    // final resp = ref.watch(userProvider);
-    //
-    // if (resp is ModelLoading) {
-    //   return const DefaultLayout(
-    //     backgroundColor: PRIMARY_BLUE,
-    //     child: Center(
-    //       child: CircularProgressIndicator(color: Colors.white,),
-    //     ),
-    //   );
-    // } else if (resp is ModelError) {
-    //   if (resp.message == 'First Login') {
-    //     return const InitAgreeDialog();
-    //   } else {
-    //     return ErrorScreen(
-    //       errorText: resp.message,
-    //       offPageMove: true,
-    //     );
-    //   }
-    // }
+    final resp = ref.watch(userProvider);
+
+    if (resp is ModelLoading) {
+      return const DefaultLayout(
+        backgroundColor: PRIMARY_BLUE,
+        child: Center(
+          child: CircularProgressIndicator(color: Colors.white,),
+        ),
+      );
+    } else if (resp is ModelError) {
+      if (resp.message == 'First Login') {
+        return const InitAgreeDialog();
+      } else {
+        return ErrorScreen(
+          errorText: resp.message,
+          offPageMove: true,
+        );
+      }
+    }
 
     return DefaultLayout(
       appbar: renderAppBar(),

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -17,16 +16,17 @@ import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
 import 'package:hairbe_front/haireditor/model/image_edit_model.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../common/const/default_values.dart';
 
@@ -40,7 +40,6 @@ import '../../common/const/default_values.dart';
 // var bottomRightPosX = radius*cos(bangImgAngle+initialAngle+pi) + bangImgCenter.dx+space;
 
 class BangEditScreen extends ConsumerStatefulWidget {
-
   const BangEditScreen({
     Key? key,
   }) : super(key: key);
@@ -417,12 +416,27 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                       eyesList: eyes!,
                                     ));
 
-                                ref.read(hairEditorProvider.notifier).processImage();
+                                await ref.read(hairEditorProvider.notifier).processImage();
                                 setState(() {
                                   isLoading = false;
                                 });
-                                // if(context.mounted) context.push('/image_test');
-                                if(context.mounted) context.push('/edit_result');
+                                if (ref.read(hairEditorProvider) is ModelError) {
+                                  final resp = ref.read(hairEditorProvider);
+                                  resp as ModelError;
+                                  if (context.mounted) showErrorDialog(context, resp.message);
+                                } else {
+                                  final String? tempDirPath = ref.read(tempDirPathProvider);
+                                  final String? imgId = ref.read(hairEditorIdProvider);
+
+                                  if (tempDirPath == null || imgId == null) {
+                                    if (context.mounted) showErrorDialog(context, '이미지 처리 중\n에러가 발생했습니다.');
+                                    return;
+                                  }
+                                  String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
+                                  if (context.mounted) {
+                                    context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
+                                  }
+                                }
                               },
                               child: const Text(
                                 '생성',
@@ -446,10 +460,23 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
           if (isLoading)
             Container(
               color: Colors.black.withOpacity(0.5),
-              child: const Center(
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                ),
+              width: screenW,
+              child: const Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '이미지 처리 중입니다',
+                    style: TextStyle(
+                      fontSize: 15.0,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(height: 24.0),
+                  CircularProgressIndicator(
+                    color: Colors.white,
+                  ),
+                ],
               ),
             ),
           if (thumbnailImgPaths.isEmpty)
