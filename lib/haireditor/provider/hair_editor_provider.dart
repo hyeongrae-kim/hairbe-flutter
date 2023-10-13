@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -85,9 +86,15 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     final List<List<(int, int)>> eyes = message[12] as List<List<(int, int)>>;
     final SendPort sendPort = message[13] as SendPort;
 
+    final Stopwatch stopwatch = Stopwatch()..start();
+
     final File selectedImgFile = File(bangImgPath);
     final Uint8List bangImgBytes = selectedImgFile.readAsBytesSync();
     final Uint8List userImgBytes = File(originImgPath).readAsBytesSync();
+
+    Uint8List originalImgRawData;
+    Uint8List cannyImgRawData;
+    Uint8List maskImgRawData;
 
     img.Image? bangImageMemory = img.decodeImage(bangImgBytes);
     img.Image? userImageMemory = img.decodeImage(userImgBytes);
@@ -95,10 +102,19 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       sendPort.send(false);
       return;
     }
+    print('이미지 디코딩: ${stopwatch.elapsed}');
 
-    Uint8List originalImgRawData;
-    Uint8List cannyImgRawData;
-    Uint8List maskImgRawData;
+    // /// Bang Image Rotate
+    // double degree = bangImgAngle * (180 / pi);
+    // img.Image bangRotateImageMemory = img.copyRotate(bangImageMemory, angle: degree);
+    //
+    // /// image를 rotate를 하고 나면 width, height에 오차가 발생함. 이를 해결하기 위해 만듬.
+    // double ratio = userImageMemory.width / imgViewSize;
+    // double bangRotateImagePosX = bangImgWidth - bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth);
+    // double bangRotateImagePosY = bangImgHeight - bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight);
+    // double bangRotateImageWidth = (bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio;
+    // double bangRotateImageHeight = (bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio;
+
 
     (originalImgRawData, cannyImgRawData, maskImgRawData) = convertAiImages(
       bangImageMemory: bangImageMemory,
@@ -114,10 +130,12 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       bangImgPosition: Offset(bangImgPositionX, bangImgPositionY),
       eyes: eyes,
     );
+    print('이미지 제작하기: ${stopwatch.elapsed}');
 
     File(cannyImgPath).writeAsBytesSync(cannyImgRawData, flush: true);
     File(maskImgPath).writeAsBytesSync(maskImgRawData, flush: true);
 
+    print('이미지 저장: ${stopwatch.elapsed}');
     sendPort.send(true);
   }
 
@@ -146,9 +164,16 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       String cannyImgPath = '$imgPath/${imgName}_cannyImg.png';
       String maskImgPath = '$imgPath/${imgName}_maskImg.png';
 
+      ref.read(hairEditorRequestFilesProvider.notifier).update((state) => HairEditorRequestFilesModel(
+            originalImg: File(originImgPath),
+            cannyImg: File(cannyImgPath),
+            maskImg: File(maskImgPath),
+          ));
+
       ref.read(hairEditorIdProvider.notifier).update((state) => imgName);
 
       if (!Directory(imgPath).existsSync()) {
+        await Directory(imgPath).create();
         await Directory(imgPath).create();
       }
       await File(originImgPath).create();
@@ -171,6 +196,8 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       Isolate? isolate;
       receivePort.listen((message) async {
         if (message == true) {
+          final Stopwatch stopwatch = Stopwatch()..start();
+          print('대기열 받기 시작 ${stopwatch.elapsed}');
           await getEditorWaitingRank(
             id: id,
             imgPath: imgPath,
@@ -178,6 +205,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
             cannyImg: File(cannyImgPath),
             maskImg: File(maskImgPath),
           );
+          print('대기열 받기 종료 ${stopwatch.elapsed}');
           completer.complete();
           receivePort.close();
           isolate?.kill();
@@ -224,10 +252,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       await pref.setString('image_name', id);
       await pref.setString('part', 'BANG');
       await pref.setBool('image_updated', false);
-      await pref.setString('before_image', '$imgPath/${id}_cannyImg.png');
-
-      /// Editor State 변경
-      ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
 
       /// s3 upload url 주소 불러오기
       final resp = await repository.getImgUploadAuthorization(imgName: id, part: 'BANG');
@@ -285,7 +309,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         return;
       } else {
         ref.read(hairEditorWaitRankProvider.notifier).update((state) => hairEditorResp.data!);
-        // await pref.setInt('wait_rank', hairEditorResp.data!);
         state = hairEditorResp;
       }
     } catch (e) {

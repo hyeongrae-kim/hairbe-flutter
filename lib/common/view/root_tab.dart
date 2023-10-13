@@ -61,7 +61,6 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     if (message.data['type'] == 'editor') {
       final SharedPreferences pref = await SharedPreferences.getInstance();
       await pref.reload();
-      String? imgName = pref.getString('image_name');
       bool? updated = pref.getBool('image_updated');
 
       if (updated != null && updated) {

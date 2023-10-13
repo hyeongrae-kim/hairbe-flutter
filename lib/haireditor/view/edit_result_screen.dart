@@ -44,13 +44,12 @@ class EditResultScreen extends ConsumerWidget {
     final appDirPath = ref.read(appDirPathProvider);
     final resultImgPath = '${appDirPath!}/ResultImages/resultImg.png';
 
-    final waitRank = ref.watch(hairEditorWaitRankProvider);
-
+    final waitRank = ref.read(hairEditorWaitRankProvider);
     final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
 
     return WillPopScope(
       onWillPop: () async {
-        if (hairEditorState==HairEditorState.loading) {
+        if (hairEditorState == HairEditorState.loading) {
           return false;
         } else {
           ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
@@ -68,9 +67,11 @@ class EditResultScreen extends ConsumerWidget {
             children: [
               Stack(
                 children: [
-                  if(beforeImgPath!=null)
-                    _ResultImage(beforeImgPath: beforeImgPath!,),
-                  if(beforeImgPath==null)
+                  if (beforeImgPath != null)
+                    _ResultImage(
+                      beforeImgPath: beforeImgPath!,
+                    ),
+                  if (beforeImgPath == null)
                     SizedBox(
                       width: screenW,
                       child: Image.file(
@@ -78,16 +79,18 @@ class EditResultScreen extends ConsumerWidget {
                         fit: BoxFit.fitWidth,
                       ),
                     ),
-                  if (waitRank!=null) const _CustomLoadingIndicator(),
+                  if (waitRank != null && hairEditorState != HairEditorState.complete) const _CustomLoadingIndicator(),
                 ],
               ),
               SizedBox(
                 height: bottomH,
-                child: const Column(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _Buttons(),
-                  ],
+                  children: hairEditorState == HairEditorState.complete
+                      ? [
+                          const _Buttons(),
+                        ]
+                      : [],
                 ),
               ),
             ],
@@ -121,7 +124,7 @@ class EditResultScreen extends ConsumerWidget {
             editorPrefsClear();
             for (var i = length; i > 0; i--) {
               String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
-              if (routeName != '/hair_editor' && routeName!='/' && GoRouter.of(context).canPop()) {
+              if (routeName != '/hair_editor' && routeName != '/' && GoRouter.of(context).canPop()) {
                 context.pop();
               } else {
                 break;
@@ -193,6 +196,7 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
                     width: 100,
                     height: 100,
                     child: CircularProgressIndicator(
+                      color: Colors.white,
                       value: percentage / 100,
                       strokeWidth: 10,
                     ),
@@ -230,13 +234,13 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
         Duration(milliseconds: intervalTime.toInt()),
         (timer) {
           setState(() {
-            if(ref.read(hairEditorStateProvider) == HairEditorState.complete){
+            if (ref.read(hairEditorStateProvider) == HairEditorState.complete) {
               percentage = 100;
-            } else{
-              if(percentage < 100){
+            } else {
+              if (percentage < 100) {
                 if (percentage == 99 && ref.read(hairEditorStateProvider) != HairEditorState.complete) {
                   return;
-                } else{
+                } else {
                   percentage += 1;
                 }
               }
@@ -273,21 +277,13 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
 
   void checkFCMErrorState() async {
     /// 완료받아서 들어올 시 검사안함
-    if(ref.read(hairEditorStateProvider) == HairEditorState.complete){
-      return;
-    }
     SharedPreferences? pref = ref.read(prefProvider);
-    if (pref == null) {
-      return;
-    }
-    await pref.reload();
-    int? seconds = pref.getInt('wait_rank');
-    if (seconds == null) {
+    int? seconds = ref.read(hairEditorWaitRankProvider);
+    if (pref == null || seconds == null) {
       return;
     }
 
     await Future.delayed(Duration(seconds: (seconds + 1) * 4 * 2)).then((value) async {
-      SharedPreferences pref = await SharedPreferences.getInstance();
       await pref.reload();
       bool? updated = pref.getBool('image_updated');
 
@@ -297,7 +293,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
         await checkEditorState(ref);
         await pref.reload();
         bool? updated = pref.getBool('image_updated');
-        if(updated==false){
+        if (updated == false) {
           editorPrefsClear();
           if (context.mounted) showErrorDialog(context, '서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요.');
         }
@@ -315,7 +311,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      if(ref.read(hairEditorStateProvider)!=HairEditorState.complete){
+      if (ref.read(hairEditorStateProvider) != HairEditorState.complete) {
         checkEditorState(ref);
       }
     }
@@ -375,7 +371,10 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
     } else {
       return SizedBox(
         width: screenW,
-        child: Image.file(File(beforeImgPath)),
+        child: Image.file(
+          File(beforeImgPath),
+          fit: BoxFit.fitWidth,
+        ),
       );
     }
   }
@@ -398,91 +397,92 @@ class _ButtonsState extends ConsumerState<_Buttons> {
     final double screenW = MediaQuery.of(context).size.width;
     final double buttonSize = screenW / 3.5;
     final double iconSize = buttonSize / 2.5;
-    final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
 
-    return AnimatedOpacity(
-      opacity: hairEditorState == HairEditorState.loading ? 0.0 : 1.0,
-      duration: const Duration(milliseconds: 500),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          GestureDetector(
-            onTap: () {
-              String? appDirPath = ref.read(appDirPathProvider);
-              XFile file = XFile('$appDirPath/ResultImages/resultImg.png');
-              Share.shareXFiles([file]);
-            },
-            child: CircleButton(
-              buttonSize: buttonSize,
-              buttonColor: LIGHT_GREY,
-              iconSize: iconSize,
-              iconColor: Colors.black,
-              icon: Icons.link_rounded,
-              buttonName: '공유',
-              buttonNameColor: Colors.black,
-            ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        TextButton(
+          onPressed: () {
+            context.push('/image_test');
+          },
+          child: const Text('임시'),
+        ),
+        GestureDetector(
+          onTap: () {
+            String? appDirPath = ref.read(appDirPathProvider);
+            XFile file = XFile('$appDirPath/ResultImages/resultImg.png');
+            Share.shareXFiles([file]);
+          },
+          child: CircleButton(
+            buttonSize: buttonSize,
+            buttonColor: LIGHT_GREY,
+            iconSize: iconSize,
+            iconColor: Colors.black,
+            icon: Icons.link_rounded,
+            buttonName: '공유',
+            buttonNameColor: Colors.black,
           ),
-          GestureDetector(
-            onTap: () async {
-              if (clickSave) {
-                return;
-              }
-              setState(() {
-                clickSave = true;
-              });
-              String? appDirPath = ref.read(appDirPathProvider);
-              if (appDirPath == null) {
-                setState(() {
-                  clickSave = false;
-                });
-                return;
-              }
-              if (Platform.isAndroid) {
-                DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-                AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-                int androidVersion = int.parse(androidInfo.version.release);
-
-                if (androidVersion < 13) {
-                  /// 안드로이드 버전이 티라미슈 미만일 때 (<13)
-                  var checkStatus = await Permission.storage.status;
-                  if (checkStatus.isDenied) {
-                    await [Permission.storage].request();
-                    bool isStorageAccepted = await Permission.storage.isGranted;
-                    if (isStorageAccepted) {
-                      savePhoto(appDirPath);
-                    } else {
-                      if (context.mounted) showPermissionDialog(context, '사진 저장');
-                    }
-                  } else if (checkStatus.isPermanentlyDenied) {
-                    if (context.mounted) showPermissionDialog(context, '사진 저장');
-                  } else {
-                    savePhoto(appDirPath);
-                  }
-                } else {
-                  /// 안드로이드 버전이 티라미슈 이상일 때 (>=13)
-                  savePhoto(appDirPath);
-                }
-              } else {
-                /// IOS
-                savePhoto(appDirPath);
-              }
+        ),
+        GestureDetector(
+          onTap: () async {
+            if (clickSave) {
+              return;
+            }
+            setState(() {
+              clickSave = true;
+            });
+            String? appDirPath = ref.read(appDirPathProvider);
+            if (appDirPath == null) {
               setState(() {
                 clickSave = false;
               });
-            },
-            child: CircleButton(
-              buttonSize: buttonSize,
-              buttonColor: PRIMARY_BLUE,
-              iconSize: iconSize,
-              iconColor: Colors.white,
-              icon: Icons.save_alt_rounded,
-              buttonName: '저장',
-              buttonNameColor: Colors.black,
-            ),
+              return;
+            }
+            if (Platform.isAndroid) {
+              DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+              AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+              int androidVersion = int.parse(androidInfo.version.release);
+
+              if (androidVersion < 13) {
+                /// 안드로이드 버전이 티라미슈 미만일 때 (<13)
+                var checkStatus = await Permission.storage.status;
+                if (checkStatus.isDenied) {
+                  await [Permission.storage].request();
+                  bool isStorageAccepted = await Permission.storage.isGranted;
+                  if (isStorageAccepted) {
+                    savePhoto(appDirPath);
+                  } else {
+                    if (context.mounted) showPermissionDialog(context, '사진 저장');
+                  }
+                } else if (checkStatus.isPermanentlyDenied) {
+                  if (context.mounted) showPermissionDialog(context, '사진 저장');
+                } else {
+                  savePhoto(appDirPath);
+                }
+              } else {
+                /// 안드로이드 버전이 티라미슈 이상일 때 (>=13)
+                savePhoto(appDirPath);
+              }
+            } else {
+              /// IOS
+              savePhoto(appDirPath);
+            }
+            setState(() {
+              clickSave = false;
+            });
+          },
+          child: CircleButton(
+            buttonSize: buttonSize,
+            buttonColor: PRIMARY_BLUE,
+            iconSize: iconSize,
+            iconColor: Colors.white,
+            icon: Icons.save_alt_rounded,
+            buttonName: '저장',
+            buttonNameColor: Colors.black,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
