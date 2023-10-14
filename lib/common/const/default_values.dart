@@ -14,3 +14,7 @@ const OPTION_UPDATE = 'option_update';
 
 /// Face Shape Report State
 const REPORT_TYPE_INIT = 'init_report';
+
+/// AI Image process loading texts
+const IMAGE_PROCESS_FIRST_TEXT = '이미지 생성 중입니다.';
+const IMAGE_PROCESS_SECOND_TEXT = '거의 다 됐어요!';

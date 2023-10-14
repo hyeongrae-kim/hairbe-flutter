@@ -12,8 +12,10 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
+import 'package:hairbe_front/haireditor/component/progressbar.dart';
 import 'package:hairbe_front/haireditor/component/save_complete_dialog.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
+import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
 import 'package:hairbe_front/haireditor/utills/check_editor_state.dart';
 import 'package:hairbe_front/haireditor/utills/editor_prefs_clear.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
@@ -171,6 +173,7 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
     final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
+    final String processText = ref.watch(imageProcessTextProvider);
 
     if (hairEditorState == HairEditorState.complete) {
       setState(() {
@@ -187,12 +190,12 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
         color: Colors.black.withOpacity(0.5),
         child: Stack(
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Center(
-                  child: SizedBox(
+            Center(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
                     width: 100,
                     height: 100,
                     child: CircularProgressIndicator(
@@ -201,17 +204,41 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
                       strokeWidth: 10,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 15.0),
+                  Text(
+                    processText,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.0,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
             ),
             Center(
-              child: Text(
-                '${percentage.toString()}%',
-                style: const TextStyle(
-                  fontSize: 17.0,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${percentage.toString()}%',
+                    style: const TextStyle(
+                      fontSize: 17.0,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 15.0),
+                  const Text(
+                    '',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.0,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -402,12 +429,12 @@ class _ButtonsState extends ConsumerState<_Buttons> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        TextButton(
-          onPressed: () {
-            context.push('/image_test');
-          },
-          child: const Text('임시'),
-        ),
+        // TextButton(
+        //   onPressed: () {
+        //     context.push('/image_test');
+        //   },
+        //   child: const Text('임시'),
+        // ),
         GestureDetector(
           onTap: () {
             String? appDirPath = ref.read(appDirPathProvider);

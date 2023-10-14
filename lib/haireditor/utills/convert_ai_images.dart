@@ -76,12 +76,12 @@ import 'package:image/image.dart' as img;
   Uint8List cannyImgRawData;
   Uint8List maskImgRawData;
 
-  final stopwatch = Stopwatch()..start();
+  // final stopwatch = Stopwatch()..start();
 
   /// 1. Generate originalImgRawData - 기본 유저 사진
   originalImgRawData = img.encodePng(userImageMemory);
 
-  print('기본이미지 제작 완료: ${stopwatch.elapsed}');
+  // print('기본이미지 제작 완료: ${stopwatch.elapsed}');
 
   /// 2. Generate cannyImgRawData - 유저 사진 위에 앞머리 씌운 사진, margin_size = 12, storke_szie = 2 기준으로 생성
   /// calculate ratio
@@ -106,7 +106,7 @@ import 'package:image/image.dart' as img;
 
   cannyImgRawData = img.encodePng(userImageMemory);
 
-  print('마스크 이미지 제작 완료: ${stopwatch.elapsed}');
+  // print('마스크 이미지 제작 완료: ${stopwatch.elapsed}');
 
   /// 3. Generate maskImgRawData - 검은 바탕에 앞머리를 흰색으로 덮은 사진 생성. margin_size = 12, storke_szie = 2 기준으로 생성
   // double scale = 1.2;
@@ -138,7 +138,7 @@ import 'package:image/image.dart' as img;
     dstY: ((bangImgPosition.dy + (tmpPosY) / 2 + 17) * ratio).toInt(),
   );
 
-  print('캐니 이미지 1: ${stopwatch.elapsed}');
+  // print('캐니 이미지 1: ${stopwatch.elapsed}');
 
   /// 앞머리 부분 흰색으로 칠하기
   for (var x = 0; x < diffusionImage.width; x++) {
@@ -150,7 +150,7 @@ import 'package:image/image.dart' as img;
     }
   }
 
-  print('캐니 이미지 2: ${stopwatch.elapsed}');
+  // print('캐니 이미지 2: ${stopwatch.elapsed}');
 
   /// 눈 점 찍기
   for (final eye in eyes) {
@@ -173,7 +173,7 @@ import 'package:image/image.dart' as img;
       }
     }
   }
-  print('캐니 이미지 3: ${stopwatch.elapsed}');
+  // print('캐니 이미지 3: ${stopwatch.elapsed}');
 
   // print('앞머리칠하기 ${stopwatch.elapsed}');
   maskImgRawData = img.encodePng(diffusionImage);

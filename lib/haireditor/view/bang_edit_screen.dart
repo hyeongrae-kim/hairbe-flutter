@@ -30,6 +30,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../common/const/default_values.dart';
 import '../provider/hair_editor_state_provider.dart';
+import '../provider/image_process_text_provider.dart';
 
 // var radius = sqrt(pow(bangImgPosition.dy + 12 - bangImgCenter.dy, 2) + pow(bangImgPosition.dx + 12 - bangImgCenter.dx, 2));
 // var initialAngle = atan2(bangImgPosition.dy + 12 - bangImgCenter.dy, bangImgPosition.dx + 12 - bangImgCenter.dx);
@@ -451,6 +452,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                       ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
                                       String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
                                       if (context.mounted) {
+                                        ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
                                         context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
                                       }
                                     }

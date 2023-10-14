@@ -130,12 +130,12 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       bangImgPosition: Offset(bangImgPositionX, bangImgPositionY),
       eyes: eyes,
     );
-    print('이미지 제작하기: ${stopwatch.elapsed}');
+    // print('이미지 제작하기: ${stopwatch.elapsed}');
 
     File(cannyImgPath).writeAsBytesSync(cannyImgRawData, flush: true);
     File(maskImgPath).writeAsBytesSync(maskImgRawData, flush: true);
 
-    print('이미지 저장: ${stopwatch.elapsed}');
+    // print('이미지 저장: ${stopwatch.elapsed}');
     sendPort.send(true);
   }
 
@@ -197,7 +197,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       receivePort.listen((message) async {
         if (message == true) {
           final Stopwatch stopwatch = Stopwatch()..start();
-          print('대기열 받기 시작 ${stopwatch.elapsed}');
+          // print('대기열 받기 시작 ${stopwatch.elapsed}');
           await getEditorWaitingRank(
             id: id,
             imgPath: imgPath,
@@ -205,7 +205,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
             cannyImg: File(cannyImgPath),
             maskImg: File(maskImgPath),
           );
-          print('대기열 받기 종료 ${stopwatch.elapsed}');
+          // print('대기열 받기 종료 ${stopwatch.elapsed}');
           completer.complete();
           receivePort.close();
           isolate?.kill();
