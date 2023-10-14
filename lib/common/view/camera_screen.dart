@@ -38,6 +38,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   String? _errorState;
 
   bool loading = true;
+  bool cropping = false;
   File? photo;
 
   // 1 -> front camera, 0 -> rear camera
@@ -361,12 +362,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
           GestureDetector(
             onTap: () async {
               if (widget.type == CAMERA_TYPE_REPORT) {
+                if(cropping) return;
                 String? tempDirPath = ref.read(tempDirPathProvider);
                 Uint8List imageBytes = await photo!.readAsBytes();
                 img.Image? image = img.decodeImage(imageBytes);
                 if (tempDirPath == null || image == null) {
                   return;
                 }
+                setState(() {
+                  cropping = true;
+                });
                 try {
                   ref.read(faceFromUserProvider.notifier).changeOriginalImageFile(photo!);
 
@@ -405,8 +410,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                   chinFile.writeAsBytesSync(img.encodeJpg(chinImgTmp));
                   ref.read(faceFromUserProvider.notifier).changeChinImageFile(chinFile);
 
+                  setState(() {
+                    cropping = false;
+                  });
                   if (context.mounted) context.push('/cheekbone');
                 } catch (e) {
+                  setState(() {
+                    cropping = false;
+                  });
                   if (context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': '이미지 로딩에 실패하였습니다.'}).toString());
                 }
               } else {
