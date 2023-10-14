@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/default_appbar.dart';
@@ -15,21 +17,20 @@ import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
-import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
+import 'package:hairbe_front/haireditor/model/image_edit_model.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
-import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
-import 'package:hairbe_front/haireditor/utills/convert_ai_images.dart';
+import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../common/const/default_values.dart';
+import '../provider/hair_editor_state_provider.dart';
+import '../provider/image_process_text_provider.dart';
 
 // var radius = sqrt(pow(bangImgPosition.dy + 12 - bangImgCenter.dy, 2) + pow(bangImgPosition.dx + 12 - bangImgCenter.dx, 2));
 // var initialAngle = atan2(bangImgPosition.dy + 12 - bangImgCenter.dy, bangImgPosition.dx + 12 - bangImgCenter.dx);
@@ -41,12 +42,7 @@ import '../../common/const/default_values.dart';
 // var bottomRightPosX = radius*cos(bangImgAngle+initialAngle+pi) + bangImgCenter.dx+space;
 
 class BangEditScreen extends ConsumerStatefulWidget {
-  // final Uint8List cropImgRawData;
-  // final double userImageRatio;
-
   const BangEditScreen({
-    // required this.cropImgRawData,
-    // required this.userImageRatio,
     Key? key,
   }) : super(key: key);
 
@@ -70,7 +66,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
   double bangImgAngle = 0;
 
   /// 선택된 img file path
-  String? selectedImage;
+  String? bangImgPath;
 
   /// 선택중인 bang type idx
   int selectTypeIdx = 0;
@@ -132,9 +128,11 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     final screenH = MediaQuery.of(context).size.height;
     final topSpace = AppBar().preferredSize.height + MediaQuery.of(context).padding.top + 10.0; // 10.0 -> Container size top of image
     const double horizontalPad = 16.0;
-    double imgSize = screenW;
+
+    /// iphone se 사이즈에서 높이가 맞지않음. 이를 해결하기 위해 imgViewSize 재조정
+    double imgViewSize = screenW;
     if (250 > screenH - topSpace - screenW) {
-      imgSize = screenH - topSpace - 250;
+      imgViewSize = screenH - topSpace - 250;
     }
 
     if (parts is ModelError) {
@@ -157,413 +155,383 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
       }
     }
 
-    return DefaultLayout(
-      backgroundColor: Colors.white,
-      child: Stack(
-        children: [
-          SafeArea(
-            bottom: true,
-            top: true,
-            left: false,
-            right: false,
-            child: Column(
-              children: [
-                defaultAppBar(context: context),
-                const SizedBox(height: 10.0),
-                renderMainImage(imgSize, topSpace, cropImgRawData),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: horizontalPad),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 15.0),
+    return WillPopScope(
+      onWillPop: () async {
+        // 이미지 처리 중 뒤로이동 방지
+        if (isLoading) {
+          return false;
+        } else {
+          return true;
+        }
+      },
+      child: DefaultLayout(
+        backgroundColor: Colors.white,
+        child: Stack(
+          children: [
+            SafeArea(
+              bottom: true,
+              top: true,
+              left: false,
+              right: false,
+              child: Column(
+                children: [
+                  defaultAppBar(context: context),
+                  const SizedBox(height: 10.0),
+                  renderMainImage(imgViewSize, topSpace, cropImgRawData),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: horizontalPad),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 15.0),
 
-                        /// Bang Type Select 영역
-                        SizedBox(
-                          height: 35.0,
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            scrollDirection: Axis.horizontal,
-                            itemCount: bangType.length,
-                            itemBuilder: (BuildContext context, int index) {
-                              return GestureDetector(
-                                onTap: () {
-                                  if (isLoading) {
-                                    return;
-                                  }
-                                  Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
-                                      alignment: 0.5, duration: const Duration(milliseconds: 350));
-                                  setState(() {
-                                    selectTypeIdx = index;
-                                  });
-                                },
-                                child: Container(
-                                  key: typeGlobalKeys[index],
-                                  decoration: BoxDecoration(
-                                    color: index == selectTypeIdx ? PRIMARY_BLUE : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(24.0),
-                                  ),
-                                  child: Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                                      child: Text(
-                                        bangType[index],
-                                        style: TextStyle(
-                                          fontSize: 15.0,
-                                          fontWeight: FontWeight.w500,
-                                          color: index == selectTypeIdx ? Colors.white : DEEP_DARK_GREY,
+                          /// Bang Type Select 영역
+                          SizedBox(
+                            height: 35.0,
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              scrollDirection: Axis.horizontal,
+                              itemCount: bangType.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                return GestureDetector(
+                                  onTap: () {
+                                    if (isLoading) {
+                                      return;
+                                    }
+                                    Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
+                                        alignment: 0.5, duration: const Duration(milliseconds: 350));
+                                    setState(() {
+                                      selectTypeIdx = index;
+                                    });
+                                  },
+                                  child: Container(
+                                    key: typeGlobalKeys[index],
+                                    decoration: BoxDecoration(
+                                      color: index == selectTypeIdx ? PRIMARY_BLUE : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(24.0),
+                                    ),
+                                    child: Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                                        child: Text(
+                                          bangType[index],
+                                          style: TextStyle(
+                                            fontSize: 15.0,
+                                            fontWeight: FontWeight.w500,
+                                            color: index == selectTypeIdx ? Colors.white : DEEP_DARK_GREY,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              );
-                            },
-                            separatorBuilder: (BuildContext context, int index) {
-                              return const SizedBox(width: 1.0);
-                            },
+                                );
+                              },
+                              separatorBuilder: (BuildContext context, int index) {
+                                return const SizedBox(width: 1.0);
+                              },
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 15.0),
+                          const SizedBox(height: 15.0),
 
-                        /// Bang Image Card List
-                        SizedBox(
-                          height: 120.0,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemBuilder: (BuildContext context, int index) {
-                              if (thumbnailImgPaths.isEmpty || partImgPaths.isEmpty) {
-                                return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
-                              }
-                              if (parts is ModelLoading) {
-                                return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
-                              } else if (parts is ModelError) {
-                                return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
-                              }
-                              parts as Model<List<HairEditorImagesModel>?>;
-                              // final resp = parts.data!;
-                              // String imgName = resp[index].name;
-                              // String category = resp[index].stickerCategory;
-                              if (selectTypeIdx == 1 && !thumbnailImgPaths[index].contains('full')) {
-                                return Container();
-                              } else if (selectTypeIdx == 2 && !thumbnailImgPaths[index].contains('see_through')) {
-                                return Container();
-                              } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
-                                return Container();
-                              }
+                          /// Bang Image Card List
+                          SizedBox(
+                            height: 120.0,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemBuilder: (BuildContext context, int index) {
+                                if (thumbnailImgPaths.isEmpty || partImgPaths.isEmpty) {
+                                  return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
+                                }
+                                if (parts is ModelLoading) {
+                                  return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
+                                } else if (parts is ModelError) {
+                                  return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
+                                }
+                                parts as Model<List<HairEditorImagesModel>?>;
+                                // final resp = parts.data!;
+                                // String imgName = resp[index].name;
+                                // String category = resp[index].stickerCategory;
+                                if (selectTypeIdx == 1 && !thumbnailImgPaths[index].contains('full')) {
+                                  return Container();
+                                } else if (selectTypeIdx == 2 && !thumbnailImgPaths[index].contains('see_through')) {
+                                  return Container();
+                                } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
+                                  return Container();
+                                }
 
-                              return GestureDetector(
-                                onTap: () async {
+                                return GestureDetector(
+                                  onTap: () async {
+                                    if (isLoading) {
+                                      return;
+                                    }
+                                    Scrollable.ensureVisible(bangsGlobalKeys[index].currentContext!,
+                                        alignment: 0.5, duration: const Duration(milliseconds: 350));
+
+                                    File partImgFile = File(partImgPaths[index]);
+                                    Uint8List partImgBytes = await partImgFile.readAsBytes();
+                                    img.Image? partImg = img.decodeImage(partImgBytes);
+                                    if (partImg == null) {
+                                      if (context.mounted) showErrorDialog(context, '파트 이미지 불러오기를\n실패하였습니다.');
+                                      return;
+                                    }
+
+                                    double originBangImgWidth = partImg.width.toDouble();
+                                    double originBangImgHeight = partImg.height.toDouble();
+
+                                    setState(() {
+                                      bangImgOriginWidth = originBangImgWidth;
+                                      bangImgOriginHeight = originBangImgHeight;
+                                      bangImgWidth = screenW / 3;
+                                      bangImgRatio = (screenW / 3) / originBangImgWidth;
+                                      bangImgHeight = originBangImgHeight * bangImgRatio;
+                                      bangImgAngle = 0;
+                                      if (originBangImgHeight * bangImgRatio > screenW) {
+                                        bangImgHeight = screenW / 3;
+                                        bangImgRatio = (screenW / 3) / originBangImgHeight;
+                                        bangImgWidth = originBangImgWidth * bangImgRatio;
+                                      }
+                                      selectImgIdx = index;
+                                      bangImgPath = partImgPaths[index];
+                                      bangImgPosition = Offset(screenW / 3, screenW / 3);
+                                      toggleBangImg = true;
+                                    });
+                                  },
+                                  child: Container(
+                                    width: 90.0,
+                                    height: 120.0,
+                                    key: bangsGlobalKeys[index],
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(4.0),
+                                    ),
+                                    child: Stack(
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(4.0),
+                                          child: Image.file(
+                                            File(thumbnailImgPaths[index]),
+                                            fit: BoxFit.fitHeight,
+                                          ),
+                                        ),
+                                        if (selectImgIdx == index)
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              color: PRIMARY_BLUE.withOpacity(0.5),
+                                              borderRadius: BorderRadius.circular(4.0),
+                                            ),
+                                            child: const Center(
+                                              child: Icon(
+                                                Icons.check_rounded,
+                                                size: 24.0,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                              separatorBuilder: (BuildContext context, int index) {
+                                if (selectTypeIdx == 1 && !thumbnailImgPaths[index].contains('full')) {
+                                  return Container();
+                                } else if (selectTypeIdx == 2 && !thumbnailImgPaths[index].contains('see_through')) {
+                                  return Container();
+                                } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
+                                  return Container();
+                                }
+                                return const SizedBox(width: 10.0);
+                              },
+                              itemCount: thumbnailImgPaths.isNotEmpty ? thumbnailImgPaths.length : 8,
+                            ),
+                          ),
+                          const SizedBox(height: 5.0),
+                          Expanded(child: Container()),
+                          Row(
+                            children: [
+                              TextButton(
+                                onPressed: () async {
                                   if (isLoading) {
                                     return;
                                   }
-                                  Scrollable.ensureVisible(bangsGlobalKeys[index].currentContext!,
-                                      alignment: 0.5, duration: const Duration(milliseconds: 350));
-
-                                  File partImgFile = File(partImgPaths[index]);
-                                  Uint8List partImgBytes = await partImgFile.readAsBytes();
-                                  img.Image? partImg = img.decodeImage(partImgBytes);
-                                  if (partImg == null) {
-                                    if (context.mounted) showErrorDialog(context, '파트 이미지 불러오기를\n실패하였습니다.');
-                                    return;
-                                  }
-
-                                  double originBangImgWidth = partImg.width.toDouble();
-                                  double originBangImgHeight = partImg.height.toDouble();
-
-                                  setState(() {
-                                    bangImgOriginWidth = originBangImgWidth;
-                                    bangImgOriginHeight = originBangImgHeight;
-                                    bangImgWidth = screenW / 3;
-                                    bangImgRatio = (screenW / 3) / originBangImgWidth;
-                                    bangImgHeight = originBangImgHeight * bangImgRatio;
-                                    bangImgAngle = 0;
-                                    if (originBangImgHeight * bangImgRatio > screenW) {
-                                      bangImgHeight = screenW / 3;
-                                      bangImgRatio = (screenW / 3) / originBangImgHeight;
-                                      bangImgWidth = originBangImgWidth * bangImgRatio;
-                                    }
-
-                                    selectImgIdx = index;
-                                    selectedImage = partImgPaths[index];
-                                    bangImgPosition = Offset(screenW / 3, screenW / 3);
-                                    toggleBangImg = true;
-                                  });
-                                },
-                                child: Container(
-                                  width: 90.0,
-                                  height: 120.0,
-                                  key: bangsGlobalKeys[index],
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(4.0),
-                                  ),
-                                  child: Stack(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(4.0),
-                                        child: Image.file(
-                                          File(thumbnailImgPaths[index]),
-                                          fit: BoxFit.fitHeight,
-                                        ),
-                                      ),
-                                      if (selectImgIdx == index)
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            color: PRIMARY_BLUE.withOpacity(0.5),
-                                            borderRadius: BorderRadius.circular(4.0),
-                                          ),
-                                          child: const Center(
-                                            child: Icon(
-                                              Icons.check_rounded,
-                                              size: 24.0,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                            separatorBuilder: (BuildContext context, int index) {
-                              if (selectTypeIdx == 1 && !thumbnailImgPaths[index].contains('full')) {
-                                return Container();
-                              } else if (selectTypeIdx == 2 && !thumbnailImgPaths[index].contains('see_through')) {
-                                return Container();
-                              } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
-                                return Container();
-                              }
-                              return const SizedBox(width: 10.0);
-                            },
-                            itemCount: thumbnailImgPaths.isNotEmpty ? thumbnailImgPaths.length : 8,
-                          ),
-                        ),
-                        const SizedBox(height: 5.0),
-                        Expanded(child: Container()),
-                        Row(
-                          children: [
-                            TextButton(
-                              onPressed: () async {
-                                if (isLoading) {
-                                  return;
-                                }
-                                logButtonClick('ChoosePhotoAgainButton');
-                                try {
-                                  final ImagePicker picker = ImagePicker();
-                                  final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-                                  if (image != null) {
-                                    if (context.mounted) {
-                                      final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
-                                      for (var i = length; i > 0; i--) {
-                                        if (GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation != '/editor') {
-                                          context.pop();
-                                        } else {
-                                          break;
+                                  logButtonClick('ChoosePhotoAgainButton');
+                                  try {
+                                    final ImagePicker picker = ImagePicker();
+                                    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+                                    if (image != null) {
+                                      if (context.mounted) {
+                                        final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
+                                        for (var i = length; i > 0; i--) {
+                                          if (GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation != '/editor') {
+                                            context.pop();
+                                          } else {
+                                            break;
+                                          }
                                         }
+                                        context.push(Uri(path: '/image_crop', queryParameters: {
+                                          'image_path': image.path,
+                                        }).toString());
                                       }
-                                      context.push(Uri(path: '/image_crop', queryParameters: {
-                                        'image_path': image.path,
-                                        // 'set_photo_again': 'true',
-                                      }).toString());
+                                    }
+                                  } catch (e) {
+                                    showErrorDialog(context, '사진 선택 중\n에러가 발생했습니다.');
+                                  }
+                                },
+                                child: const Text(
+                                  '앨범',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 17.0,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Container(),
+                              ),
+                              TextButton(
+                                onPressed: () async {
+                                  if (bangImgPath == null || isLoading || eyes == null) {
+                                    return;
+                                  }
+                                  setState(() {
+                                    isLoading = true;
+                                  });
+                                  logButtonClick('GeneratePhotoButton');
+                                  // final Stopwatch stopwatch = Stopwatch();
+
+                                  /// 이미지 압축
+                                  // print('이미지 압축 시작 ${stopwatch.elapsed}');
+                                  img.Image? originImg = img.decodeImage(cropImgRawData);
+                                  if (originImg == null) {
+                                    return;
+                                  }
+                                  final int originUserImgWidth = originImg.width;
+                                  final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
+                                    cropImgRawData,
+                                    minHeight: IMG_RESIZE_SIZE,
+                                    minWidth: IMG_RESIZE_SIZE,
+                                    quality: 100,
+                                  );
+                                  // print('이미지 압축 종료 ${stopwatch.elapsed}');
+
+                                  ref.read(imageEditProvider.notifier).update((state) => ImageEditModel(
+                                        userImgCompressData: userImgCompressData,
+                                        bangImgPath: bangImgPath!,
+                                        imgViewSize: imgViewSize,
+                                        imgOriginWidth: originUserImgWidth,
+                                        hairImgAngle: bangImgAngle,
+                                        hairImgWidth: bangImgWidth,
+                                        hairImgHeight: bangImgHeight,
+                                        hairImgOriginWidth: bangImgOriginWidth,
+                                        hairImgOriginHeight: bangImgOriginHeight,
+                                        hairImgPositionDx: bangImgPosition.dx,
+                                        hairImgPositionDy: bangImgPosition.dy,
+                                        eyesList: eyes!,
+                                      ));
+
+                                  await ref.read(hairEditorProvider.notifier).processImage();
+                                  if (ref.read(hairEditorProvider) is ModelError) {
+                                    setState(() {
+                                      isLoading = false;
+                                    });
+                                    final resp = ref.read(hairEditorProvider);
+                                    resp as ModelError;
+                                    if (context.mounted) showErrorDialog(context, resp.message);
+                                  } else {
+                                    final String? tempDirPath = ref.read(tempDirPathProvider);
+                                    final String? imgId = ref.read(hairEditorIdProvider);
+                                    setState(() {
+                                      isLoading = false;
+                                    });
+                                    if (tempDirPath == null || imgId == null) {
+                                      if (context.mounted) showErrorDialog(context, '이미지 처리 중\n에러가 발생했습니다.');
+                                      return;
+                                    } else {
+                                      /// Editor State 변경
+                                      ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
+                                      String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
+                                      if (context.mounted) {
+                                        ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
+                                        context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
+                                      }
                                     }
                                   }
-                                } catch (e) {
-                                  showErrorDialog(context, '사진 선택 중\n에러가 발생했습니다.');
-                                }
-                              },
-                              child: const Text(
-                                '앨범',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 17.0,
-                                  fontWeight: FontWeight.w400,
+                                },
+                                child: const Text(
+                                  '생성',
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 17.0,
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Expanded(
-                              child: Container(),
-                            ),
-                            TextButton(
-                              onPressed: () async {
-                                if (selectedImage == null || isLoading || eyes == null) {
-                                  return;
-                                }
-                                logButtonClick('GeneratePhotoButton');
-                                setState(() {
-                                  isLoading = true;
-                                });
-
-                                File selectedImgFile = File(selectedImage!);
-                                Uint8List imageBytes = await selectedImgFile.readAsBytes();
-
-                                img.Image? bangImageMemory = img.decodeImage(imageBytes);
-                                img.Image? userImageMemory = img.decodeImage(cropImgRawData);
-                                if (bangImageMemory == null || userImageMemory == null) {
-                                  setState(() {
-                                    isLoading = false;
-                                  });
-                                  if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
-                                  return;
-                                }
-
-                                /// AI 이미지 생성위한 이미지 3장 제작
-                                Uint8List originalImgRawData;
-                                Uint8List cannyImgRawData;
-                                Uint8List maskImgRawData;
-                                (originalImgRawData, cannyImgRawData, maskImgRawData) = await convertAiImages(
-                                  bangImageMemory: bangImageMemory,
-                                  userImageMemory: userImageMemory,
-                                  originUserImgWidth: userImageMemory.width,
-                                  originUserImgHeight: userImageMemory.height,
-                                  screenW: imgSize,
-                                  bangImgAngle: bangImgAngle,
-                                  bangImgWidth: bangImgWidth,
-                                  bangImgHeight: bangImgHeight,
-                                  bangImgOriginWidth: bangImgOriginWidth,
-                                  bangImgOriginHeight: bangImgOriginHeight,
-                                  bangImgPosition: bangImgPosition,
-                                  eyes: eyes!,
-                                );
-
-                                try {
-                                  /// 파일 저장소 불러오기, 경로 및 파일이름 제작.
-                                  final tempDir = await getTemporaryDirectory();
-                                  final appDir = await getApplicationDocumentsDirectory();
-                                  final SharedPreferences prefs = await SharedPreferences.getInstance();
-                                  await prefs.reload();
-
-                                  String imgPath = '${tempDir.path}/EditorImages';
-                                  String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
-                                  String imgName = '${const Uuid().v4()}_$now';
-
-                                  String resultPath = '${appDir.path}/ResultImages/resultImg.png';
-                                  if (File(resultPath).existsSync()) {
-                                    await File(resultPath).delete();
-                                  }
-
-                                  /// AI 이미지 생성을 위한 임시파일 생성
-                                  if (Directory(imgPath).existsSync()) {
-                                    await Directory(imgPath).delete(recursive: true);
-                                  }
-                                  await Directory(imgPath).create();
-                                  File originalImgFile = await File('$imgPath/${imgName}_originImg.png').create();
-                                  await originalImgFile.writeAsBytes(originalImgRawData, flush: true);
-                                  File cannyImgFile = await File('$imgPath/${imgName}_cannyImg.png').create();
-                                  await cannyImgFile.writeAsBytes(cannyImgRawData, flush: true);
-                                  File maskImgFile = await File('$imgPath/${imgName}_maskImg.png').create();
-                                  await maskImgFile.writeAsBytes(maskImgRawData, flush: true);
-
-                                  /// 서버 전송 전 데이터 준비
-                                  ref.read(hairEditorIdProvider.notifier).update((state) => imgName);
-                                  ref.read(hairEditorRequestFilesProvider.notifier).update(
-                                        (state) => HairEditorRequestFilesModel(
-                                          originalImg: originalImgFile,
-                                          cannyImg: cannyImgFile,
-                                          maskImg: maskImgFile,
-                                        ),
-                                      );
-                                  // 아래의 값을 ResultPage가 읽고 로딩을 띄우므로 Result 가기 전 점검
-                                  ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
-                                  await prefs.setString('image_name', imgName);
-                                  await prefs.setString('part', 'BANG');
-                                  await prefs.setBool('image_updated', false);
-                                  await prefs.setString('before_image', '$imgPath/${imgName}_cannyImg.png');
-
-                                  /// 서버 전송
-                                  await ref.read(hairEditorProvider.notifier).getEditorWaitingRank();
-                                  final resp = ref.read(hairEditorProvider);
-                                  if (resp is! Model<int?>) {
-                                    setState(() {
-                                      isLoading = false;
-                                    });
-                                    if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
-                                    return;
-                                  } else if (resp.data == null) {
-                                    setState(() {
-                                      isLoading = false;
-                                    });
-                                    if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
-                                    return;
-                                  }
-                                  int waitRank = resp.data!;
-
-                                  /// 서버 응답 로컬에 저장
-                                  await prefs.setInt('wait_rank', waitRank);
-                                  await prefs.setString('start_time', DateTime.now().toString());
-                                  setState(() {
-                                    isLoading = false;
-                                  });
-                                  if (context.mounted) {
-                                    context.push('/edit_result');
-                                  }
-                                } catch (e) {
-                                  setState(() {
-                                    isLoading = false;
-                                  });
-                                  if (context.mounted) showErrorDialog(context, '이미지 생성 중\n에러가 발생했습니다.');
-                                }
-                              },
-                              child: const Text(
-                                '생성',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 17.0,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10.0),
-              ],
-            ),
-          ),
-          if (isLoading)
-            Container(
-              color: Colors.black.withOpacity(0.5),
-              child: const Center(
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          if (thumbnailImgPaths.isEmpty)
-            Container(
-              color: Colors.black.withOpacity(0.5),
-              child: const Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        '앱 설치 직후 이미지 로딩은\n15초 가량 걸릴 수 있어요!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15.0,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.white,
-                        ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 32.0),
+                  ),
+                  const SizedBox(height: 10.0),
+                ],
+              ),
+            ),
+            if (isLoading)
+              Container(
+                color: Colors.black.withOpacity(0.5),
+                width: screenW,
+                child: const Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '이미지 처리 중입니다',
+                      style: TextStyle(
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 24.0),
                     CircularProgressIndicator(
                       color: Colors.white,
                     ),
                   ],
                 ),
               ),
-            ),
-        ],
+            if (thumbnailImgPaths.isEmpty)
+              Container(
+                color: Colors.black.withOpacity(0.5),
+                child: const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '앱 설치 직후 이미지 로딩은\n15초 가량 걸릴 수 있어요!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15.0,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 32.0),
+                      CircularProgressIndicator(
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget renderMainImage(double screenW, double topSpace, Uint8List cropImgRawData) {
+  Widget renderMainImage(double imgViewSize, double topSpace, Uint8List cropImgRawData) {
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -571,12 +539,18 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
         });
       },
       child: SizedBox(
-        width: screenW,
-        height: screenW,
+        width: imgViewSize,
+        height: imgViewSize,
         child: Stack(
           children: [
-            Image.memory(cropImgRawData),
-            if (selectedImage != null) bangImgWidget(selectedImage!, bangImgWidth, bangImgHeight, topSpace),
+            SizedBox(
+              width: imgViewSize,
+              child: Image.memory(
+                cropImgRawData,
+                fit: BoxFit.fitWidth,
+              ),
+            ),
+            if (bangImgPath != null) bangImgWidget(bangImgPath!, bangImgWidth, bangImgHeight, topSpace),
           ],
         ),
       ),
@@ -638,7 +612,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                   ),
                 ),
                 child: Image.file(
-                  File(selectedImage!),
+                  File(bangImgPath!),
                   width: bangImgWidth,
                   height: bangImgHeight,
                   fit: BoxFit.fill,
@@ -653,7 +627,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                   child: GestureDetector(
                     onTap: () {
                       setState(() {
-                        selectedImage = null;
+                        bangImgPath = null;
                         selectImgIdx = -1;
                         toggleBangImg = false;
                       });

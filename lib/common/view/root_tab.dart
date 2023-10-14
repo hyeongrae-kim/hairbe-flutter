@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/init_agree_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
@@ -16,6 +17,7 @@ import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
+import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -61,7 +63,6 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     if (message.data['type'] == 'editor') {
       final SharedPreferences pref = await SharedPreferences.getInstance();
       await pref.reload();
-      String? imgName = pref.getString('image_name');
       bool? updated = pref.getBool('image_updated');
 
       if (updated != null && updated) {
@@ -89,6 +90,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
 
   void _handleForegroundMessage(RemoteMessage message) async {
     // print('fcm from foreground: ${message.notification?.title}');
+    ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_SECOND_TEXT);
     final data = message.data;
     String? type = data['type'];
     String? title = message.notification?.title;

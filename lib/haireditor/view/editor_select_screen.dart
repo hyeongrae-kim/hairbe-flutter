@@ -78,11 +78,9 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                       if (pref == null || tempDirPath == null || appDirPath == null) {
                         showErrorDialog(context, '저장공간 접근 권한을\n허용해야 합니다.');
                       } else {
-                        String imgPath = '$tempDirPath/EditorImages';
                         String? imgName = pref.getString('image_name');
                         bool? updated = pref.getBool('image_updated');
-                        File beforeImg = File('$imgPath/${imgName}_cannyImg.png');
-                        if (imgName != null && beforeImg.existsSync() && (updated != null && updated)) {
+                        if (imgName != null && (updated != null && updated)) {
                           if (context.mounted) {
                             context.push('/edit_result');
                           }
