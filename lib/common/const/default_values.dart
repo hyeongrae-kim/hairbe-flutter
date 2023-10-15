@@ -18,3 +18,10 @@ const REPORT_TYPE_INIT = 'init_report';
 /// AI Image process loading texts
 const IMAGE_PROCESS_FIRST_TEXT = '이미지 생성 중입니다.';
 const IMAGE_PROCESS_SECOND_TEXT = '거의 다 됐어요!';
+
+/// secure storage keys
+const FCM_TOKEN_KEY = 'fcmToken';
+const USER_NAME_KEY = 'name';
+
+/// Init User State
+const INIT_USER_STATE = 'First Login';

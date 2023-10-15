@@ -8,9 +8,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_localization/flutter_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'common/provider/route_provider.dart';
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
+import 'generated/l10n.dart';
 
 ///  background message 처리
 @pragma('vm:entry-point')
@@ -140,7 +146,6 @@ void main() async {
 
   /// Fcm init
   initializeNotification();
-
   if (Env.instance.getType() == BuildType.prod) {
     /// firebase crashlytics
     // Pass all uncaught "fatal" errors from the framework to Crashlytics
@@ -160,11 +165,41 @@ void main() async {
   );
 }
 
-class _App extends ConsumerWidget {
+class _App extends ConsumerStatefulWidget {
   const _App({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_App> createState() => _AppState();
+}
+
+class _AppState extends ConsumerState<_App> {
+  final FlutterLocalization localization = FlutterLocalization.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(userProvider.notifier).checkUserState();
+  }
+  // @override
+  // void initState() {
+  //   localization.init(
+  //     mapLocales: [
+  //       const MapLocale('en', AppLocale.en),
+  //       const MapLocale('ko', AppLocale.ko),
+  //     ],
+  //     initLanguageCode: 'ko',
+  //   );
+  //   localization.onTranslatedLanguage = _onTranslatedLanguage;
+  //   super.initState();
+  // }
+  //
+  // // the setState function here is a must to add
+  // void _onTranslatedLanguage(Locale? locale) {
+  //   setState(() {});
+  // }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
@@ -174,6 +209,11 @@ class _App extends ConsumerWidget {
       ),
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      // localizationsDelegates: [
+      //   ...localization.localizationsDelegates,
+      //   S.delegate,
+      // ],
+      // supportedLocales: const AppLocalizationDelegate().supportedLocales,
     );
   }
 }
