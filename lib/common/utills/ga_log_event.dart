@@ -1,8 +1,7 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:hairbe_front/env/Env.dart';
 
-Future<void> gaEvent(
-    String eventName, Map<String, dynamic>? eventParams) async {
+Future<void> gaEvent(String eventName, Map<String, dynamic>? eventParams) async {
   if (Env.instance.getType() == BuildType.dev) {
     return;
   }

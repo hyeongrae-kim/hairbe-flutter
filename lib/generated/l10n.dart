@@ -59,6 +59,56 @@ class S {
       args: [],
     );
   }
+
+  /// `Privacy Policy`
+  String get privacy {
+    return Intl.message(
+      'Privacy Policy',
+      name: 'privacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Terms of Service`
+  String get terms {
+    return Intl.message(
+      'Terms of Service',
+      name: 'terms',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `AI Hair Editor`
+  String get aiHairEditorButton {
+    return Intl.message(
+      'AI Hair Editor',
+      name: 'aiHairEditorButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Face Shape Report`
+  String get faceReportButton {
+    return Intl.message(
+      'Face Shape Report',
+      name: 'faceReportButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `나의 검사지 확인하기`
+  String get faceReportHistoryButton {
+    return Intl.message(
+      '나의 검사지 확인하기',
+      name: 'faceReportHistoryButton',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

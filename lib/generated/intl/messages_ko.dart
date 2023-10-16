@@ -21,6 +21,13 @@ class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ko';
 
   final messages = _notInlinedMessages(_notInlinedMessages);
-  static Map<String, Function> _notInlinedMessages(_) =>
-      <String, Function>{"title": MessageLookupByLibrary.simpleMessage("헤어비")};
+  static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+        "aiHairEditorButton": MessageLookupByLibrary.simpleMessage("AI 헤어 에디터"),
+        "faceReportButton": MessageLookupByLibrary.simpleMessage("얼굴형 분석하러 가기"),
+        "faceReportHistoryButton":
+            MessageLookupByLibrary.simpleMessage("나의 검사지 확인하기"),
+        "privacy": MessageLookupByLibrary.simpleMessage("개인정보 처리방침"),
+        "terms": MessageLookupByLibrary.simpleMessage("이용약관"),
+        "title": MessageLookupByLibrary.simpleMessage("헤어비")
+      };
 }

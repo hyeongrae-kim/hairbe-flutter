@@ -178,7 +178,7 @@ class _AppState extends ConsumerState<_App> {
   @override
   void initState() {
     super.initState();
-    ref.read(userProvider.notifier).checkUserState();
+
   }
   // @override
   // void initState() {
@@ -201,6 +201,7 @@ class _AppState extends ConsumerState<_App> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    ref.read(userProvider.notifier).checkUserState();
 
     return MaterialApp.router(
       title: 'HairBe',

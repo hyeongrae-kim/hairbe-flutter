@@ -101,6 +101,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       state = ModelError(message: INIT_USER_STATE);
       return;
     }
+
     state = userExistResp;
     if(Env.instance.getType() == BuildType.prod){
       FirebaseAnalytics.instance.setUserId(id: name);

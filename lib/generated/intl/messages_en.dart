@@ -22,6 +22,14 @@ class MessageLookup extends MessageLookupByLibrary {
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+        "aiHairEditorButton":
+            MessageLookupByLibrary.simpleMessage("AI Hair Editor"),
+        "faceReportButton":
+            MessageLookupByLibrary.simpleMessage("Face Shape Report"),
+        "faceReportHistoryButton":
+            MessageLookupByLibrary.simpleMessage("나의 검사지 확인하기"),
+        "privacy": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
+        "terms": MessageLookupByLibrary.simpleMessage("Terms of Service"),
         "title": MessageLookupByLibrary.simpleMessage("HairBe")
       };
 }

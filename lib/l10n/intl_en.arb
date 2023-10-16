@@ -1,1 +1,8 @@
-{"title":"HairBe"}
+{
+    "title": "HairBe",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "aiHairEditorButton": "AI Hair Editor",
+    "faceReportButton": "Face Shape Report",
+    "faceReportHistoryButton": "나의 검사지 확인하기"
+}

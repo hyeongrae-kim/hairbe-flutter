@@ -429,15 +429,10 @@ class _ButtonsState extends ConsumerState<_Buttons> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // TextButton(
-        //   onPressed: () {
-        //     context.push('/image_test');
-        //   },
-        //   child: const Text('임시'),
-        // ),
         GestureDetector(
           onTap: () {
             String? appDirPath = ref.read(appDirPathProvider);
+            logButtonClick('AIImageShareButton');
             XFile file = XFile('$appDirPath/ResultImages/resultImg.png');
             Share.shareXFiles([file]);
           },
@@ -459,6 +454,7 @@ class _ButtonsState extends ConsumerState<_Buttons> {
             setState(() {
               clickSave = true;
             });
+            logButtonClick('AIImageSaveButton');
             String? appDirPath = ref.read(appDirPathProvider);
             if (appDirPath == null) {
               setState(() {
