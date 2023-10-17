@@ -200,10 +200,10 @@ class S {
     );
   }
 
-  /// `Please grant access\nfor taking photos.`
+  /// `Please grant access\nto take photos.`
   String get cameraAccessRightsDesc {
     return Intl.message(
-      'Please grant access\nfor taking photos.',
+      'Please grant access\nto take photos.',
       name: 'cameraAccessRightsDesc',
       desc: '',
       args: [],
@@ -220,10 +220,10 @@ class S {
     );
   }
 
-  /// `Please grant access\nfor saving photos.`
+  /// `Please grant access\nto take photos.`
   String get photoSaveAccessRightsDesc {
     return Intl.message(
-      'Please grant access\nfor saving photos.',
+      'Please grant access\nto take photos.',
       name: 'photoSaveAccessRightsDesc',
       desc: '',
       args: [],
@@ -260,10 +260,10 @@ class S {
     );
   }
 
-  /// `You need to update the app due to significant changes in order to use it.`
+  /// `Due to significant changes, you need to update the app in order to use it.`
   String get minUpdateDialogDesc {
     return Intl.message(
-      'You need to update the app due to significant changes in order to use it.',
+      'Due to significant changes, you need to update the app in order to use it.',
       name: 'minUpdateDialogDesc',
       desc: '',
       args: [],
@@ -460,10 +460,10 @@ class S {
     );
   }
 
-  /// `Opening in October`
+  /// `Upcoming update on October`
   String get editorSelectorCloseButton {
     return Intl.message(
-      'Opening in October',
+      'Upcoming update on October',
       name: 'editorSelectorCloseButton',
       desc: '',
       args: [],
@@ -480,10 +480,10 @@ class S {
     );
   }
 
-  /// `Select photo from the album`
+  /// `Select a photo from the album`
   String get openAlbumButton {
     return Intl.message(
-      'Select photo from the album',
+      'Select a photo from the album',
       name: 'openAlbumButton',
       desc: '',
       args: [],

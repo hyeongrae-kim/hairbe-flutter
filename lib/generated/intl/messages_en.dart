@@ -38,7 +38,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("See-Through"),
         "bangTypeSide": MessageLookupByLibrary.simpleMessage("Side"),
         "cameraAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
-            "Please grant access\nfor taking photos."),
+            "Please grant access\nto take photos."),
         "cancelButton": MessageLookupByLibrary.simpleMessage("Cancel"),
         "confirmButton": MessageLookupByLibrary.simpleMessage("OK"),
         "cropScreenDesc": MessageLookupByLibrary.simpleMessage(
@@ -55,7 +55,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "editorSelectScreenFooterTitle":
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
-            MessageLookupByLibrary.simpleMessage("Opening in October"),
+            MessageLookupByLibrary.simpleMessage("Upcoming update on October"),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "An issue occurred\nwhile fetching the editor image"),
         "errorMsgImageLoading":
@@ -92,13 +92,13 @@ class MessageLookup extends MessageLookupByLibrary {
         "marketingAgreementTitle": MessageLookupByLibrary.simpleMessage(
             "[Optional] Marketing Push Notification"),
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
-            "You need to update the app due to significant changes in order to use it."),
+            "Due to significant changes, you need to update the app in order to use it."),
         "minUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("Mandatory update required"),
-        "openAlbumButton":
-            MessageLookupByLibrary.simpleMessage("Select photo from the album"),
+        "openAlbumButton": MessageLookupByLibrary.simpleMessage(
+            "Select a photo from the album"),
         "photoSaveAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
-            "Please grant access\nfor saving photos."),
+            "Please grant access\nto take photos."),
         "privacyButton": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
         "privateAgreementTitle": MessageLookupByLibrary.simpleMessage(
             "[Required] Privacy Agreement"),
