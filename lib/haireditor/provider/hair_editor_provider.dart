@@ -86,7 +86,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     final List<List<(int, int)>> eyes = message[12] as List<List<(int, int)>>;
     final SendPort sendPort = message[13] as SendPort;
 
-    final Stopwatch stopwatch = Stopwatch()..start();
+    // final Stopwatch stopwatch = Stopwatch()..start();
 
     final File selectedImgFile = File(bangImgPath);
     final Uint8List bangImgBytes = selectedImgFile.readAsBytesSync();
@@ -102,7 +102,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       sendPort.send(false);
       return;
     }
-    print('이미지 디코딩: ${stopwatch.elapsed}');
+    // print('이미지 디코딩: ${stopwatch.elapsed}');
 
     // /// Bang Image Rotate
     // double degree = bangImgAngle * (180 / pi);

@@ -287,7 +287,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                     Uint8List partImgBytes = await partImgFile.readAsBytes();
                                     img.Image? partImg = img.decodeImage(partImgBytes);
                                     if (partImg == null) {
-                                      if (context.mounted) showErrorDialog(context, '파트 이미지 불러오기를\n실패하였습니다.');
+                                      if (context.mounted) showErrorDialog(context, '이미지 불러오기를\n실패하였습니다.');
                                       return;
                                     }
 

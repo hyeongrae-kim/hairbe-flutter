@@ -22,14 +22,98 @@ class MessageLookup extends MessageLookupByLibrary {
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
-        "aiHairEditorButton":
-            MessageLookupByLibrary.simpleMessage("AI Hair Editor"),
+        "agreementAllCheck":
+            MessageLookupByLibrary.simpleMessage("Agree to All."),
+        "aiHairEditor": MessageLookupByLibrary.simpleMessage("AI Hair Editor"),
+        "aiHairEditorDescription": MessageLookupByLibrary.simpleMessage(
+            "Through the AI hairstyle experience,\nfind a style that works for you!"),
+        "albumAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
+            "Please grant access\nto the album"),
+        "bangCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
+            "Full-bangs? Side-bangs? Check out HairBe\'s AI bangs styling to see which bangs will look good on me!"),
+        "bangCreateButtonTitle":
+            MessageLookupByLibrary.simpleMessage("AI Bangs Generator"),
+        "bangTypeFull": MessageLookupByLibrary.simpleMessage("Full"),
+        "bangTypeSeeThrough":
+            MessageLookupByLibrary.simpleMessage("See-Through"),
+        "bangTypeSide": MessageLookupByLibrary.simpleMessage("Side"),
+        "cameraAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
+            "Please grant access\nfor taking photos."),
+        "cancelButton": MessageLookupByLibrary.simpleMessage("Cancel"),
+        "confirmButton": MessageLookupByLibrary.simpleMessage("OK"),
+        "cropScreenDesc": MessageLookupByLibrary.simpleMessage(
+            "Crop the photo in a 1:1 ratio!"),
+        "cropScreenTitle": MessageLookupByLibrary.simpleMessage("Crop"),
+        "editorAIImageButton":
+            MessageLookupByLibrary.simpleMessage("Generating Hair with AI"),
+        "editorScreenFirstLoading": MessageLookupByLibrary.simpleMessage(
+            "Image loading may take about 15 seconds\nright after installing the app!"),
+        "editorScreenLastLoading": MessageLookupByLibrary.simpleMessage(
+            "Image processing in progress."),
+        "editorSelectScreenFooterDesc": MessageLookupByLibrary.simpleMessage(
+            "We are preparing for a variety of styling experiences, including layered, perms, and coloring!"),
+        "editorSelectScreenFooterTitle":
+            MessageLookupByLibrary.simpleMessage("Coming Soon"),
+        "editorSelectorCloseButton":
+            MessageLookupByLibrary.simpleMessage("Opening in October"),
+        "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
+            "An issue occurred\nwhile fetching the editor image"),
+        "errorMsgImageLoading":
+            MessageLookupByLibrary.simpleMessage("Image loading has failed"),
+        "errorMsgImageProcess": MessageLookupByLibrary.simpleMessage(
+            "An error occurred during image processing"),
+        "errorMsgImageServer": MessageLookupByLibrary.simpleMessage(
+            "We couldn\'t load the image\ndue to a server error.\nPlease regenerate the image"),
+        "errorMsgLogin": MessageLookupByLibrary.simpleMessage(
+            "error occurred\nduring the user verification."),
+        "errorMsgStorage": MessageLookupByLibrary.simpleMessage(
+            "issue with the storage space"),
+        "errorMsgWaitRankServer":
+            MessageLookupByLibrary.simpleMessage("Image generation failed."),
         "faceReportButton":
-            MessageLookupByLibrary.simpleMessage("Face Shape Report"),
+            MessageLookupByLibrary.simpleMessage("Create My Face Report"),
         "faceReportHistoryButton":
-            MessageLookupByLibrary.simpleMessage("나의 검사지 확인하기"),
-        "privacy": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
-        "terms": MessageLookupByLibrary.simpleMessage("Terms of Service"),
-        "title": MessageLookupByLibrary.simpleMessage("HairBe")
+            MessageLookupByLibrary.simpleMessage("Check Previous Reports"),
+        "getAIImageFromEditorSelect": MessageLookupByLibrary.simpleMessage(
+            "⚡️ Check out your recent styling records!"),
+        "getUpdateButton": MessageLookupByLibrary.simpleMessage("Update"),
+        "imageGenerateLoading": MessageLookupByLibrary.simpleMessage(
+            "Image generation in progress."),
+        "imageSaveLoading":
+            MessageLookupByLibrary.simpleMessage("Almost done!"),
+        "latestUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
+            "Update and discover new features."),
+        "latestUpdateDialogTitle":
+            MessageLookupByLibrary.simpleMessage("New Version Update"),
+        "lengthCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
+            "Do I look good with short hair or long hair? Check out HairBe\'s AI styling!"),
+        "lengthCreateButtonTitle":
+            MessageLookupByLibrary.simpleMessage("AI Hair Length Slider"),
+        "marketingAgreementTitle": MessageLookupByLibrary.simpleMessage(
+            "[Optional] Marketing Push Notification"),
+        "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
+            "You need to update the app due to significant changes in order to use it."),
+        "minUpdateDialogTitle":
+            MessageLookupByLibrary.simpleMessage("Mandatory update required"),
+        "openAlbumButton":
+            MessageLookupByLibrary.simpleMessage("Select photo from the album"),
+        "photoSaveAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
+            "Please grant access\nfor saving photos."),
+        "privacyButton": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
+        "privateAgreementTitle": MessageLookupByLibrary.simpleMessage(
+            "[Required] Privacy Agreement"),
+        "reviewButton": MessageLookupByLibrary.simpleMessage(
+            "Send user opinion through Kakao Talk."),
+        "saveButton": MessageLookupByLibrary.simpleMessage("Save"),
+        "serverRepairScreenTitle":
+            MessageLookupByLibrary.simpleMessage("Server under maintenance"),
+        "settingsButton": MessageLookupByLibrary.simpleMessage("Settings"),
+        "shareButton": MessageLookupByLibrary.simpleMessage("Share"),
+        "storageRightsDesc": MessageLookupByLibrary.simpleMessage(
+            "You need to grant access to storage."),
+        "takePhotoButton": MessageLookupByLibrary.simpleMessage("Take a photo"),
+        "termsButton": MessageLookupByLibrary.simpleMessage("Terms of Service"),
+        "title": MessageLookupByLibrary.simpleMessage("HairBe"),
+        "updateLaterButton": MessageLookupByLibrary.simpleMessage("Later")
       };
 }

@@ -60,51 +60,531 @@ class S {
     );
   }
 
-  /// `Privacy Policy`
-  String get privacy {
+  /// `Cancel`
+  String get cancelButton {
     return Intl.message(
-      'Privacy Policy',
-      name: 'privacy',
+      'Cancel',
+      name: 'cancelButton',
       desc: '',
       args: [],
     );
   }
 
-  /// `Terms of Service`
-  String get terms {
+  /// `Settings`
+  String get settingsButton {
     return Intl.message(
-      'Terms of Service',
-      name: 'terms',
+      'Settings',
+      name: 'settingsButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `OK`
+  String get confirmButton {
+    return Intl.message(
+      'OK',
+      name: 'confirmButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Later`
+  String get updateLaterButton {
+    return Intl.message(
+      'Later',
+      name: 'updateLaterButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update`
+  String get getUpdateButton {
+    return Intl.message(
+      'Update',
+      name: 'getUpdateButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save`
+  String get saveButton {
+    return Intl.message(
+      'Save',
+      name: 'saveButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Share`
+  String get shareButton {
+    return Intl.message(
+      'Share',
+      name: 'shareButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `error occurred\nduring the user verification.`
+  String get errorMsgLogin {
+    return Intl.message(
+      'error occurred\nduring the user verification.',
+      name: 'errorMsgLogin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `issue with the storage space`
+  String get errorMsgStorage {
+    return Intl.message(
+      'issue with the storage space',
+      name: 'errorMsgStorage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Image loading has failed`
+  String get errorMsgImageLoading {
+    return Intl.message(
+      'Image loading has failed',
+      name: 'errorMsgImageLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An error occurred during image processing`
+  String get errorMsgImageProcess {
+    return Intl.message(
+      'An error occurred during image processing',
+      name: 'errorMsgImageProcess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `We couldn't load the image\ndue to a server error.\nPlease regenerate the image`
+  String get errorMsgImageServer {
+    return Intl.message(
+      'We couldn\'t load the image\ndue to a server error.\nPlease regenerate the image',
+      name: 'errorMsgImageServer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An issue occurred\nwhile fetching the editor image`
+  String get errorMsgEditorServer {
+    return Intl.message(
+      'An issue occurred\nwhile fetching the editor image',
+      name: 'errorMsgEditorServer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Image generation failed.`
+  String get errorMsgWaitRankServer {
+    return Intl.message(
+      'Image generation failed.',
+      name: 'errorMsgWaitRankServer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please grant access\nfor taking photos.`
+  String get cameraAccessRightsDesc {
+    return Intl.message(
+      'Please grant access\nfor taking photos.',
+      name: 'cameraAccessRightsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please grant access\nto the album`
+  String get albumAccessRightsDesc {
+    return Intl.message(
+      'Please grant access\nto the album',
+      name: 'albumAccessRightsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please grant access\nfor saving photos.`
+  String get photoSaveAccessRightsDesc {
+    return Intl.message(
+      'Please grant access\nfor saving photos.',
+      name: 'photoSaveAccessRightsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You need to grant access to storage.`
+  String get storageRightsDesc {
+    return Intl.message(
+      'You need to grant access to storage.',
+      name: 'storageRightsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mandatory update required`
+  String get minUpdateDialogTitle {
+    return Intl.message(
+      'Mandatory update required',
+      name: 'minUpdateDialogTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New Version Update`
+  String get latestUpdateDialogTitle {
+    return Intl.message(
+      'New Version Update',
+      name: 'latestUpdateDialogTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You need to update the app due to significant changes in order to use it.`
+  String get minUpdateDialogDesc {
+    return Intl.message(
+      'You need to update the app due to significant changes in order to use it.',
+      name: 'minUpdateDialogDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update and discover new features.`
+  String get latestUpdateDialogDesc {
+    return Intl.message(
+      'Update and discover new features.',
+      name: 'latestUpdateDialogDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Agree to All.`
+  String get agreementAllCheck {
+    return Intl.message(
+      'Agree to All.',
+      name: 'agreementAllCheck',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Server under maintenance`
+  String get serverRepairScreenTitle {
+    return Intl.message(
+      'Server under maintenance',
+      name: 'serverRepairScreenTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `[Optional] Marketing Push Notification`
+  String get marketingAgreementTitle {
+    return Intl.message(
+      '[Optional] Marketing Push Notification',
+      name: 'marketingAgreementTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `[Required] Privacy Agreement`
+  String get privateAgreementTitle {
+    return Intl.message(
+      '[Required] Privacy Agreement',
+      name: 'privateAgreementTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `AI Hair Editor`
-  String get aiHairEditorButton {
+  String get aiHairEditor {
     return Intl.message(
       'AI Hair Editor',
-      name: 'aiHairEditorButton',
+      name: 'aiHairEditor',
       desc: '',
       args: [],
     );
   }
 
-  /// `Face Shape Report`
+  /// `Through the AI hairstyle experience,\nfind a style that works for you!`
+  String get aiHairEditorDescription {
+    return Intl.message(
+      'Through the AI hairstyle experience,\nfind a style that works for you!',
+      name: 'aiHairEditorDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Create My Face Report`
   String get faceReportButton {
     return Intl.message(
-      'Face Shape Report',
+      'Create My Face Report',
       name: 'faceReportButton',
       desc: '',
       args: [],
     );
   }
 
-  /// `나의 검사지 확인하기`
+  /// `Check Previous Reports`
   String get faceReportHistoryButton {
     return Intl.message(
-      '나의 검사지 확인하기',
+      'Check Previous Reports',
       name: 'faceReportHistoryButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send user opinion through Kakao Talk.`
+  String get reviewButton {
+    return Intl.message(
+      'Send user opinion through Kakao Talk.',
+      name: 'reviewButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Privacy Policy`
+  String get privacyButton {
+    return Intl.message(
+      'Privacy Policy',
+      name: 'privacyButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Terms of Service`
+  String get termsButton {
+    return Intl.message(
+      'Terms of Service',
+      name: 'termsButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `⚡️ Check out your recent styling records!`
+  String get getAIImageFromEditorSelect {
+    return Intl.message(
+      '⚡️ Check out your recent styling records!',
+      name: 'getAIImageFromEditorSelect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `AI Bangs Generator`
+  String get bangCreateButtonTitle {
+    return Intl.message(
+      'AI Bangs Generator',
+      name: 'bangCreateButtonTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Full-bangs? Side-bangs? Check out HairBe's AI bangs styling to see which bangs will look good on me!`
+  String get bangCreateButtonDesc {
+    return Intl.message(
+      'Full-bangs? Side-bangs? Check out HairBe\'s AI bangs styling to see which bangs will look good on me!',
+      name: 'bangCreateButtonDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `AI Hair Length Slider`
+  String get lengthCreateButtonTitle {
+    return Intl.message(
+      'AI Hair Length Slider',
+      name: 'lengthCreateButtonTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Do I look good with short hair or long hair? Check out HairBe's AI styling!`
+  String get lengthCreateButtonDesc {
+    return Intl.message(
+      'Do I look good with short hair or long hair? Check out HairBe\'s AI styling!',
+      name: 'lengthCreateButtonDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Coming Soon`
+  String get editorSelectScreenFooterTitle {
+    return Intl.message(
+      'Coming Soon',
+      name: 'editorSelectScreenFooterTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `We are preparing for a variety of styling experiences, including layered, perms, and coloring!`
+  String get editorSelectScreenFooterDesc {
+    return Intl.message(
+      'We are preparing for a variety of styling experiences, including layered, perms, and coloring!',
+      name: 'editorSelectScreenFooterDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Opening in October`
+  String get editorSelectorCloseButton {
+    return Intl.message(
+      'Opening in October',
+      name: 'editorSelectorCloseButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Take a photo`
+  String get takePhotoButton {
+    return Intl.message(
+      'Take a photo',
+      name: 'takePhotoButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Select photo from the album`
+  String get openAlbumButton {
+    return Intl.message(
+      'Select photo from the album',
+      name: 'openAlbumButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Crop`
+  String get cropScreenTitle {
+    return Intl.message(
+      'Crop',
+      name: 'cropScreenTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Crop the photo in a 1:1 ratio!`
+  String get cropScreenDesc {
+    return Intl.message(
+      'Crop the photo in a 1:1 ratio!',
+      name: 'cropScreenDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Full`
+  String get bangTypeFull {
+    return Intl.message(
+      'Full',
+      name: 'bangTypeFull',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `See-Through`
+  String get bangTypeSeeThrough {
+    return Intl.message(
+      'See-Through',
+      name: 'bangTypeSeeThrough',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Side`
+  String get bangTypeSide {
+    return Intl.message(
+      'Side',
+      name: 'bangTypeSide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Image loading may take about 15 seconds\nright after installing the app!`
+  String get editorScreenFirstLoading {
+    return Intl.message(
+      'Image loading may take about 15 seconds\nright after installing the app!',
+      name: 'editorScreenFirstLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Image processing in progress.`
+  String get editorScreenLastLoading {
+    return Intl.message(
+      'Image processing in progress.',
+      name: 'editorScreenLastLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Image generation in progress.`
+  String get imageGenerateLoading {
+    return Intl.message(
+      'Image generation in progress.',
+      name: 'imageGenerateLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Almost done!`
+  String get imageSaveLoading {
+    return Intl.message(
+      'Almost done!',
+      name: 'imageSaveLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Generating Hair with AI`
+  String get editorAIImageButton {
+    return Intl.message(
+      'Generating Hair with AI',
+      name: 'editorAIImageButton',
       desc: '',
       args: [],
     );

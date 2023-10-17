@@ -60,14 +60,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/image_crop',
         pageBuilder: (context, state) {
           return NoTransitionPage(child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!));
-          // if (state.uri.queryParameters['set_photo_again'] == 'true') {
-          //   return NoTransitionPage(child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!));
-          // }
-          // return CustomTransitionPage(
-          //   key: state.pageKey,
-          //   child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!),
-          //   transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(opacity: animation, child: child),
-          // );
         },
       ),
 
@@ -103,12 +95,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/analysis_report',
         builder: (context, state) => AnalysisReportScreen(reportType: state.uri.queryParameters['report_type']),
-        // routes: [
-        //   GoRoute(
-        //     path: 'analysis_report_detail',
-        //     builder: (context, state) => HairPickDetailScreen(),
-        //   ),
-        // ],
       ),
       GoRoute(
         path: '/report_history',

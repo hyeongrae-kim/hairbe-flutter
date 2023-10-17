@@ -22,7 +22,7 @@ void showPermissionDialog(BuildContext context, String purpose) {
               Expanded(
                 child: Center(
                   child: Text(
-                    '$purpose을 위해\n접근 권한을 허용해주세요.',
+                    purpose,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 17.0,

@@ -210,11 +210,11 @@ class _AppState extends ConsumerState<_App> {
       ),
       debugShowCheckedModeBanner: false,
       routerConfig: router,
-      // localizationsDelegates: [
-      //   ...localization.localizationsDelegates,
-      //   S.delegate,
-      // ],
-      // supportedLocales: const AppLocalizationDelegate().supportedLocales,
+      localizationsDelegates: [
+        ...localization.localizationsDelegates,
+        S.delegate,
+      ],
+      supportedLocales: const AppLocalizationDelegate().supportedLocales,
     );
   }
 }

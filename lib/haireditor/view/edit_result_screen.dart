@@ -12,7 +12,6 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
-import 'package:hairbe_front/haireditor/component/progressbar.dart';
 import 'package:hairbe_front/haireditor/component/save_complete_dialog.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
