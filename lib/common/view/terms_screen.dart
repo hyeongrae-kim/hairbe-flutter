@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:intl/intl.dart';
 
 class TermsScreen extends StatelessWidget {
   const TermsScreen({Key? key}) : super(key: key);
@@ -8,7 +9,10 @@ class TermsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultLayout(
-      appbar: defaultAppBar(context: context, title: '이용약관'),
+      appbar: defaultAppBar(
+        context: context,
+        title: Intl.message('termsButton'),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 22.0),
         child: ListView(

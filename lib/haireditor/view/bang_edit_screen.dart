@@ -26,6 +26,7 @@ import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../common/const/default_values.dart';
@@ -53,7 +54,7 @@ class BangEditScreen extends ConsumerStatefulWidget {
 
 class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProviderStateMixin {
   List<List<img.Point>>? eyes;
-  final List<String> bangType = ['ALL', '풀뱅', '시스루뱅', '사이드뱅'];
+  final List<String> bangType = ['ALL', Intl.message('bangTypeFull'), Intl.message('bangTypeSeeThrough'), Intl.message('bangTypeSide')];
 
   /// Bang Image Edit 조작 변수
   Offset bangImgPosition = Offset.zero;
@@ -114,7 +115,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     final cropImgRawData = ref.read(cropImageProvider);
 
     if (prefs == null || appDirPath == null || cropImgRawData == null) {
-      return const ErrorScreen(errorText: '파일 접근권한을 허용해야 합니다.');
+      return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
     }
 
     if (parts is Model<List<HairEditorImagesModel>?>) {
@@ -157,7 +158,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     if (parts is Model<List<HairEditorImagesModel>?>) {
       List<String>? imgNames = prefs.getStringList('BANG_imgNames');
       if (imgNames == null) {
-        return const ErrorScreen(errorText: '파일 접근권한을 허용해야 합니다.');
+        return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
       }
       for (final name in imgNames) {
         /// choppy 제외
@@ -287,7 +288,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                     Uint8List partImgBytes = await partImgFile.readAsBytes();
                                     img.Image? partImg = img.decodeImage(partImgBytes);
                                     if (partImg == null) {
-                                      if (context.mounted) showErrorDialog(context, '이미지 불러오기를\n실패하였습니다.');
+                                      if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
                                       return;
                                     }
 
@@ -418,7 +419,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                   isLoading = false;
                                 });
                                 if (tempDirPath == null || imgId == null) {
-                                  if (context.mounted) showErrorDialog(context, '이미지 처리 중\n에러가 발생했습니다.');
+                                  if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageProcess'));
                                   return;
                                 } else {
                                   /// Editor State 변경
@@ -449,10 +450,10 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                               ),
                               width: screenW,
                               height: 59.0,
-                              child: const Center(
+                              child: Center(
                                 child: Text(
-                                  'AI로 헤어 생성하기',
-                                  style: TextStyle(
+                                  Intl.message('editorAIImageButton'),
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w500,
                                     fontSize: 17.0,
@@ -595,19 +596,19 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
               Container(
                 color: Colors.black.withOpacity(0.5),
                 width: screenW,
-                child: const Column(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      '이미지 처리 중입니다',
-                      style: TextStyle(
+                      Intl.message('editorScreenLastLoading'),
+                      style: const TextStyle(
                         fontSize: 15.0,
                         fontWeight: FontWeight.w400,
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(height: 24.0),
-                    CircularProgressIndicator(
+                    const SizedBox(height: 24.0),
+                    const CircularProgressIndicator(
                       color: Colors.white,
                     ),
                   ],
@@ -616,23 +617,23 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
             if (thumbnailImgPaths.isEmpty)
               Container(
                 color: Colors.black.withOpacity(0.5),
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Flexible(
                         child: Text(
-                          '앱 설치 직후 이미지 로딩은\n15초 가량 걸릴 수 있어요!',
+                          Intl.message('editorScreenFirstLoading'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 15.0,
                             fontWeight: FontWeight.w400,
                             color: Colors.white,
                           ),
                         ),
                       ),
-                      SizedBox(height: 32.0),
-                      CircularProgressIndicator(
+                      const SizedBox(height: 32.0),
+                      const CircularProgressIndicator(
                         color: Colors.white,
                       ),
                     ],

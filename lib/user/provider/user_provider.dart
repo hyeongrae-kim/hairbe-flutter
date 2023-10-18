@@ -9,6 +9,7 @@ import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/model/user_fcm_update_model.dart';
 import 'package:hairbe_front/user/repository/user_repository.dart';
+import 'package:intl/intl.dart';
 
 import '../../common/const/default_values.dart';
 
@@ -47,7 +48,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
   }) : super(ModelLoading());
 
   checkUserState() async {
-    const errorMsg = '유저 확인과정에서\n에러가 발생했습니다.';
+    final errorMsg = Intl.message('errorMsgLogin');
     String? name = await storage.read(key: USER_NAME_KEY);
     String? fcmToken = await storage.read(key: FCM_TOKEN_KEY);
     Model<bool> userExistResp;
@@ -111,6 +112,7 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
 
   /// 신규 유저시 Init Dialog에서 사용
   Future<void> getUserName() async {
+    final errorMsg = Intl.message('errorMsgLogin');
     String? fcmToken = await FirebaseMessaging.instance.getToken();
     try {
       if (userCreateData.privacyPolicyAgreementRequest.privacyPolicyConsent == false) {
@@ -124,14 +126,14 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
       final resp = await repository.getNewUserId(userCreateDataSend);
 
       if (resp.data == null) {
-        state = ModelError(message: 'Login Error');
+        state = ModelError(message: errorMsg);
         return;
       }
       await storage.write(key: FCM_TOKEN_KEY, value: fcmToken);
       await storage.write(key: USER_NAME_KEY, value: resp.data);
       state = resp;
     } catch (e) {
-      state = ModelError(message: 'Login Error');
+      state = ModelError(message: errorMsg);
     }
   }
 }

@@ -56,18 +56,28 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
             MessageLookupByLibrary.simpleMessage("Upcoming update on October"),
+        "errorMsgCamera": MessageLookupByLibrary.simpleMessage(
+            "There is no camera available"),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "An issue occurred\nwhile fetching the editor image"),
+        "errorMsgImageCrop": MessageLookupByLibrary.simpleMessage(
+            "An error occurred during image cropping."),
         "errorMsgImageLoading":
             MessageLookupByLibrary.simpleMessage("Image loading has failed"),
         "errorMsgImageProcess": MessageLookupByLibrary.simpleMessage(
             "An error occurred during image processing"),
         "errorMsgImageServer": MessageLookupByLibrary.simpleMessage(
             "We couldn\'t load the image\ndue to a server error.\nPlease regenerate the image"),
+        "errorMsgKakaoTalk": MessageLookupByLibrary.simpleMessage(
+            "error occurred\nwhile going to the Kakao Talk channel."),
         "errorMsgLogin": MessageLookupByLibrary.simpleMessage(
             "error occurred\nduring the user verification."),
+        "errorMsgPrivacy": MessageLookupByLibrary.simpleMessage(
+            "issue with the privacy policy page"),
         "errorMsgStorage": MessageLookupByLibrary.simpleMessage(
             "issue with the storage space"),
+        "errorMsgTakePhoto": MessageLookupByLibrary.simpleMessage(
+            "An error occurred during taking photo"),
         "errorMsgWaitRankServer":
             MessageLookupByLibrary.simpleMessage("Image generation failed."),
         "faceReportButton":

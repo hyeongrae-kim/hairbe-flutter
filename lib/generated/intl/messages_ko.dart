@@ -53,19 +53,29 @@ class MessageLookup extends MessageLookupByLibrary {
         "editorSelectScreenFooterTitle":
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
-            MessageLookupByLibrary.simpleMessage("10월 중 오픈"),
+            MessageLookupByLibrary.simpleMessage("11월 중 오픈"),
+        "errorMsgCamera":
+            MessageLookupByLibrary.simpleMessage("촬영 가능한 카메라가\n존재하지 않습니다."),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "에디터 이미지를 가져오던 중\n문제가 발생하였습니다."),
+        "errorMsgImageCrop":
+            MessageLookupByLibrary.simpleMessage("이미지 자르기를 실패하였습니다."),
         "errorMsgImageLoading":
             MessageLookupByLibrary.simpleMessage("이미지 불러오기를 실패하였습니다."),
         "errorMsgImageProcess":
             MessageLookupByLibrary.simpleMessage("이미지 처리 중\n오류가 발생했습니다."),
         "errorMsgImageServer": MessageLookupByLibrary.simpleMessage(
             "서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요."),
+        "errorMsgKakaoTalk":
+            MessageLookupByLibrary.simpleMessage("카카오톡 채널 이동 과정에\n에러가 발생했어요."),
         "errorMsgLogin":
             MessageLookupByLibrary.simpleMessage("유저 확인과정에서\n오류가 발생했습니다."),
+        "errorMsgPrivacy":
+            MessageLookupByLibrary.simpleMessage("개인정보 처리방침 페이지에\n에러가 발생했어요."),
         "errorMsgStorage":
             MessageLookupByLibrary.simpleMessage("저장 공간에 문제가 발생했습니다."),
+        "errorMsgTakePhoto":
+            MessageLookupByLibrary.simpleMessage("카메라 촬영중에 오류가 발생했습니다."),
         "errorMsgWaitRankServer":
             MessageLookupByLibrary.simpleMessage("이미지 생성에 실패했습니다."),
         "faceReportButton": MessageLookupByLibrary.simpleMessage("얼굴형 분석하러 가기"),

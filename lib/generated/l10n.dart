@@ -130,6 +130,26 @@ class S {
     );
   }
 
+  /// `issue with the privacy policy page`
+  String get errorMsgPrivacy {
+    return Intl.message(
+      'issue with the privacy policy page',
+      name: 'errorMsgPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `error occurred\nwhile going to the Kakao Talk channel.`
+  String get errorMsgKakaoTalk {
+    return Intl.message(
+      'error occurred\nwhile going to the Kakao Talk channel.',
+      name: 'errorMsgKakaoTalk',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `error occurred\nduring the user verification.`
   String get errorMsgLogin {
     return Intl.message(
@@ -175,6 +195,36 @@ class S {
     return Intl.message(
       'We couldn\'t load the image\ndue to a server error.\nPlease regenerate the image',
       name: 'errorMsgImageServer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An error occurred during image cropping.`
+  String get errorMsgImageCrop {
+    return Intl.message(
+      'An error occurred during image cropping.',
+      name: 'errorMsgImageCrop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There is no camera available`
+  String get errorMsgCamera {
+    return Intl.message(
+      'There is no camera available',
+      name: 'errorMsgCamera',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An error occurred during taking photo`
+  String get errorMsgTakePhoto {
+    return Intl.message(
+      'An error occurred during taking photo',
+      name: 'errorMsgTakePhoto',
       desc: '',
       args: [],
     );

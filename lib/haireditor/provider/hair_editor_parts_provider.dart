@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,7 +38,7 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
   }) : super(ModelLoading());
 
   getHairParts(String partType) async {
-    const String errorMsg = '에디터 이미지를 가져오던 중\n문제가 발생하였습니다.';
+    final String errorMsg = Intl.message('errorMsgEditorServer');
     try {
       final appDir = await getApplicationDocumentsDirectory();
       final prefs = await SharedPreferences.getInstance();

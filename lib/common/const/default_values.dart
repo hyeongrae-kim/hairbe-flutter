@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 /// convert image size for generating ai image
 const IMG_RESIZE_SIZE = 512;
 
@@ -16,8 +18,8 @@ const OPTION_UPDATE = 'option_update';
 const REPORT_TYPE_INIT = 'init_report';
 
 /// AI Image process loading texts
-const IMAGE_PROCESS_FIRST_TEXT = '이미지 생성 중입니다.';
-const IMAGE_PROCESS_SECOND_TEXT = '거의 다 됐어요!';
+final String IMAGE_PROCESS_FIRST_TEXT = Intl.message('imageGenerateLoading');
+final String IMAGE_PROCESS_SECOND_TEXT = Intl.message('imageSaveLoading');
 
 /// secure storage keys
 const FCM_TOKEN_KEY = 'fcmToken';

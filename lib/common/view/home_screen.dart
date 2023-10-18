@@ -9,6 +9,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../component/permission_dialog.dart';
 import '../const/default_values.dart';
+import '../utills/ga_log_event.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
@@ -76,8 +77,17 @@ class HomeScreen extends ConsumerWidget {
           style: ButtonStyle(
             overlayColor: MaterialStateColor.resolveWith((states) => Colors.black.withOpacity(0.13)),
           ),
-          onPressed: () {
-            context.push('/review_event');
+          onPressed: () async {
+            logButtonClick('KakaoFeedbackButton');
+            final Uri url = Uri.parse('https://pf.kakao.com/_eDqxhG/chat');
+            if (await canLaunchUrl(url)) {
+              launchUrl(
+                url,
+                mode: LaunchMode.externalApplication,
+              );
+            } else {
+              if(context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgKakaoTalk')}).toString());
+            }
           },
           child: Text(
             Intl.message('reviewButton'),
@@ -115,7 +125,7 @@ class HomeScreen extends ConsumerWidget {
                     final Uri url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
                     launchUrl(url);
                   } catch (e) {
-                    context.push(Uri(path: '/error', queryParameters: {'error_text': '개인정보 처리방침 페이지에\n에러가 발생했어요.'}).toString());
+                    context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy')}).toString());
                   }
                 },
                 child: Text(
