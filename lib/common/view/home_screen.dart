@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -40,10 +41,10 @@ class HomeScreen extends ConsumerWidget {
                   context.push('/camera/$CAMERA_TYPE_REPORT');
                 }
               } else {
-                if (context.mounted) showPermissionDialog(context, '사진 촬영');
+                if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
               }
             } else if (checkStatus.isPermanentlyDenied) {
-              if (context.mounted) showPermissionDialog(context, '사진 촬영');
+              if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
             } else {
               if (context.mounted) {
                 context.push('/camera/$CAMERA_TYPE_REPORT');
@@ -52,7 +53,7 @@ class HomeScreen extends ConsumerWidget {
           },
           child: menuButton(
             screenW,
-            '얼굴형 분석하러 가기',
+            Intl.message('faceReportButton'),
             PRIMARY_RED,
             Icons.face_3_outlined,
           ),
@@ -65,7 +66,7 @@ class HomeScreen extends ConsumerWidget {
           },
           child: menuButton(
             screenW,
-            '나의 검사지 확인하기',
+            Intl.message('faceReportHistoryButton'),
             PRIMARY_BLUE,
             Icons.history_outlined,
           ),
@@ -78,9 +79,9 @@ class HomeScreen extends ConsumerWidget {
           onPressed: () {
             context.push('/review_event');
           },
-          child: const Text(
-            '카카오톡을 통해 유저 목소리를 들려주세요!',
-            style: TextStyle(
+          child: Text(
+            Intl.message('reviewButton'),
+            style: const TextStyle(
               color: Colors.black,
               fontSize: 12.0,
               fontWeight: FontWeight.w500,
@@ -97,9 +98,9 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () {
                   context.push('/terms');
                 },
-                child: const Text(
-                  '이용약관',
-                  style: TextStyle(fontSize: 10.0),
+                child: Text(
+                  Intl.message('termsButton'),
+                  style: const TextStyle(fontSize: 10.0),
                 ),
               ),
               const SizedBox(width: 10.0),
@@ -117,9 +118,9 @@ class HomeScreen extends ConsumerWidget {
                     context.push(Uri(path: '/error', queryParameters: {'error_text': '개인정보 처리방침 페이지에\n에러가 발생했어요.'}).toString());
                   }
                 },
-                child: const Text(
-                  '개인정보 처리방침',
-                  style: TextStyle(fontSize: 10.0),
+                child: Text(
+                  Intl.message('privacyButton'),
+                  style: const TextStyle(fontSize: 10.0),
                 ),
               ),
             ],
@@ -274,13 +275,13 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
               right: 16.0,
               child: Column(
                 children: [
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
-                        'AI 헤어 에디터',
+                        Intl.message('aiHairEditor'),
                         textAlign: TextAlign.start,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
                           fontSize: 24.0,
@@ -292,9 +293,9 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      const Text(
-                        'AI 헤어스타일 체험을 통해,\n나에게 맞는 스타일을 찾아보세요!',
-                        style: TextStyle(
+                      Text(
+                        Intl.message('aiHairEditorDescription'),
+                        style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w400,
                           fontSize: 15.0,

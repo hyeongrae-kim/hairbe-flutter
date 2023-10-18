@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_settings/app_settings.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../const/colors.dart';
 
@@ -46,9 +47,9 @@ void showPermissionDialog(BuildContext context, String purpose) {
                             borderRadius: BorderRadius.only(
                                 bottomLeft: Radius.circular(22.0)),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Text(
-                              '취소',
+                              Intl.message('cancelButton'),
                             ),
                           ),
                         ),
@@ -65,10 +66,10 @@ void showPermissionDialog(BuildContext context, String purpose) {
                             borderRadius: BorderRadius.only(
                                 bottomRight: Radius.circular(22.0)),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Text(
-                              '설정',
-                              style: TextStyle(
+                              Intl.message('settingsButton'),
+                              style: const TextStyle(
                                 color: Colors.white,
                               ),
                             ),
