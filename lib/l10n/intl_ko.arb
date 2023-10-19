@@ -7,6 +7,10 @@
     "getUpdateButton": "업데이트",
     "saveButton": "저장",
     "shareButton": "공유",
+    "yesButton": "예",
+    "noButton": "아니오",
+    "nextButton":"다음",
+    "weekNoShowMsg": "일주일 동안 보지 않기",
     "errorMsg": "에러가 발생하였습니다.",
     "errorMsgPrivacy": "개인정보 처리방침 페이지에\n에러가 발생했어요.",
     "errorMsgKakaoTalk": "카카오톡 채널 이동 과정에\n에러가 발생했어요.",
@@ -20,6 +24,7 @@
     "errorMsgTakePhoto": "카메라 촬영중에 오류가 발생했습니다.",
     "errorMsgEditorServer": "에디터 이미지를 가져오던 중\n문제가 발생하였습니다.",
     "errorMsgWaitRankServer": "이미지 생성에 실패했습니다.",
+    "errorMsgCheekSelect": "광대 선택과정에서\n문제가 생겼습니다.",
     "cameraAccessRightsDesc": "사진 촬영을 위해\n접근 권한을 허용해주세요.",
     "albumAccessRightsDesc": "앨범 접근을 위해\n접근 권한을 허용해주세요.",
     "photoSaveAccessRightsDesc": "사진 저장을 위해\n접근 권한을 허용해주세요.",
@@ -61,5 +66,12 @@
     "editorAIImageButton": "AI로 헤어 생성하기",
     "saveCompleteMsg": "저장이 완료되었습니다.",
     "faceReportHistoryTitle": "얼굴형 분석 결과",
-    "faceReportHistoryEmptyDesc": "아직 분석 기록이 없어요 😢\n얼굴형을 분석하고,\n어울리는 헤어를 찾아보세요!"
+    "faceReportHistoryEmptyDesc": "아직 분석 기록이 없어요 😢\n얼굴형을 분석하고,\n어울리는 헤어를 찾아보세요!",
+    "cheekboneQuestion": "평소 광대가 부각된 편이라\n생각하시나요?",
+    "chinTypeOval": "계란",
+    "chinTypeRound": "둥근",
+    "chinTypeTriangle": "역삼각",
+    "chinTypeSquare": "사각",
+    "chinTypeDiamond": "육각",
+    "chinQuestion": "본인과 가장 형태가 유사한\n턱을 골라주세요."
 }

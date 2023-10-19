@@ -9,7 +9,6 @@ import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/provider/report_provider.dart';
-import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/user/model/user_face_history_model.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
 import 'package:intl/intl.dart';

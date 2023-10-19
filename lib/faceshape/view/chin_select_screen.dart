@@ -13,6 +13,7 @@ import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_analysis_provider.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/provider/report_provider.dart';
+import 'package:intl/intl.dart';
 
 import '../../common/const/default_values.dart';
 
@@ -24,7 +25,13 @@ class ChinSelectScreen extends ConsumerStatefulWidget {
 }
 
 class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
-  List<String> chinTypeNames = ['계란', '둥근', '역삼각', '사각', '육각'];
+  List<String> chinTypeNames = [
+    Intl.message('chinTypeOval'),
+    Intl.message('chinTypeRound'),
+    Intl.message('chinTypeTriangle'),
+    Intl.message('chinTypeSquare'),
+    Intl.message('chinTypeDiamond'),
+  ];
   List<Chin> chins = [Chin.OVAL, Chin.ROUND, Chin.TRIANGLE, Chin.SQUARE, Chin.DIAMOND];
   List<String> chinImages = [
     'asset/img/egg_chin_',
@@ -34,6 +41,7 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
     'asset/img/diamond_chin_'
   ];
   int selectedIndex = -1;
+
   @override
   void initState() {
     /// GA log screen
@@ -42,23 +50,22 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
     super.initState();
   }
 
-
   @override
   Widget build(BuildContext context) {
     final FaceFromUser status = ref.watch(faceFromUserProvider);
-    if(status.chinImageFile==null){
-      return const ErrorScreen(errorText: '사진 촬영과정에서\n문제가 생겼습니다.');
-    } else if(status.cheek==null){
-      return const ErrorScreen(errorText: '광대 선택과정에서\n문제가 생겼습니다.');
+    if (status.chinImageFile == null) {
+      return ErrorScreen(errorText: Intl.message('errorMsgTakePhoto'));
+    } else if (status.cheek == null) {
+      return ErrorScreen(errorText: Intl.message('errorMsgCheekSelect'));
     }
 
-    if(status.cheek==true && chinTypeNames.length==5){
+    if (status.cheek == true && chinTypeNames.length == 5) {
       chinTypeNames = chinTypeNames.sublist(2);
       chins = chins.sublist(2);
       chinImages = chinImages.sublist(2);
-    } else if(status.cheek==false && chinTypeNames.length==5){
-      chinTypeNames = chinTypeNames.where((element) => element!='역삼각').toList();
-      chins = chins.where((element) => element!=Chin.TRIANGLE).toList();
+    } else if (status.cheek == false && chinTypeNames.length == 5) {
+      chinTypeNames = chinTypeNames.where((element) => element != Intl.message('chinTypeTriangle')).toList();
+      chins = chins.where((element) => element != Chin.TRIANGLE).toList();
       chinImages = chinImages.where((element) => !element.contains('triangle')).toList();
     }
 
@@ -72,10 +79,10 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '본인과 가장 형태가 유사한\n턱을 골라주세요.',
+            Text(
+              Intl.message('chinQuestion'),
               textAlign: TextAlign.start,
-              style: TextStyle(
+              style: const TextStyle(
                 fontWeight: FontWeight.w500,
                 fontSize: 24,
               ),
@@ -96,11 +103,7 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
                     // You won't see infinite size error
                     crossAxisSpacing: 12.0,
                     mainAxisSpacing: 12.0,
-                    children: chinTypeNames
-                        .asMap()
-                        .entries
-                        .map((e) => chinBox(e.value, chinImages[e.key], screenW, e.key))
-                        .toList(),
+                    children: chinTypeNames.asMap().entries.map((e) => chinBox(e.value, chinImages[e.key], screenW, e.key)).toList(),
                   ),
                   const SizedBox(height: 12),
                   if (selectedIndex != -1)
@@ -114,12 +117,12 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
                           context.push(Uri(path: '/analysis_report', queryParameters: {'report_type': REPORT_TYPE_INIT}).toString());
                         },
                         child: CustomTextButton(
-                          buttonName: '결과 보러가기',
+                          buttonName: Intl.message('getReportButton'),
                           buttonColor: PRIMARY_BLUE,
                           iconSize: screenW * 0.06,
                           fontSize: 17,
                           rightIconColor: Colors.white,
-                          width: screenW-44,
+                          width: screenW - 44,
                           height: 68,
                           fontColor: Colors.white,
                         ),
@@ -136,7 +139,7 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
 
   void sendData() async {
     int faceAnalysisId = await ref.read(faceAnalysisProvider.notifier).requestFaceAnalysisId();
-    if(faceAnalysisId==-1){
+    if (faceAnalysisId == -1) {
       return;
     }
     ref.read(reportProvider.notifier).createReport(faceAnalysisId);

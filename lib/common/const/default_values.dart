@@ -27,3 +27,7 @@ const USER_NAME_KEY = 'name';
 
 /// Init User State
 const INIT_USER_STATE = 'First Login';
+
+/// Language State
+const KOREAN = 'ko';
+const ENGLISH = 'en';

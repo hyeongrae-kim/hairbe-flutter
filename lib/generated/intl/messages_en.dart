@@ -40,6 +40,15 @@ class MessageLookup extends MessageLookupByLibrary {
         "cameraAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
             "Please grant access\nto take photos."),
         "cancelButton": MessageLookupByLibrary.simpleMessage("Cancel"),
+        "cheekboneQuestion": MessageLookupByLibrary.simpleMessage(
+            "Do you think your cheekbones\nare usually prominent?"),
+        "chinQuestion": MessageLookupByLibrary.simpleMessage(
+            "Please choose the chin\nthat most closely resembles your shape."),
+        "chinTypeDiamond": MessageLookupByLibrary.simpleMessage("DIAMOND"),
+        "chinTypeOval": MessageLookupByLibrary.simpleMessage("OVAL"),
+        "chinTypeRound": MessageLookupByLibrary.simpleMessage("ROUND"),
+        "chinTypeSquare": MessageLookupByLibrary.simpleMessage("SQUARE"),
+        "chinTypeTriangle": MessageLookupByLibrary.simpleMessage("TRIANGLE"),
         "confirmButton": MessageLookupByLibrary.simpleMessage("OK"),
         "cropScreenDesc": MessageLookupByLibrary.simpleMessage(
             "Crop the photo\nin a 1:1 ratio!"),
@@ -60,6 +69,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("an error has occurred"),
         "errorMsgCamera": MessageLookupByLibrary.simpleMessage(
             "There is no camera available"),
+        "errorMsgCheekSelect": MessageLookupByLibrary.simpleMessage(
+            "An error occurred while selecting cheek"),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "An issue occurred\nwhile fetching the editor image"),
         "errorMsgImageCrop": MessageLookupByLibrary.simpleMessage(
@@ -79,7 +90,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "errorMsgStorage": MessageLookupByLibrary.simpleMessage(
             "issue with the storage space"),
         "errorMsgTakePhoto": MessageLookupByLibrary.simpleMessage(
-            "An error occurred during taking photo"),
+            "An error occurred while taking photo"),
         "errorMsgWaitRankServer":
             MessageLookupByLibrary.simpleMessage("Image generation failed."),
         "faceReportButton":
@@ -92,6 +103,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Face Report List"),
         "getAIImageFromEditorSelect": MessageLookupByLibrary.simpleMessage(
             "⚡️ Check out your recent styling records!"),
+        "getReportButton":
+            MessageLookupByLibrary.simpleMessage("Get Face Shape Report"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("Update"),
         "imageGenerateLoading": MessageLookupByLibrary.simpleMessage(
             "Image generation in progress."),
@@ -111,6 +124,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "Due to significant changes, you need to update the app in order to use it."),
         "minUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("Mandatory update required"),
+        "nextButton": MessageLookupByLibrary.simpleMessage("Next"),
+        "noButton": MessageLookupByLibrary.simpleMessage("No"),
         "openAlbumButton":
             MessageLookupByLibrary.simpleMessage("Select a photo"),
         "photoSaveAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
@@ -132,6 +147,9 @@ class MessageLookup extends MessageLookupByLibrary {
         "takePhotoButton": MessageLookupByLibrary.simpleMessage("Camera"),
         "termsButton": MessageLookupByLibrary.simpleMessage("Terms of Service"),
         "title": MessageLookupByLibrary.simpleMessage("HairBe"),
-        "updateLaterButton": MessageLookupByLibrary.simpleMessage("Later")
+        "updateLaterButton": MessageLookupByLibrary.simpleMessage("Later"),
+        "weekNoShowMsg":
+            MessageLookupByLibrary.simpleMessage("Don\'t show up for a week"),
+        "yesButton": MessageLookupByLibrary.simpleMessage("Yes")
       };
 }

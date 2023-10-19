@@ -130,6 +130,46 @@ class S {
     );
   }
 
+  /// `Yes`
+  String get yesButton {
+    return Intl.message(
+      'Yes',
+      name: 'yesButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No`
+  String get noButton {
+    return Intl.message(
+      'No',
+      name: 'noButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next`
+  String get nextButton {
+    return Intl.message(
+      'Next',
+      name: 'nextButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Don't show up for a week`
+  String get weekNoShowMsg {
+    return Intl.message(
+      'Don\'t show up for a week',
+      name: 'weekNoShowMsg',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `an error has occurred`
   String get errorMsg {
     return Intl.message(
@@ -230,10 +270,10 @@ class S {
     );
   }
 
-  /// `An error occurred during taking photo`
+  /// `An error occurred while taking photo`
   String get errorMsgTakePhoto {
     return Intl.message(
-      'An error occurred during taking photo',
+      'An error occurred while taking photo',
       name: 'errorMsgTakePhoto',
       desc: '',
       args: [],
@@ -255,6 +295,16 @@ class S {
     return Intl.message(
       'Image generation failed.',
       name: 'errorMsgWaitRankServer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An error occurred while selecting cheek`
+  String get errorMsgCheekSelect {
+    return Intl.message(
+      'An error occurred while selecting cheek',
+      name: 'errorMsgCheekSelect',
       desc: '',
       args: [],
     );
@@ -675,6 +725,86 @@ class S {
     return Intl.message(
       'There is no analysis records 😢\nAnalyze your face shape and\nfind a hair style that suits you!',
       name: 'faceReportHistoryEmptyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Do you think your cheekbones\nare usually prominent?`
+  String get cheekboneQuestion {
+    return Intl.message(
+      'Do you think your cheekbones\nare usually prominent?',
+      name: 'cheekboneQuestion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `OVAL`
+  String get chinTypeOval {
+    return Intl.message(
+      'OVAL',
+      name: 'chinTypeOval',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `ROUND`
+  String get chinTypeRound {
+    return Intl.message(
+      'ROUND',
+      name: 'chinTypeRound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TRIANGLE`
+  String get chinTypeTriangle {
+    return Intl.message(
+      'TRIANGLE',
+      name: 'chinTypeTriangle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `SQUARE`
+  String get chinTypeSquare {
+    return Intl.message(
+      'SQUARE',
+      name: 'chinTypeSquare',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DIAMOND`
+  String get chinTypeDiamond {
+    return Intl.message(
+      'DIAMOND',
+      name: 'chinTypeDiamond',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please choose the chin\nthat most closely resembles your shape.`
+  String get chinQuestion {
+    return Intl.message(
+      'Please choose the chin\nthat most closely resembles your shape.',
+      name: 'chinQuestion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Get Face Shape Report`
+  String get getReportButton {
+    return Intl.message(
+      'Get Face Shape Report',
+      name: 'getReportButton',
       desc: '',
       args: [],
     );

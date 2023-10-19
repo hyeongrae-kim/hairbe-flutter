@@ -38,6 +38,15 @@ class MessageLookup extends MessageLookupByLibrary {
         "cameraAccessRightsDesc":
             MessageLookupByLibrary.simpleMessage("사진 촬영을 위해\n접근 권한을 허용해주세요."),
         "cancelButton": MessageLookupByLibrary.simpleMessage("취소"),
+        "cheekboneQuestion":
+            MessageLookupByLibrary.simpleMessage("평소 광대가 부각된 편이라\n생각하시나요?"),
+        "chinQuestion":
+            MessageLookupByLibrary.simpleMessage("본인과 가장 형태가 유사한\n턱을 골라주세요."),
+        "chinTypeDiamond": MessageLookupByLibrary.simpleMessage("육각"),
+        "chinTypeOval": MessageLookupByLibrary.simpleMessage("계란"),
+        "chinTypeRound": MessageLookupByLibrary.simpleMessage("둥근"),
+        "chinTypeSquare": MessageLookupByLibrary.simpleMessage("사각"),
+        "chinTypeTriangle": MessageLookupByLibrary.simpleMessage("역삼각"),
         "confirmButton": MessageLookupByLibrary.simpleMessage("확인"),
         "cropScreenDesc":
             MessageLookupByLibrary.simpleMessage("1:1 비율로 사진을 잘라주세요!"),
@@ -57,6 +66,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "errorMsg": MessageLookupByLibrary.simpleMessage("에러가 발생하였습니다."),
         "errorMsgCamera":
             MessageLookupByLibrary.simpleMessage("촬영 가능한 카메라가\n존재하지 않습니다."),
+        "errorMsgCheekSelect":
+            MessageLookupByLibrary.simpleMessage("광대 선택과정에서\n문제가 생겼습니다."),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "에디터 이미지를 가져오던 중\n문제가 발생하였습니다."),
         "errorMsgImageCrop":
@@ -106,6 +117,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "중요한 변경으로 인해 업데이트를 해야만 앱을 이용할 수 있어요."),
         "minUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("업데이트가 필요"),
+        "nextButton": MessageLookupByLibrary.simpleMessage("다음"),
+        "noButton": MessageLookupByLibrary.simpleMessage("아니오"),
         "openAlbumButton": MessageLookupByLibrary.simpleMessage("앨범에서 사진 가져오기"),
         "photoSaveAccessRightsDesc":
             MessageLookupByLibrary.simpleMessage("사진 저장을 위해\n접근 권한을 허용해주세요."),
@@ -125,6 +138,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "takePhotoButton": MessageLookupByLibrary.simpleMessage("사진 촬영하러 가기"),
         "termsButton": MessageLookupByLibrary.simpleMessage("이용약관"),
         "title": MessageLookupByLibrary.simpleMessage("헤어비"),
-        "updateLaterButton": MessageLookupByLibrary.simpleMessage("나중에")
+        "updateLaterButton": MessageLookupByLibrary.simpleMessage("나중에"),
+        "weekNoShowMsg": MessageLookupByLibrary.simpleMessage("일주일 동안 보지 않기"),
+        "yesButton": MessageLookupByLibrary.simpleMessage("예")
       };
 }
