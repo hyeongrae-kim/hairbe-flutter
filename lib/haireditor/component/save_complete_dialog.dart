@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../common/const/colors.dart';
 
@@ -27,7 +28,7 @@ void showSaveCompleteDialog(BuildContext context, bool complete) {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      complete ? '저장이 완료되었습니다.' : '에러가 발생하였습니다.',
+                      complete ? Intl.message('saveCompleteMsg') : Intl.message('errorMsg'),
                       textAlign: TextAlign.left,
                       style: const TextStyle(
                         fontSize: 17.0,
@@ -48,9 +49,9 @@ void showSaveCompleteDialog(BuildContext context, bool complete) {
                       onPressed: () {
                         context.pop();
                       },
-                      child: const Text(
-                        '확인',
-                        style: TextStyle(
+                      child: Text(
+                        Intl.message('confirmButton'),
+                        style: const TextStyle(
                           fontSize: 15.0,
                           fontWeight: FontWeight.w500,
                           color: PRIMARY_BLUE,

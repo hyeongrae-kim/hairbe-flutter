@@ -153,7 +153,7 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Icon(
               icon,
@@ -161,7 +161,8 @@ class HomeScreen extends ConsumerWidget {
               color: iconColor,
             ),
             const SizedBox(width: 24.0),
-            Expanded(
+            Flexible(
+              fit: FlexFit.tight,
               child: Text(
                 title,
                 style: const TextStyle(
@@ -301,17 +302,18 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
                   ),
                   const SizedBox(height: 13.0),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        Intl.message('aiHairEditorDescription'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 15.0,
+                      Flexible(
+                        child: Text(
+                          Intl.message('aiHairEditorDescription'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w400,
+                            fontSize: 15.0,
+                          ),
                         ),
                       ),
-                      Expanded(child: Container()),
                       const Icon(
                         Icons.navigate_next_rounded,
                         size: 32.0,

@@ -7,6 +7,7 @@
     "getUpdateButton": "업데이트",
     "saveButton": "저장",
     "shareButton": "공유",
+    "errorMsg": "에러가 발생하였습니다.",
     "errorMsgPrivacy": "개인정보 처리방침 페이지에\n에러가 발생했어요.",
     "errorMsgKakaoTalk": "카카오톡 채널 이동 과정에\n에러가 발생했어요.",
     "errorMsgLogin": "유저 확인과정에서\n오류가 발생했습니다.",
@@ -57,5 +58,6 @@
     "editorScreenLastLoading": "이미지 처리 중입니다.",
     "imageGenerateLoading": "이미지 생성 중입니다.",
     "imageSaveLoading": "거의 다 됐어요!",
-    "editorAIImageButton": "AI로 헤어 생성하기"
+    "editorAIImageButton": "AI로 헤어 생성하기",
+    "saveCompleteMsg": "저장이 완료되었습니다."
 }

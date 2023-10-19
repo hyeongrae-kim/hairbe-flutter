@@ -130,6 +130,16 @@ class S {
     );
   }
 
+  /// `an error has occurred`
+  String get errorMsg {
+    return Intl.message(
+      'an error has occurred',
+      name: 'errorMsg',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `issue with the privacy policy page`
   String get errorMsgPrivacy {
     return Intl.message(
@@ -380,10 +390,10 @@ class S {
     );
   }
 
-  /// `Through the AI hairstyle experience,\nfind a style that works for you!`
+  /// `Through the AI hairstyle editor,\nfind a style that works for you!`
   String get aiHairEditorDescription {
     return Intl.message(
-      'Through the AI hairstyle experience,\nfind a style that works for you!',
+      'Through the AI hairstyle editor,\nfind a style that works for you!',
       name: 'aiHairEditorDescription',
       desc: '',
       args: [],
@@ -510,30 +520,30 @@ class S {
     );
   }
 
-  /// `Upcoming update on October`
+  /// `Upcoming update\non October`
   String get editorSelectorCloseButton {
     return Intl.message(
-      'Upcoming update on October',
+      'Upcoming update\non October',
       name: 'editorSelectorCloseButton',
       desc: '',
       args: [],
     );
   }
 
-  /// `Take a photo`
+  /// `Camera`
   String get takePhotoButton {
     return Intl.message(
-      'Take a photo',
+      'Camera',
       name: 'takePhotoButton',
       desc: '',
       args: [],
     );
   }
 
-  /// `Select a photo from the album`
+  /// `Select a photo`
   String get openAlbumButton {
     return Intl.message(
-      'Select a photo from the album',
+      'Select a photo',
       name: 'openAlbumButton',
       desc: '',
       args: [],
@@ -550,10 +560,10 @@ class S {
     );
   }
 
-  /// `Crop the photo in a 1:1 ratio!`
+  /// `Crop the photo\nin a 1:1 ratio!`
   String get cropScreenDesc {
     return Intl.message(
-      'Crop the photo in a 1:1 ratio!',
+      'Crop the photo\nin a 1:1 ratio!',
       name: 'cropScreenDesc',
       desc: '',
       args: [],
@@ -630,11 +640,21 @@ class S {
     );
   }
 
-  /// `Generating Hair with AI`
+  /// `Generate Hair with AI`
   String get editorAIImageButton {
     return Intl.message(
-      'Generating Hair with AI',
+      'Generate Hair with AI',
       name: 'editorAIImageButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saved in the album`
+  String get saveCompleteMsg {
+    return Intl.message(
+      'Saved in the album',
+      name: 'saveCompleteMsg',
       desc: '',
       args: [],
     );

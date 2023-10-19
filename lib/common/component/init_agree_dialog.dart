@@ -144,71 +144,67 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
   }
 
   Widget secondCheck() {
-    return SizedBox(
-      height: 30.0,
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  essentialCheck = !essentialCheck;
-                });
-              },
-              child: Row(
-                children: [
-                  circleCheck(UniqueKey(), 25.0, essentialCheck),
-                  const SizedBox(width: 10.0),
-                  Text(
-                    Intl.message('privateAgreementTitle'),
-                    textAlign: TextAlign.start,
-                    style: const TextStyle(
-                      fontSize: 13.0,
-                      fontWeight: FontWeight.w400,
-                      fontFamily: 'NotoSans',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          GestureDetector(
+    return Row(
+      children: [
+        Expanded(
+          child: GestureDetector(
             onTap: () {
-              try {
-                final Uri url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
-                launchUrl(url);
-              } catch (e) {
-                context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy')}).toString());
-              }
+              setState(() {
+                essentialCheck = !essentialCheck;
+              });
             },
-            child: const Icon(
-              Icons.keyboard_arrow_right,
-              size: 20.0,
-              color: DARK_GREY,
+            child: Row(
+              children: [
+                circleCheck(UniqueKey(), 25.0, essentialCheck),
+                const SizedBox(width: 10.0),
+                Text(
+                  Intl.message('privateAgreementTitle'),
+                  textAlign: TextAlign.start,
+                  style: const TextStyle(
+                    fontSize: 13.0,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: 'NotoSans',
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+        GestureDetector(
+          onTap: () {
+            try {
+              final Uri url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
+              launchUrl(url);
+            } catch (e) {
+              context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy')}).toString());
+            }
+          },
+          child: const Icon(
+            Icons.keyboard_arrow_right,
+            size: 20.0,
+            color: DARK_GREY,
+          ),
+        ),
+      ],
     );
   }
 
   Widget thirdCheck() {
-    return SizedBox(
-      height: 30.0,
-      child: Row(
-        children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  setState(() {
-                    selectCheck = !selectCheck;
-                  });
-                },
-                child: Row(
-                  children: [
-                    circleCheck(UniqueKey(), 25.0, selectCheck),
-                    const SizedBox(width: 10.0),
-                    Text(
+    return Row(
+      children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: () {
+                setState(() {
+                  selectCheck = !selectCheck;
+                });
+              },
+              child: Row(
+                children: [
+                  circleCheck(UniqueKey(), 25.0, selectCheck),
+                  const SizedBox(width: 10.0),
+                  Flexible(
+                    child: Text(
                       Intl.message('marketingAgreementTitle'),
                       textAlign: TextAlign.start,
                       style: const TextStyle(
@@ -217,12 +213,12 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                         fontFamily: 'NotoSans',
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 

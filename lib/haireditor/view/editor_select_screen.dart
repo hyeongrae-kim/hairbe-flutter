@@ -353,13 +353,15 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text(
-                      widget.title,
-                      textAlign: TextAlign.start,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 24.0,
+                    Flexible(
+                      child: Text(
+                        widget.title,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 24.0,
+                        ),
                       ),
                     ),
                   ],
@@ -393,6 +395,7 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
               child: Center(
                 child: Text(
                   Intl.message('editorSelectorCloseButton'),
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: MID_GREY,
                     fontSize: 24.0,
@@ -428,12 +431,14 @@ class _CompletePhotoButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              Intl.message('getAIImageFromEditorSelect'),
-              style: const TextStyle(
-                fontSize: 13.0,
-                fontWeight: FontWeight.w400,
-                color: Colors.black,
+            Flexible(
+              child: Text(
+                Intl.message('getAIImageFromEditorSelect'),
+                style: const TextStyle(
+                  fontSize: 13.0,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.black,
+                ),
               ),
             ),
             const Icon(

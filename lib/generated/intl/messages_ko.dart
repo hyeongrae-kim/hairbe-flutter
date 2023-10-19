@@ -54,6 +54,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
             MessageLookupByLibrary.simpleMessage("11월 중 오픈"),
+        "errorMsg": MessageLookupByLibrary.simpleMessage("에러가 발생하였습니다."),
         "errorMsgCamera":
             MessageLookupByLibrary.simpleMessage("촬영 가능한 카메라가\n존재하지 않습니다."),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
@@ -110,6 +111,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "reviewButton":
             MessageLookupByLibrary.simpleMessage("카카오톡을 통해 유저 목소리를 들려주세요!"),
         "saveButton": MessageLookupByLibrary.simpleMessage("저장"),
+        "saveCompleteMsg": MessageLookupByLibrary.simpleMessage("저장이 완료되었습니다."),
         "serverRepairScreenTitle":
             MessageLookupByLibrary.simpleMessage("서버 점검 중 입니다"),
         "settingsButton": MessageLookupByLibrary.simpleMessage("설정"),

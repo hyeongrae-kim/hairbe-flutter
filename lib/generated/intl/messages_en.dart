@@ -26,7 +26,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Agree to All."),
         "aiHairEditor": MessageLookupByLibrary.simpleMessage("AI Hair Editor"),
         "aiHairEditorDescription": MessageLookupByLibrary.simpleMessage(
-            "Through the AI hairstyle experience,\nfind a style that works for you!"),
+            "Through the AI hairstyle editor,\nfind a style that works for you!"),
         "albumAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
             "Please grant access\nto the album"),
         "bangCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
@@ -42,10 +42,10 @@ class MessageLookup extends MessageLookupByLibrary {
         "cancelButton": MessageLookupByLibrary.simpleMessage("Cancel"),
         "confirmButton": MessageLookupByLibrary.simpleMessage("OK"),
         "cropScreenDesc": MessageLookupByLibrary.simpleMessage(
-            "Crop the photo in a 1:1 ratio!"),
+            "Crop the photo\nin a 1:1 ratio!"),
         "cropScreenTitle": MessageLookupByLibrary.simpleMessage("Crop"),
         "editorAIImageButton":
-            MessageLookupByLibrary.simpleMessage("Generating Hair with AI"),
+            MessageLookupByLibrary.simpleMessage("Generate Hair with AI"),
         "editorScreenFirstLoading": MessageLookupByLibrary.simpleMessage(
             "Image loading may take about 15 seconds\nright after installing the app!"),
         "editorScreenLastLoading": MessageLookupByLibrary.simpleMessage(
@@ -55,7 +55,9 @@ class MessageLookup extends MessageLookupByLibrary {
         "editorSelectScreenFooterTitle":
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
-            MessageLookupByLibrary.simpleMessage("Upcoming update on October"),
+            MessageLookupByLibrary.simpleMessage("Upcoming update\non October"),
+        "errorMsg":
+            MessageLookupByLibrary.simpleMessage("an error has occurred"),
         "errorMsgCamera": MessageLookupByLibrary.simpleMessage(
             "There is no camera available"),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
@@ -105,8 +107,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "Due to significant changes, you need to update the app in order to use it."),
         "minUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("Mandatory update required"),
-        "openAlbumButton": MessageLookupByLibrary.simpleMessage(
-            "Select a photo from the album"),
+        "openAlbumButton":
+            MessageLookupByLibrary.simpleMessage("Select a photo"),
         "photoSaveAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
             "Please grant access\nto take photos."),
         "privacyButton": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
@@ -115,13 +117,15 @@ class MessageLookup extends MessageLookupByLibrary {
         "reviewButton": MessageLookupByLibrary.simpleMessage(
             "Send user opinion through Kakao Talk."),
         "saveButton": MessageLookupByLibrary.simpleMessage("Save"),
+        "saveCompleteMsg":
+            MessageLookupByLibrary.simpleMessage("Saved in the album"),
         "serverRepairScreenTitle":
             MessageLookupByLibrary.simpleMessage("Server under maintenance"),
         "settingsButton": MessageLookupByLibrary.simpleMessage("Settings"),
         "shareButton": MessageLookupByLibrary.simpleMessage("Share"),
         "storageRightsDesc": MessageLookupByLibrary.simpleMessage(
             "You need to grant access to storage."),
-        "takePhotoButton": MessageLookupByLibrary.simpleMessage("Take a photo"),
+        "takePhotoButton": MessageLookupByLibrary.simpleMessage("Camera"),
         "termsButton": MessageLookupByLibrary.simpleMessage("Terms of Service"),
         "title": MessageLookupByLibrary.simpleMessage("HairBe"),
         "updateLaterButton": MessageLookupByLibrary.simpleMessage("Later")
