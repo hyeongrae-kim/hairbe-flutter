@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
@@ -11,6 +12,11 @@ import 'package:hairbe_front/faceshape/provider/report_provider.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/user/model/user_face_history_model.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
+import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../../common/component/permission_dialog.dart';
+import '../../common/const/default_values.dart';
 
 class UserFaceHistoryScreen extends ConsumerWidget {
   const UserFaceHistoryScreen({Key? key}) : super(key: key);
@@ -18,6 +24,7 @@ class UserFaceHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(userHistoryProvider);
+    final screenW = MediaQuery.of(context).size.width;
 
     if (data is ModelLoading) {
       return DefaultLayout(
@@ -36,7 +43,10 @@ class UserFaceHistoryScreen extends ConsumerWidget {
     logScreenView('UserHistoryScreen');
 
     return DefaultLayout(
-      appbar: defaultAppBar(context: context, title: '얼굴형 검사 결과',),
+      appbar: defaultAppBar(
+        context: context,
+        title: Intl.message('faceReportHistoryTitle'),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 22.0),
         child: userHistoryList != null && userHistoryList.isNotEmpty
@@ -82,13 +92,52 @@ class UserFaceHistoryScreen extends ConsumerWidget {
                   color: DARK_GREY,
                 ),
               )
-            : const Center(
-                child: Text(
-                  '데이터가 존재하지 않습니다.',
-                  style: TextStyle(
-                    fontSize: 17.0,
-                    fontWeight: FontWeight.w400,
-                  ),
+            : Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        Intl.message('faceReportHistoryEmptyDesc'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 17.0,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32.0),
+                    GestureDetector(
+                      onTap: () async {
+                        var checkStatus = await Permission.camera.status;
+                        if (checkStatus.isDenied) {
+                          await [Permission.camera].request();
+                          bool isCameraAccepted = await Permission.camera.isGranted;
+                          if (isCameraAccepted) {
+                            if (context.mounted) {
+                              context.push('/camera/$CAMERA_TYPE_REPORT');
+                            }
+                          } else {
+                            if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
+                          }
+                        } else if (checkStatus.isPermanentlyDenied) {
+                          if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
+                        } else {
+                          if (context.mounted) {
+                            context.push('/camera/$CAMERA_TYPE_REPORT');
+                          }
+                        }
+                      },
+                      child: CustomTextButton(
+                        buttonName: Intl.message('faceReportButton'),
+                        buttonColor: PRIMARY_BLUE,
+                        fontSize: 17.0,
+                        width: screenW,
+                        height: 68.0,
+                        fontColor: Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
               ),
       ),

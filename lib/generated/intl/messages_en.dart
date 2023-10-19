@@ -86,6 +86,10 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Create My Face Report"),
         "faceReportHistoryButton":
             MessageLookupByLibrary.simpleMessage("Check Previous Reports"),
+        "faceReportHistoryEmptyDesc": MessageLookupByLibrary.simpleMessage(
+            "There is no analysis records 😢\nAnalyze your face shape and\nfind a hair style that suits you!"),
+        "faceReportHistoryTitle":
+            MessageLookupByLibrary.simpleMessage("Face Report List"),
         "getAIImageFromEditorSelect": MessageLookupByLibrary.simpleMessage(
             "⚡️ Check out your recent styling records!"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("Update"),

@@ -659,6 +659,26 @@ class S {
       args: [],
     );
   }
+
+  /// `Face Report List`
+  String get faceReportHistoryTitle {
+    return Intl.message(
+      'Face Report List',
+      name: 'faceReportHistoryTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There is no analysis records 😢\nAnalyze your face shape and\nfind a hair style that suits you!`
+  String get faceReportHistoryEmptyDesc {
+    return Intl.message(
+      'There is no analysis records 😢\nAnalyze your face shape and\nfind a hair style that suits you!',
+      name: 'faceReportHistoryEmptyDesc',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

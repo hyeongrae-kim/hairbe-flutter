@@ -59,5 +59,7 @@
     "imageGenerateLoading": "Image generation in progress.",
     "imageSaveLoading": "Almost done!",
     "editorAIImageButton": "Generate Hair with AI",
-    "saveCompleteMsg": "Saved in the album"
+    "saveCompleteMsg": "Saved in the album",
+    "faceReportHistoryTitle": "Face Report List",
+    "faceReportHistoryEmptyDesc": "There is no analysis records 😢\nAnalyze your face shape and\nfind a hair style that suits you!"
 }

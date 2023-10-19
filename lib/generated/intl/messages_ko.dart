@@ -82,6 +82,10 @@ class MessageLookup extends MessageLookupByLibrary {
         "faceReportButton": MessageLookupByLibrary.simpleMessage("얼굴형 분석하러 가기"),
         "faceReportHistoryButton":
             MessageLookupByLibrary.simpleMessage("나의 검사지 확인하기"),
+        "faceReportHistoryEmptyDesc": MessageLookupByLibrary.simpleMessage(
+            "아직 분석 기록이 없어요 😢\n얼굴형을 분석하고,\n어울리는 헤어를 찾아보세요!"),
+        "faceReportHistoryTitle":
+            MessageLookupByLibrary.simpleMessage("얼굴형 분석 결과"),
         "getAIImageFromEditorSelect":
             MessageLookupByLibrary.simpleMessage("⚡️ 도착한 헤어 스타일 체험 기록이 있어요!"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트"),

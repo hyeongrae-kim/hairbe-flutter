@@ -59,5 +59,7 @@
     "imageGenerateLoading": "이미지 생성 중입니다.",
     "imageSaveLoading": "거의 다 됐어요!",
     "editorAIImageButton": "AI로 헤어 생성하기",
-    "saveCompleteMsg": "저장이 완료되었습니다."
+    "saveCompleteMsg": "저장이 완료되었습니다.",
+    "faceReportHistoryTitle": "얼굴형 분석 결과",
+    "faceReportHistoryEmptyDesc": "아직 분석 기록이 없어요 😢\n얼굴형을 분석하고,\n어울리는 헤어를 찾아보세요!"
 }
