@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -86,7 +88,7 @@ class HomeScreen extends ConsumerWidget {
                 mode: LaunchMode.externalApplication,
               );
             } else {
-              if(context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgKakaoTalk')}).toString());
+              if (context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgKakaoTalk')}).toString());
             }
           },
           child: Text(
@@ -122,7 +124,12 @@ class HomeScreen extends ConsumerWidget {
               GestureDetector(
                 onTap: () {
                   try {
-                    final Uri url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
+                    final String language = Platform.localeName.split('_')[0];
+                    final String link = language == KOREAN
+                        ? 'https://hairbe-privacyagreement.oopy.io/'
+                        : 'https://joyous-almandine-6a1.notion.site/HairBe-Privacy-Policy-ea15432043234b038588897b791e32b6?pvs=4';
+
+                    final Uri url = Uri.parse(link);
                     launchUrl(url);
                   } catch (e) {
                     context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy')}).toString());

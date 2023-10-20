@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -184,6 +185,14 @@ class _App extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: S.delegate.supportedLocales,
+      localeResolutionCallback: (deviceLocale, supportedLocales) {
+        for (var locale in supportedLocales) {
+          if (locale.languageCode == deviceLocale!.languageCode) {
+            return deviceLocale;
+          }
+        }
+        return supportedLocales.first;
+      },
     );
   }
 }

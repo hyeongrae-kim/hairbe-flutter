@@ -49,7 +49,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "chinTypeTriangle": MessageLookupByLibrary.simpleMessage("역삼각"),
         "confirmButton": MessageLookupByLibrary.simpleMessage("확인"),
         "cropScreenDesc":
-            MessageLookupByLibrary.simpleMessage("1:1 비율로 사진을 잘라주세요!"),
+            MessageLookupByLibrary.simpleMessage("1:1 비율로\n사진을 잘라주세요!"),
         "cropScreenTitle": MessageLookupByLibrary.simpleMessage("자르기"),
         "editorAIImageButton":
             MessageLookupByLibrary.simpleMessage("AI로 헤어 생성하기"),
@@ -58,7 +58,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "editorScreenLastLoading":
             MessageLookupByLibrary.simpleMessage("이미지 처리 중입니다."),
         "editorSelectScreenFooterDesc": MessageLookupByLibrary.simpleMessage(
-            "레이어드, 펌, 염색 등 다양한 스타일 체험을 준비중에 있어요!"),
+            "레이어드, 펌, 염색 등\n다양한 스타일 체험을 준비중에 있어요!"),
         "editorSelectScreenFooterTitle":
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
@@ -108,6 +108,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "getAIImageFromEditorSelect":
             MessageLookupByLibrary.simpleMessage("⚡️ 도착한 헤어 스타일 체험 기록이 있어요!"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트"),
+        "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
+            "이미지 생성중에는\n다른 이미지를 생성할 수 없습니다."),
         "homeButton": MessageLookupByLibrary.simpleMessage("홈화면으로 가기"),
         "imageGenerateLoading":
             MessageLookupByLibrary.simpleMessage("이미지 생성 중입니다."),

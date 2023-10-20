@@ -760,6 +760,16 @@ class S {
     );
   }
 
+  /// `Cannot create another image\nwhile creating an image.`
+  String get hasProcessingImgMsg {
+    return Intl.message(
+      'Cannot create another image\nwhile creating an image.',
+      name: 'hasProcessingImgMsg',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Face Report List`
   String get faceReportHistoryTitle {
     return Intl.message(
@@ -880,20 +890,20 @@ class S {
     );
   }
 
-  /// `Check Reasons for Suggest`
+  /// `Check Reasons`
   String get reportRecommendReasonButton {
     return Intl.message(
-      'Check Reasons for Suggest',
+      'Check Reasons',
       name: 'reportRecommendReasonButton',
       desc: '',
       args: [],
     );
   }
 
-  /// `Check Reasons for Avoiding`
+  /// `Check Reasons`
   String get reportAvoidReasonButton {
     return Intl.message(
-      'Check Reasons for Avoiding',
+      'Check Reasons',
       name: 'reportAvoidReasonButton',
       desc: '',
       args: [],

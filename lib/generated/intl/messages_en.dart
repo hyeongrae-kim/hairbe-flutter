@@ -114,6 +114,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "getReportButton":
             MessageLookupByLibrary.simpleMessage("Get Face Shape Report"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("Update"),
+        "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
+            "Cannot create another image\nwhile creating an image."),
         "homeButton":
             MessageLookupByLibrary.simpleMessage("Go back home screen"),
         "imageGenerateLoading": MessageLookupByLibrary.simpleMessage(
@@ -144,13 +146,13 @@ class MessageLookup extends MessageLookupByLibrary {
         "privateAgreementTitle": MessageLookupByLibrary.simpleMessage(
             "[Required] Privacy Agreement"),
         "reportAvoidReasonButton":
-            MessageLookupByLibrary.simpleMessage("Check Reasons for Avoiding"),
+            MessageLookupByLibrary.simpleMessage("Check Reasons"),
         "reportGoEditorButton": MessageLookupByLibrary.simpleMessage(
             "Try recommended hair with AI"),
         "reportPhotoDialogTitle":
             MessageLookupByLibrary.simpleMessage("HairBe\'s result photo"),
         "reportRecommendReasonButton":
-            MessageLookupByLibrary.simpleMessage("Check Reasons for Suggest"),
+            MessageLookupByLibrary.simpleMessage("Check Reasons"),
         "reportShareReportButton":
             MessageLookupByLibrary.simpleMessage("Share my report"),
         "reportShowAIPhotoButton":
