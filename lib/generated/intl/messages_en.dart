@@ -123,7 +123,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "latestUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
             "Update and discover new features."),
         "latestUpdateDialogTitle":
-            MessageLookupByLibrary.simpleMessage("New Version Update"),
+            MessageLookupByLibrary.simpleMessage("New Version Available"),
         "lengthCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
             "Do I look good with short hair or long hair? Check out HairBe\'s AI styling!"),
         "lengthCreateButtonTitle":
@@ -133,7 +133,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
             "Due to significant changes, you need to update the app in order to use it."),
         "minUpdateDialogTitle":
-            MessageLookupByLibrary.simpleMessage("Mandatory update required"),
+            MessageLookupByLibrary.simpleMessage("New Version Update"),
         "nextButton": MessageLookupByLibrary.simpleMessage("Next"),
         "noButton": MessageLookupByLibrary.simpleMessage("No"),
         "openAlbumButton":
@@ -174,7 +174,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "takePhotoButton": MessageLookupByLibrary.simpleMessage("Camera"),
         "termsButton": MessageLookupByLibrary.simpleMessage("Terms of Service"),
         "title": MessageLookupByLibrary.simpleMessage("HairBe"),
-        "updateLaterButton": MessageLookupByLibrary.simpleMessage("Later"),
+        "updateLaterButton": MessageLookupByLibrary.simpleMessage("No,Thanks"),
         "weekNoShowMsg":
             MessageLookupByLibrary.simpleMessage("Don\'t show up for a week"),
         "yesButton": MessageLookupByLibrary.simpleMessage("Yes")

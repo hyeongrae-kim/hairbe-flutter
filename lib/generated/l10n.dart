@@ -90,10 +90,10 @@ class S {
     );
   }
 
-  /// `Later`
+  /// `No,Thanks`
   String get updateLaterButton {
     return Intl.message(
-      'Later',
+      'No,Thanks',
       name: 'updateLaterButton',
       desc: '',
       args: [],
@@ -400,20 +400,20 @@ class S {
     );
   }
 
-  /// `Mandatory update required`
+  /// `New Version Update`
   String get minUpdateDialogTitle {
     return Intl.message(
-      'Mandatory update required',
+      'New Version Update',
       name: 'minUpdateDialogTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `New Version Update`
+  /// `New Version Available`
   String get latestUpdateDialogTitle {
     return Intl.message(
-      'New Version Update',
+      'New Version Available',
       name: 'latestUpdateDialogTitle',
       desc: '',
       args: [],
