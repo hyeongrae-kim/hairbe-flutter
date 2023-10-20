@@ -13,6 +13,7 @@ import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +63,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
     return DefaultLayout(
       appbar: defaultAppBar(
         context: context,
-        title: 'AI 헤어 스타일 체험',
+        title: Intl.message('aiHairEditor'),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -76,7 +77,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                     onTap: () async {
                       logButtonClick('CheckResultImageButton');
                       if (pref == null || tempDirPath == null || appDirPath == null) {
-                        showErrorDialog(context, '저장공간 접근 권한을\n허용해야 합니다.');
+                        showErrorDialog(context, Intl.message('storageRightsDesc'));
                       } else {
                         String? imgName = pref.getString('image_name');
                         bool? updated = pref.getBool('image_updated');
@@ -104,7 +105,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
               onTap: () async {
                 logButtonClick('BangEditorButton');
                 if (pref == null || tempDirPath == null || appDirPath == null) {
-                  showErrorDialog(context, '저장공간 접근 권한을\n허용해야 합니다.');
+                  showErrorDialog(context, Intl.message('storageRightsDesc'));
                 } else {
                   if (context.mounted) {
                     if (hairEditorState == HairEditorState.loading) {
@@ -115,39 +116,39 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                   }
                 }
               },
-              child: const EditorAnimationCard(
+              child: EditorAnimationCard(
                 beforeImgUrl: 'asset/img/home_editor1-1.png',
                 afterImgUrl: 'asset/img/home_editor1-2.png',
-                title: 'AI 앞머리 생성하기',
-                description: '풀뱅? 사이드뱅? 나에게는 어떤 앞머리가 어울릴지 헤어비의 AI 앞머리 스타일링을 통해 확인해보세요!',
+                title: Intl.message('bangCreateButtonTitle'),
+                description: Intl.message('bangCreateButtonDesc'),
               ),
             ),
             const SizedBox(height: 24.0),
-            const EditorAnimationCard(
+            EditorAnimationCard(
               beforeImgUrl: 'asset/img/home_editor2-1.png',
               afterImgUrl: 'asset/img/home_editor2-2.png',
-              title: 'AI 기장 조절하기',
-              description: '나는 단발이 어울릴까, 장발이 어울릴까? 헤어비의 AI 스타일링을 통해 확인하세요!',
+              title: Intl.message('lengthCreateButtonTitle'),
+              description: Intl.message('lengthCreateButtonDesc'),
               notLaunch: true,
             ),
             const SizedBox(height: 36.0),
-            const Column(
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'Coming Soon',
-                  style: TextStyle(
+                  Intl.message('editorSelectScreenFooterTitle'),
+                  style: const TextStyle(
                     fontSize: 24.0,
                     color: Colors.black,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                SizedBox(height: 16.0),
+                const SizedBox(height: 16.0),
                 Text(
-                  '레이어드, 펌, 염색 등 다양한 스타일 체험을\n준비중에 있어요!',
+                  Intl.message('editorSelectScreenFooterDesc'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13.0,
                     color: Color(0xFF6E6E73),
                     fontWeight: FontWeight.w400,
@@ -188,16 +189,16 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                     if (isCameraAccepted) {
                       if (context.mounted) moveCameraPage(context);
                     } else {
-                      if (context.mounted) showPermissionDialog(context, '사진 촬영');
+                      if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
                     }
                   } else if (checkStatus.isPermanentlyDenied) {
-                    if (context.mounted) showPermissionDialog(context, '사진 촬영');
+                    if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
                   } else {
                     if (context.mounted) moveCameraPage(context);
                   }
                 },
                 child: CustomTextButton(
-                  buttonName: '사진 촬영하러 가기',
+                  buttonName: Intl.message('takePhotoButton'),
                   buttonColor: PRIMARY_BLUE,
                   fontSize: 17.0,
                   width: screenW - 44,
@@ -227,18 +228,18 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                     await [Permission.photos].request();
                     bool isPhotoAccepted = await Permission.photos.isGranted;
                     if (!isPhotoAccepted) {
-                      if (context.mounted) showPermissionDialog(context, '앨범 접근');
+                      if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
                     } else {
                       moveCropPage(picker);
                     }
                   } else if (checkStatus.isPermanentlyDenied) {
-                    if (context.mounted) showPermissionDialog(context, '앨범 접근');
+                    if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
                   } else {
                     moveCropPage(picker);
                   }
                 },
                 child: CustomTextButton(
-                  buttonName: '앨범에서 사진 가져오기',
+                  buttonName: Intl.message('openAlbumButton'),
                   buttonColor: LIGHT_GREY,
                   fontSize: 17.0,
                   width: screenW - 44,
@@ -263,7 +264,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
         context.push(Uri(path: '/image_crop', queryParameters: {'image_path': image.path}).toString());
       }
     } catch (e) {
-      if (context.mounted) showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+      if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
     }
   }
 
@@ -352,13 +353,15 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text(
-                      widget.title,
-                      textAlign: TextAlign.start,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 24.0,
+                    Flexible(
+                      child: Text(
+                        widget.title,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 24.0,
+                        ),
                       ),
                     ),
                   ],
@@ -389,10 +392,11 @@ class _EditorAnimationCardState extends State<EditorAnimationCard> with TickerPr
                 borderRadius: BorderRadius.circular(22.0),
                 color: Colors.black.withOpacity(0.5),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  '10월 중 오픈',
-                  style: TextStyle(
+                  Intl.message('editorSelectorCloseButton'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
                     color: MID_GREY,
                     fontSize: 24.0,
                     fontWeight: FontWeight.w500,
@@ -422,20 +426,22 @@ class _CompletePhotoButton extends StatelessWidget {
           color: PRIMARY_BLUE,
         ),
       ),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 8.0),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '⚡️ 도착한 헤어 스타일 체험 기록이 있어요!',
-              style: TextStyle(
-                fontSize: 13.0,
-                fontWeight: FontWeight.w400,
-                color: Colors.black,
+            Flexible(
+              child: Text(
+                Intl.message('getAIImageFromEditorSelect'),
+                style: const TextStyle(
+                  fontSize: 13.0,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.black,
+                ),
               ),
             ),
-            Icon(
+            const Icon(
               Icons.keyboard_arrow_right,
               color: Colors.black,
               size: 20.0,

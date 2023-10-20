@@ -9,6 +9,9 @@ import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/model/user_fcm_update_model.dart';
 import 'package:hairbe_front/user/repository/user_repository.dart';
+import 'package:intl/intl.dart';
+
+import '../../common/const/default_values.dart';
 
 final userCreateParamsProvider = StateProvider<UserCreateModel>(
   (ref) => UserCreateModel(
@@ -42,89 +45,95 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
     required this.storage,
     required this.repository,
     required this.userCreateData,
-  }) : super(ModelLoading()) {
-    checkUserState();
-  }
+  }) : super(ModelLoading());
 
   checkUserState() async {
+    final errorMsg = Intl.message('errorMsgLogin');
+    String? name = await storage.read(key: USER_NAME_KEY);
+    String? fcmToken = await storage.read(key: FCM_TOKEN_KEY);
+    Model<bool> userExistResp;
+
     try {
-      String? name = await storage.read(key: "name");
-
-      if (name == null) {
+      /// 캐싱 데이터 없으면 유저 초기 상태
+      if (name == null || fcmToken == null) {
         logFirstUser('InitUserOpen');
-        state = ModelError(message: 'First Login');
+        state = ModelError(message: INIT_USER_STATE);
         return;
       }
 
+      /// 유저 존재 확인
       final resp = await repository.getUserExistence(name);
-
-      if (resp.data == null || resp.success==false) {
-        state = ModelError(message: 'Login Error');
+      if (resp.data == null || resp.success == false) {
+        state = ModelError(message: errorMsg);
         return;
       }
-      if (resp.data ==false) {
-        state = ModelError(message: 'First Login');
+      if (resp.data == false) {
+        state = ModelError(message: INIT_USER_STATE);
         return;
       }
 
+      userExistResp = resp;
+    } catch (e) {
+      state = ModelError(message: errorMsg);
+      return;
+    }
+
+    try {
       /// FCM 토큰 검사.
-      String? beforeToken = await storage.read(key: 'fcmToken');
       String? newToken = await FirebaseMessaging.instance.getToken();
-      if(newToken==null){
-        state = ModelError(message: 'FCM 토큰값에 에러가 발생하였습니다.');
+      if (newToken == null) {
+        state = ModelError(message: errorMsg);
         return;
       }
 
       // 토큰이 로컬에 저장된 값과 비교했을 때 유효하지 않으면 서버에 업데이트 후 로컬에 저장
-      if(beforeToken==null || beforeToken!=newToken){
-        UserFCMUpdateModel fcmUpdate = UserFCMUpdateModel(username: name, newToken: newToken, beforeToken: beforeToken ?? "");
+      if (fcmToken != newToken) {
+        UserFCMUpdateModel fcmUpdate = UserFCMUpdateModel(username: name, newToken: newToken, beforeToken: fcmToken);
         final successUpdate = await repository.updateUserFCMToken(userFCMUpdateModel: fcmUpdate);
 
-
-        if(successUpdate.success==false || successUpdate.data==null || successUpdate.data==false){
-          state = ModelError(message: 'FCM 토큰 업데이트 과정에서\n 에러가 발생하였습니다.');
-          return;
+        if (successUpdate.data == true) {
+          await storage.write(key: FCM_TOKEN_KEY, value: newToken);
         } else {
-          await storage.write(key: 'fcmToken', value: newToken);
+          state = ModelError(message: INIT_USER_STATE);
+          return;
         }
       }
-
-      /// GA set user
-      if(Env.instance.getType() == BuildType.prod){
-        FirebaseAnalytics.instance.setUserId(id: name);
-      }
-
-      state = resp;
     } catch (e) {
-      state = ModelError(message: 'Login Error');
+      state = ModelError(message: INIT_USER_STATE);
+      return;
     }
+
+    state = userExistResp;
+    if(Env.instance.getType() == BuildType.prod){
+      FirebaseAnalytics.instance.setUserId(id: name);
+    }
+    return;
   }
 
   /// 신규 유저시 Init Dialog에서 사용
   Future<void> getUserName() async {
+    final errorMsg = Intl.message('errorMsgLogin');
     String? fcmToken = await FirebaseMessaging.instance.getToken();
     try {
-      if (userCreateData.privacyPolicyAgreementRequest.privacyPolicyConsent ==
-          false) {
+      if (userCreateData.privacyPolicyAgreementRequest.privacyPolicyConsent == false) {
         return;
       }
 
       UserCreateModel userCreateDataSend = userCreateData.copyWith(
-        deviceInfoRequest:
-            DeviceInfoRequestModel(registrationToken: fcmToken ?? ''),
+        deviceInfoRequest: DeviceInfoRequestModel(registrationToken: fcmToken ?? ''),
       );
 
       final resp = await repository.getNewUserId(userCreateDataSend);
 
       if (resp.data == null) {
-        state = ModelError(message: 'Login Error');
+        state = ModelError(message: errorMsg);
         return;
       }
-      await storage.write(key: 'fcmToken', value: fcmToken);
-      await storage.write(key: "name", value: resp.data);
+      await storage.write(key: FCM_TOKEN_KEY, value: fcmToken);
+      await storage.write(key: USER_NAME_KEY, value: resp.data);
       state = resp;
     } catch (e) {
-      state = ModelError(message: 'Login Error');
+      state = ModelError(message: errorMsg);
     }
   }
 }

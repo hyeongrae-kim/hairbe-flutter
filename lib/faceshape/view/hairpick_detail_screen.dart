@@ -10,8 +10,6 @@ import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
 import '../../common/const/colors.dart';
 import '../model/face_report_data_model.dart';
 
-const List<String> subTitles = ['기장', '앞머리', '레이어드, 펌'];
-
 class HairPickDetailScreen extends StatelessWidget {
   final List<SelectedStyleModel> hairPickDetails;
   final bool isRecommend;
@@ -374,46 +372,6 @@ class ImagesList extends ConsumerWidget {
               separatorBuilder: (BuildContext context, int index) => Container(width: 16.0),
             ),
           ),
-          // const SizedBox(height: 10.0),
-          // if (hasImage)
-          //   GestureDetector(
-          //     onTap: () {
-          //       HairBookParamsModel hairBookParams = const HairBookParamsModel(
-          //         hairLength: null,
-          //         perm: null,
-          //         layered: null,
-          //         bang: null,
-          //       );
-          //       if (hairStyleCode!.contains("LENGTH")) {
-          //         hairBookParams = hairBookParams.copyWith(hairLength: hairStyleCode);
-          //       } else if (hairStyleCode!.contains("PERM")) {
-          //         hairBookParams = hairBookParams.copyWith(perm: hairStyleCode);
-          //       } else if (hairStyleCode!.contains("LAYERED")) {
-          //         hairBookParams = hairBookParams.copyWith(layered: hairStyleCode);
-          //       } else if (hairStyleCode!.contains("BANG")) {
-          //         hairBookParams = hairBookParams.copyWith(bang: hairStyleCode);
-          //       }
-          //
-          //       logButtonClick('MoreHairImageButton');
-          //       ref.read(hairBookParamsProvider.notifier).update((state) => hairBookParams);
-          //       Navigator.of(context).push(
-          //         MaterialPageRoute(
-          //           builder: (context) {
-          //             return const HairBookScreen();
-          //           },
-          //         ),
-          //       );
-          //     },
-          //     child: Text(
-          //       '#$hairStyle 더 보러가기 >',
-          //       style: const TextStyle(
-          //         fontSize: 15.0,
-          //         fontWeight: FontWeight.w400,
-          //         color: PRIMARY_BLUE,
-          //         decoration: TextDecoration.underline,
-          //       ),
-          //     ),
-          //   ),
         ],
       ),
     );

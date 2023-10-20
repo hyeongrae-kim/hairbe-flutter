@@ -15,6 +15,7 @@ import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
+import 'package:intl/intl.dart';
 
 import '../../faceshape/provider/face_from_user_provider.dart';
 import '../secure_storage/secure_storage.dart';
@@ -86,7 +87,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
         if (value.isEmpty) {
           /// 사용 가능한 카메라가 존재하지 않을 때
           setState(() {
-            _errorState = '촬영가능한 카메라가\n존재하지 않습니다.';
+            _errorState = Intl.message('errorMsgCamera');
           });
         } else {
           cameras = value;
@@ -96,7 +97,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
     } catch (e) {
       /// 예기치 못한 에러
       setState(() {
-        _errorState = '카메라 접근과정에서\n에러가 발생했어요.';
+        _errorState = Intl.message('errorMsgCamera');
       });
     }
   }
@@ -349,9 +350,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                 photo = null;
               });
             },
-            child: const Text(
-              '다시찍기',
-              style: TextStyle(
+            child: Text(
+              Intl.message('cancelButton'),
+              style: const TextStyle(
                 color: Colors.black,
                 fontWeight: FontWeight.w500,
                 fontSize: 17.0,
@@ -362,7 +363,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
           GestureDetector(
             onTap: () async {
               if (widget.type == CAMERA_TYPE_REPORT) {
-                if(cropping) return;
+                if (cropping) return;
                 String? tempDirPath = ref.read(tempDirPathProvider);
                 Uint8List imageBytes = await photo!.readAsBytes();
                 img.Image? image = img.decodeImage(imageBytes);
@@ -418,15 +419,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                   setState(() {
                     cropping = false;
                   });
-                  if (context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': '이미지 로딩에 실패하였습니다.'}).toString());
+                  if (context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgImageProcess')}).toString());
                 }
               } else {
                 context.push(Uri(path: '/image_crop', queryParameters: {'image_path': photo!.path}).toString());
               }
             },
-            child: const Text(
-              '선택완료',
-              style: TextStyle(
+            child: Text(
+              Intl.message('confirmButton'),
+              style: const TextStyle(
                 color: Colors.black,
                 fontWeight: FontWeight.w500,
                 fontSize: 17.0,
@@ -452,7 +453,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       imgFile = await controller!.takePicture();
     } catch (e) {
       setState(() {
-        _errorState = '카메라 촬영에 오류가 있습니다.';
+        _errorState = Intl.message('errorMsgTakePhoto');
       });
       return;
     }
@@ -465,7 +466,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       img.Image? image = img.decodeImage(imageBytes);
       if (image == null) {
         setState(() {
-          _errorState = '파일 변환과정에서 오류가 있습니다.';
+          _errorState = Intl.message('errorMsgTakePhoto');
         });
         return;
       }
@@ -490,7 +491,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       });
     } catch (e) {
       setState(() {
-        _errorState = '사진 변환과정에서 오류가 있습니다.';
+        _errorState = Intl.message('errorMsgTakePhoto');
       });
       return;
     }

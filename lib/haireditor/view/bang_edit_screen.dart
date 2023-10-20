@@ -26,9 +26,11 @@ import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../common/const/default_values.dart';
+import '../../env/Env.dart';
 import '../provider/hair_editor_state_provider.dart';
 import '../provider/image_process_text_provider.dart';
 
@@ -52,7 +54,7 @@ class BangEditScreen extends ConsumerStatefulWidget {
 
 class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProviderStateMixin {
   List<List<img.Point>>? eyes;
-  final List<String> bangType = ['ALL', '풀뱅', '시스루뱅', '사이드뱅'];
+  final List<String> bangType = ['ALL', Intl.message('bangTypeFull'), Intl.message('bangTypeSeeThrough'), Intl.message('bangTypeSide')];
 
   /// Bang Image Edit 조작 변수
   Offset bangImgPosition = Offset.zero;
@@ -79,6 +81,9 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
   /// 로딩중
   bool isLoading = false;
+
+  /// 로딩 로그 남겼는지 체크
+  bool logging = false;
 
   /// 사진의 눈 위치를 찍어서 좌표 저장
   setEyes(Uint8List cropImgRawData) async {
@@ -110,7 +115,16 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     final cropImgRawData = ref.read(cropImageProvider);
 
     if (prefs == null || appDirPath == null || cropImgRawData == null) {
-      return const ErrorScreen(errorText: '파일 접근권한을 허용해야 합니다.');
+      return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
+    }
+
+    if (parts is Model<List<HairEditorImagesModel>?>) {
+      if (Env.instance.getType() == BuildType.prod && !logging) {
+        logScreenView('HairEditorLoadingCompleteScreen');
+        setState(() {
+          logging = true;
+        });
+      }
     }
 
     /// set Bang Type, Image keys for animation
@@ -131,8 +145,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
     /// iphone se 사이즈에서 높이가 맞지않음. 이를 해결하기 위해 imgViewSize 재조정
     double imgViewSize = screenW;
-    if (250 > screenH - topSpace - screenW) {
-      imgViewSize = screenH - topSpace - 250;
+    if (273 > screenH - topSpace - screenW) {
+      imgViewSize = screenH - topSpace - 273;
     }
 
     if (parts is ModelError) {
@@ -144,7 +158,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     if (parts is Model<List<HairEditorImagesModel>?>) {
       List<String>? imgNames = prefs.getStringList('BANG_imgNames');
       if (imgNames == null) {
-        return const ErrorScreen(errorText: '파일 접근권한을 허용해야 합니다.');
+        return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
       }
       for (final name in imgNames) {
         /// choppy 제외
@@ -175,7 +189,9 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
               right: false,
               child: Column(
                 children: [
-                  defaultAppBar(context: context),
+                  defaultAppBar(
+                    context: context,
+                  ),
                   const SizedBox(height: 10.0),
                   renderMainImage(imgViewSize, topSpace, cropImgRawData),
                   Expanded(
@@ -272,7 +288,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                     Uint8List partImgBytes = await partImgFile.readAsBytes();
                                     img.Image? partImg = img.decodeImage(partImgBytes);
                                     if (partImg == null) {
-                                      if (context.mounted) showErrorDialog(context, '파트 이미지 불러오기를\n실패하였습니다.');
+                                      if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
                                       return;
                                     }
 
@@ -347,133 +363,232 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                           ),
                           const SizedBox(height: 5.0),
                           Expanded(child: Container()),
-                          Row(
-                            children: [
-                              TextButton(
-                                onPressed: () async {
-                                  if (isLoading) {
-                                    return;
+                          GestureDetector(
+                            onTap: () async {
+                              if (bangImgPath == null || isLoading || eyes == null) {
+                                return;
+                              }
+                              setState(() {
+                                isLoading = true;
+                              });
+                              logButtonClick('GeneratePhotoButton');
+                              // final Stopwatch stopwatch = Stopwatch();
+
+                              /// 이미지 압축
+                              // print('이미지 압축 시작 ${stopwatch.elapsed}');
+                              img.Image? originImg = img.decodeImage(cropImgRawData);
+                              if (originImg == null) {
+                                return;
+                              }
+                              final int originUserImgWidth = originImg.width;
+                              final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
+                                cropImgRawData,
+                                minHeight: IMG_RESIZE_SIZE,
+                                minWidth: IMG_RESIZE_SIZE,
+                                quality: 100,
+                              );
+                              // print('이미지 압축 종료 ${stopwatch.elapsed}');
+
+                              ref.read(imageEditProvider.notifier).update((state) => ImageEditModel(
+                                    userImgCompressData: userImgCompressData,
+                                    bangImgPath: bangImgPath!,
+                                    imgViewSize: imgViewSize,
+                                    imgOriginWidth: originUserImgWidth,
+                                    hairImgAngle: bangImgAngle,
+                                    hairImgWidth: bangImgWidth,
+                                    hairImgHeight: bangImgHeight,
+                                    hairImgOriginWidth: bangImgOriginWidth,
+                                    hairImgOriginHeight: bangImgOriginHeight,
+                                    hairImgPositionDx: bangImgPosition.dx,
+                                    hairImgPositionDy: bangImgPosition.dy,
+                                    eyesList: eyes!,
+                                  ));
+
+                              await ref.read(hairEditorProvider.notifier).processImage();
+                              if (ref.read(hairEditorProvider) is ModelError) {
+                                setState(() {
+                                  isLoading = false;
+                                });
+                                final resp = ref.read(hairEditorProvider);
+                                resp as ModelError;
+                                if (context.mounted) showErrorDialog(context, resp.message);
+                              } else {
+                                final String? tempDirPath = ref.read(tempDirPathProvider);
+                                final String? imgId = ref.read(hairEditorIdProvider);
+                                setState(() {
+                                  isLoading = false;
+                                });
+                                if (tempDirPath == null || imgId == null) {
+                                  if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageProcess'));
+                                  return;
+                                } else {
+                                  /// Editor State 변경
+                                  ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
+                                  String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
+                                  if (context.mounted) {
+                                    ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
+                                    context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
                                   }
-                                  logButtonClick('ChoosePhotoAgainButton');
-                                  try {
-                                    final ImagePicker picker = ImagePicker();
-                                    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-                                    if (image != null) {
-                                      if (context.mounted) {
-                                        final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
-                                        for (var i = length; i > 0; i--) {
-                                          if (GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation != '/editor') {
-                                            context.pop();
-                                          } else {
-                                            break;
-                                          }
-                                        }
-                                        context.push(Uri(path: '/image_crop', queryParameters: {
-                                          'image_path': image.path,
-                                        }).toString());
-                                      }
-                                    }
-                                  } catch (e) {
-                                    showErrorDialog(context, '사진 선택 중\n에러가 발생했습니다.');
-                                  }
-                                },
-                                child: const Text(
-                                  '앨범',
-                                  style: TextStyle(
-                                    color: Colors.black,
+                                }
+                              }
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(24.0),
+                                color: bangImgPath != null ? null : MID_GREY,
+                                gradient: bangImgPath != null
+                                    ? const LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color(0xFF5BD9F6),
+                                          Color(0xFFA39BFF),
+                                          Color(0xFFF194ED),
+                                        ],
+                                      )
+                                    : null,
+                              ),
+                              width: screenW,
+                              height: 59.0,
+                              child: Center(
+                                child: Text(
+                                  Intl.message('editorAIImageButton'),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w500,
                                     fontSize: 17.0,
-                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ),
-                              Expanded(
-                                child: Container(),
-                              ),
-                              TextButton(
-                                onPressed: () async {
-                                  if (bangImgPath == null || isLoading || eyes == null) {
-                                    return;
-                                  }
-                                  setState(() {
-                                    isLoading = true;
-                                  });
-                                  logButtonClick('GeneratePhotoButton');
-                                  // final Stopwatch stopwatch = Stopwatch();
-
-                                  /// 이미지 압축
-                                  // print('이미지 압축 시작 ${stopwatch.elapsed}');
-                                  img.Image? originImg = img.decodeImage(cropImgRawData);
-                                  if (originImg == null) {
-                                    return;
-                                  }
-                                  final int originUserImgWidth = originImg.width;
-                                  final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
-                                    cropImgRawData,
-                                    minHeight: IMG_RESIZE_SIZE,
-                                    minWidth: IMG_RESIZE_SIZE,
-                                    quality: 100,
-                                  );
-                                  // print('이미지 압축 종료 ${stopwatch.elapsed}');
-
-                                  ref.read(imageEditProvider.notifier).update((state) => ImageEditModel(
-                                        userImgCompressData: userImgCompressData,
-                                        bangImgPath: bangImgPath!,
-                                        imgViewSize: imgViewSize,
-                                        imgOriginWidth: originUserImgWidth,
-                                        hairImgAngle: bangImgAngle,
-                                        hairImgWidth: bangImgWidth,
-                                        hairImgHeight: bangImgHeight,
-                                        hairImgOriginWidth: bangImgOriginWidth,
-                                        hairImgOriginHeight: bangImgOriginHeight,
-                                        hairImgPositionDx: bangImgPosition.dx,
-                                        hairImgPositionDy: bangImgPosition.dy,
-                                        eyesList: eyes!,
-                                      ));
-
-                                  await ref.read(hairEditorProvider.notifier).processImage();
-                                  if (ref.read(hairEditorProvider) is ModelError) {
-                                    setState(() {
-                                      isLoading = false;
-                                    });
-                                    final resp = ref.read(hairEditorProvider);
-                                    resp as ModelError;
-                                    if (context.mounted) showErrorDialog(context, resp.message);
-                                  } else {
-                                    final String? tempDirPath = ref.read(tempDirPathProvider);
-                                    final String? imgId = ref.read(hairEditorIdProvider);
-                                    setState(() {
-                                      isLoading = false;
-                                    });
-                                    if (tempDirPath == null || imgId == null) {
-                                      if (context.mounted) showErrorDialog(context, '이미지 처리 중\n에러가 발생했습니다.');
-                                      return;
-                                    } else {
-                                      /// Editor State 변경
-                                      ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
-                                      String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
-                                      if (context.mounted) {
-                                        ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
-                                        context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
-                                      }
-                                    }
-                                  }
-                                },
-                                child: const Text(
-                                  '생성',
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 17.0,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
+                          // Row(
+                          //   children: [
+                          //     TextButton(
+                          //       onPressed: () async {
+                          //         if (isLoading) {
+                          //           return;
+                          //         }
+                          //         logButtonClick('ChoosePhotoAgainButton');
+                          //         try {
+                          //           final ImagePicker picker = ImagePicker();
+                          //           final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+                          //           if (image != null) {
+                          //             if (context.mounted) {
+                          //               final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
+                          //               for (var i = length; i > 0; i--) {
+                          //                 if (GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation != '/editor') {
+                          //                   context.pop();
+                          //                 } else {
+                          //                   break;
+                          //                 }
+                          //               }
+                          //               context.push(Uri(path: '/image_crop', queryParameters: {
+                          //                 'image_path': image.path,
+                          //               }).toString());
+                          //             }
+                          //           }
+                          //         } catch (e) {
+                          //           showErrorDialog(context, '사진 선택 중\n에러가 발생했습니다.');
+                          //         }
+                          //       },
+                          //       child: const Text(
+                          //         '앨범',
+                          //         style: TextStyle(
+                          //           color: Colors.black,
+                          //           fontSize: 17.0,
+                          //           fontWeight: FontWeight.w400,
+                          //         ),
+                          //       ),
+                          //     ),
+                          //     Expanded(
+                          //       child: Container(),
+                          //     ),
+                          //     TextButton(
+                          //       onPressed: () async {
+                          //         if (bangImgPath == null || isLoading || eyes == null) {
+                          //           return;
+                          //         }
+                          //         setState(() {
+                          //           isLoading = true;
+                          //         });
+                          //         logButtonClick('GeneratePhotoButton');
+                          //         // final Stopwatch stopwatch = Stopwatch();
+                          //
+                          //         /// 이미지 압축
+                          //         // print('이미지 압축 시작 ${stopwatch.elapsed}');
+                          //         img.Image? originImg = img.decodeImage(cropImgRawData);
+                          //         if (originImg == null) {
+                          //           return;
+                          //         }
+                          //         final int originUserImgWidth = originImg.width;
+                          //         final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
+                          //           cropImgRawData,
+                          //           minHeight: IMG_RESIZE_SIZE,
+                          //           minWidth: IMG_RESIZE_SIZE,
+                          //           quality: 100,
+                          //         );
+                          //         // print('이미지 압축 종료 ${stopwatch.elapsed}');
+                          //
+                          //         ref.read(imageEditProvider.notifier).update((state) => ImageEditModel(
+                          //               userImgCompressData: userImgCompressData,
+                          //               bangImgPath: bangImgPath!,
+                          //               imgViewSize: imgViewSize,
+                          //               imgOriginWidth: originUserImgWidth,
+                          //               hairImgAngle: bangImgAngle,
+                          //               hairImgWidth: bangImgWidth,
+                          //               hairImgHeight: bangImgHeight,
+                          //               hairImgOriginWidth: bangImgOriginWidth,
+                          //               hairImgOriginHeight: bangImgOriginHeight,
+                          //               hairImgPositionDx: bangImgPosition.dx,
+                          //               hairImgPositionDy: bangImgPosition.dy,
+                          //               eyesList: eyes!,
+                          //             ));
+                          //
+                          //         await ref.read(hairEditorProvider.notifier).processImage();
+                          //         if (ref.read(hairEditorProvider) is ModelError) {
+                          //           setState(() {
+                          //             isLoading = false;
+                          //           });
+                          //           final resp = ref.read(hairEditorProvider);
+                          //           resp as ModelError;
+                          //           if (context.mounted) showErrorDialog(context, resp.message);
+                          //         } else {
+                          //           final String? tempDirPath = ref.read(tempDirPathProvider);
+                          //           final String? imgId = ref.read(hairEditorIdProvider);
+                          //           setState(() {
+                          //             isLoading = false;
+                          //           });
+                          //           if (tempDirPath == null || imgId == null) {
+                          //             if (context.mounted) showErrorDialog(context, '이미지 처리 중\n에러가 발생했습니다.');
+                          //             return;
+                          //           } else {
+                          //             /// Editor State 변경
+                          //             ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
+                          //             String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
+                          //             if (context.mounted) {
+                          //               ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
+                          //               context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
+                          //             }
+                          //           }
+                          //         }
+                          //       },
+                          //       child: const Text(
+                          //         '생성',
+                          //         style: TextStyle(
+                          //           color: Colors.black,
+                          //           fontSize: 17.0,
+                          //           fontWeight: FontWeight.w400,
+                          //         ),
+                          //       ),
+                          //     ),
+                          //   ],
+                          // ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10.0),
+                  const SizedBox(height: 15.0),
                 ],
               ),
             ),
@@ -481,19 +596,19 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
               Container(
                 color: Colors.black.withOpacity(0.5),
                 width: screenW,
-                child: const Column(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      '이미지 처리 중입니다',
-                      style: TextStyle(
+                      Intl.message('editorScreenLastLoading'),
+                      style: const TextStyle(
                         fontSize: 15.0,
                         fontWeight: FontWeight.w400,
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(height: 24.0),
-                    CircularProgressIndicator(
+                    const SizedBox(height: 24.0),
+                    const CircularProgressIndicator(
                       color: Colors.white,
                     ),
                   ],
@@ -502,23 +617,23 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
             if (thumbnailImgPaths.isEmpty)
               Container(
                 color: Colors.black.withOpacity(0.5),
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Flexible(
                         child: Text(
-                          '앱 설치 직후 이미지 로딩은\n15초 가량 걸릴 수 있어요!',
+                          Intl.message('editorScreenFirstLoading'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 15.0,
                             fontWeight: FontWeight.w400,
                             color: Colors.white,
                           ),
                         ),
                       ),
-                      SizedBox(height: 32.0),
-                      CircularProgressIndicator(
+                      const SizedBox(height: 32.0),
+                      const CircularProgressIndicator(
                         color: Colors.white,
                       ),
                     ],

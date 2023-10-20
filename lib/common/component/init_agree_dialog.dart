@@ -5,6 +5,8 @@ import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class InitAgreeDialog extends ConsumerStatefulWidget {
   const InitAgreeDialog({Key? key}) : super(key: key);
@@ -96,7 +98,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                   ),
                   child: Center(
                     child: Text(
-                      '확인',
+                      Intl.message('confirmButton'),
                       style: TextStyle(
                         fontSize: 17.0,
                         fontWeight: FontWeight.w400,
@@ -126,11 +128,11 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
         children: [
           circleCheck(UniqueKey(), 28.0, allCheck),
           const SizedBox(width: 10.0),
-          const Expanded(
+          Expanded(
             child: Text(
-              '모두 동의합니다.',
+              Intl.message('agreementAllCheck'),
               textAlign: TextAlign.start,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 17.0,
                 fontWeight: FontWeight.w700,
               ),
@@ -142,80 +144,81 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
   }
 
   Widget secondCheck() {
-    return SizedBox(
-      height: 30.0,
-      child: Row(
-        children: [
+    return Row(
+      children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              setState(() {
+                essentialCheck = !essentialCheck;
+              });
+            },
+            child: Row(
+              children: [
+                circleCheck(UniqueKey(), 25.0, essentialCheck),
+                const SizedBox(width: 10.0),
+                Text(
+                  Intl.message('privateAgreementTitle'),
+                  textAlign: TextAlign.start,
+                  style: const TextStyle(
+                    fontSize: 13.0,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: 'NotoSans',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        GestureDetector(
+          onTap: () {
+            try {
+              final Uri url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
+              launchUrl(url);
+            } catch (e) {
+              context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy')}).toString());
+            }
+          },
+          child: const Icon(
+            Icons.keyboard_arrow_right,
+            size: 20.0,
+            color: DARK_GREY,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget thirdCheck() {
+    return Row(
+      children: [
           Expanded(
             child: GestureDetector(
               onTap: () {
                 setState(() {
-                  essentialCheck = !essentialCheck;
+                  selectCheck = !selectCheck;
                 });
               },
               child: Row(
                 children: [
-                  circleCheck(UniqueKey(), 25.0, essentialCheck),
+                  circleCheck(UniqueKey(), 25.0, selectCheck),
                   const SizedBox(width: 10.0),
-                  const Text(
-                    '[필수] 개인정보 수집 및 허용',
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                      fontSize: 13.0,
-                      fontWeight: FontWeight.w400,
-                      fontFamily: 'NotoSans',
+                  Flexible(
+                    child: Text(
+                      Intl.message('marketingAgreementTitle'),
+                      textAlign: TextAlign.start,
+                      style: const TextStyle(
+                        fontSize: 13.0,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: 'NotoSans',
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          GestureDetector(
-            onTap: () {
-              context.push('/private_agreement');
-            },
-            child: const Icon(
-              Icons.keyboard_arrow_right,
-              size: 20.0,
-              color: DARK_GREY,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget thirdCheck() {
-    return SizedBox(
-      height: 30.0,
-      child: Row(
-        children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  setState(() {
-                    selectCheck = !selectCheck;
-                  });
-                },
-                child: Row(
-                  children: [
-                    circleCheck(UniqueKey(), 25.0, selectCheck),
-                    const SizedBox(width: 10.0),
-                    const Text(
-                      '[선택] 마케팅 푸시알림 동의',
-                      textAlign: TextAlign.start,
-                      style: TextStyle(
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: 'NotoSans',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 

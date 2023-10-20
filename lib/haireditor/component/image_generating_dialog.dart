@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../common/const/colors.dart';
 
@@ -23,13 +24,13 @@ void showImageGeneratingDialog(BuildContext context) {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text(
-                      '이미지 생성중에는\n다른 이미지를 생성할 수 없습니다.',
+                      Intl.message('hasProcessingImgMsg'),
                       textAlign: TextAlign.left,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 17.0,
                         fontWeight: FontWeight.w500,
                         color: Colors.black,
@@ -47,9 +48,9 @@ void showImageGeneratingDialog(BuildContext context) {
                       onPressed: () {
                         context.pop();
                       },
-                      child: const Text(
-                        '확인',
-                        style: TextStyle(
+                      child: Text(
+                        Intl.message('confirmButton'),
+                        style: const TextStyle(
                           fontSize: 15.0,
                           fontWeight: FontWeight.w500,
                           color: PRIMARY_BLUE,

@@ -29,6 +29,7 @@ class AuthProvider extends ChangeNotifier {
       if (remoteConfig == null) {
         return null;
       }
+      /// server repair screen redirect
       if (remoteConfig.serverRepairMessage != SERVER_SAFE_MSG) {
         return Uri(path: '/server_repair', queryParameters: {'message': remoteConfig.serverRepairMessage}).toString();
       }

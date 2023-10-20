@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 AppBar defaultAppBar({
   String? title,
   bool? hasPopButton,
+  List<Widget>? actions,
   required BuildContext context,
 }) {
   return AppBar(
@@ -32,5 +33,6 @@ AppBar defaultAppBar({
               size: 24.0,
             ),
           ),
+    actions: actions,
   );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../common/const/colors.dart';
 
@@ -52,12 +53,12 @@ void showErrorDialog(BuildContext context, String msg) {
                     color: PRIMARY_BLUE,
                     borderRadius: BorderRadius.only(bottomLeft: Radius.circular(16.0), bottomRight: Radius.circular(16.0)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '확인',
-                        style: TextStyle(
+                        Intl.message('confirmButton'),
+                        style: const TextStyle(
                           fontSize: 15.0,
                           fontWeight: FontWeight.w500,
                           color: Colors.white,

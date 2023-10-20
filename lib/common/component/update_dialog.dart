@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/provider/remote_config_provider.dart';
+import 'package:intl/intl.dart';
 import 'package:store_redirect/store_redirect.dart';
 
 void showUpdateDialog(BuildContext context, bool isForce) {
@@ -20,9 +21,9 @@ Widget androidDialog(bool isForce) {
   return Consumer(
     builder: (context, ref, _) {
       return AlertDialog(
-        title: Text(isForce ? '업데이트가 필요' : '새로운 버전 출시'),
+        title: Text(isForce ? Intl.message('minUpdateDialogDesc') : Intl.message('latestUpdateDialogDesc')),
         content: Text(
-          isForce ? '중요한 변경으로 인해 업데이트를 해야만 앱을 이용할 수 있어요.' : '업데이트를 하고 새로운 기능을 만나보세요.',
+          isForce ? Intl.message('minUpdateDialogDesc') : Intl.message('latestUpdateDialogDesc'),
         ),
         actions: [
           if (!isForce)
@@ -31,7 +32,7 @@ Widget androidDialog(bool isForce) {
                 context.pop();
                 ref.read(remoteConfigProvider.notifier).setUpdateState(null);
               },
-              child: const Text('나중에'),
+              child: Text(Intl.message('updateLaterButton')),
             ),
           TextButton(
               onPressed: () async {
@@ -41,7 +42,7 @@ Widget androidDialog(bool isForce) {
                   iOSAppId: '6452395655',
                 );
               },
-              child: const Text('업데이트'))
+              child: Text(Intl.message('getUpdateButton')))
         ],
       );
     },
@@ -52,9 +53,9 @@ Widget iosDialog(bool isForce) {
   return Consumer(
     builder: (context, ref, _) {
       return CupertinoAlertDialog(
-        title: Text(isForce ? '업데이트가 필요' : '새로운 버전 출시'),
+        title: Text(isForce ? Intl.message('minUpdateDialogTitle') : Intl.message('latestUpdateDialogTitle')),
         content: Text(
-          isForce ? '중요한 변경으로 인해 업데이트를 해야만 앱을 이용할 수 있어요.' : '업데이트를 하고 새로운 기능을 만나보세요.',
+          isForce ? Intl.message('minUpdateDialogDesc') : Intl.message('latestUpdateDialogDesc'),
         ),
         actions: [
           if (!isForce)
@@ -63,7 +64,7 @@ Widget iosDialog(bool isForce) {
                 context.pop();
                 ref.read(remoteConfigProvider.notifier).setUpdateState(null);
               },
-              child: const Text('나중에'),
+              child: Text(Intl.message('updateLaterButton')),
             ),
           TextButton(
               onPressed: () async {
@@ -73,7 +74,7 @@ Widget iosDialog(bool isForce) {
                   iOSAppId: '6452395655',
                 );
               },
-              child: const Text('업데이트'))
+              child: Text(Intl.message('getUpdateButton')))
         ],
       );
     },

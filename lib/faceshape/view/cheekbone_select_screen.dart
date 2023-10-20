@@ -9,6 +9,7 @@ import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
+import 'package:intl/intl.dart';
 
 class CheekboneSelectScreen extends ConsumerStatefulWidget {
   const CheekboneSelectScreen({Key? key}) : super(key: key);
@@ -44,9 +45,9 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
               Expanded(
                 child: ListView(
                   children: [
-                    const Text(
-                      '평소 광대가 부각된 편이라\n생각하시나요?',
-                      style: TextStyle(
+                    Text(
+                      Intl.message('cheekboneQuestion'),
+                      style: const TextStyle(
                         fontWeight: FontWeight.w500,
                         fontSize: 24,
                       ),
@@ -66,7 +67,7 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
                       ref.read(faceFromUserProvider.notifier).changeCheek(false);
                       context.push('/chin');
                     },
-                    child: renderButton(screenW, '아니오', Icons.close_rounded, PRIMARY_RED),
+                    child: renderButton(screenW, Intl.message('noButton'), Icons.close_rounded, PRIMARY_RED),
                   ),
                   const SizedBox(width: 22.0),
                   GestureDetector(
@@ -74,7 +75,7 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
                       ref.read(faceFromUserProvider.notifier).changeCheek(true);
                       context.push('/chin');
                     },
-                    child: renderButton(screenW, '예', Icons.check_rounded, PRIMARY_BLUE),
+                    child: renderButton(screenW, Intl.message('yesButton'), Icons.check_rounded, PRIMARY_BLUE),
                   ),
                 ],
               ),

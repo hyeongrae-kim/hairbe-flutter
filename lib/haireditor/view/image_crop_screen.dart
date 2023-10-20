@@ -10,6 +10,7 @@ import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
+import 'package:intl/intl.dart';
 import 'package:native_image_cropper/native_image_cropper.dart';
 import 'package:image/image.dart' as img;
 
@@ -76,7 +77,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
       final RenderBox renderBox = key1.currentContext!.findRenderObject() as RenderBox;
       size1 = renderBox.size;
     } else {
-      showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+      showErrorDialog(context, Intl.message('errorMsgImageLoading'));
       setState(() {
         loading = false;
       });
@@ -86,7 +87,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
       final RenderBox renderBox = key2.currentContext!.findRenderObject() as RenderBox;
       size2 = renderBox.size;
     } else {
-      showErrorDialog(context, '이미지 불러오기를 실패하였습니다.');
+      showErrorDialog(context, Intl.message('errorMsgImageLoading'));
       setState(() {
         loading = false;
       });
@@ -162,10 +163,10 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                       const SizedBox(height: 32.0),
                       Container(
                         key: key1,
-                        child: const Text(
-                          '1:1 비율로\n사진을 잘라주세요!',
+                        child: Text(
+                          Intl.message('cropScreenDesc'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 17.0,
                             fontWeight: FontWeight.w400,
                             color: Colors.white,
@@ -195,9 +196,9 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                               color: Colors.white,
                             ),
                           ),
-                          const Text(
-                            '자르기',
-                            style: TextStyle(
+                          Text(
+                            Intl.message('cropScreenTitle'),
+                            style: const TextStyle(
                               fontSize: 17.0,
                               fontWeight: FontWeight.w400,
                               color: Colors.white,
@@ -237,7 +238,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   loading = false;
                                 });
                               } catch (e) {
-                                showErrorDialog(context, '이미지 자르기를 실패하였습니다.');
+                                showErrorDialog(context, Intl.message('errorMsgImageCrop'));
                                 setState(() {
                                   loading = false;
                                 });

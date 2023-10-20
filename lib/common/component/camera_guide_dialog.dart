@@ -1,7 +1,10 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
+import 'package:intl/intl.dart';
 
 import '../secure_storage/secure_storage.dart';
 
@@ -114,7 +117,7 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                         curve: Curves.ease,
                       );
                     } else {
-                      if(isQuitCheck){
+                      if (isQuitCheck) {
                         storage.write(key: "camera_dialog_date", value: DateTime.now().toString());
                       }
                       Navigator.pop(context);
@@ -133,7 +136,7 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          currentPage != 2 ? '다음' : '확인',
+                          currentPage != 2 ? Intl.message('nextButton') : Intl.message('confirmButton'),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 17.0,
@@ -179,9 +182,9 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                   ),
                 ),
                 const SizedBox(width: 10.0),
-                const Text(
-                  '일주일 동안 보지 않기',
-                  style: TextStyle(
+                Text(
+                  Intl.message('weekNoShowMsg'),
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 17.0,
                     fontWeight: FontWeight.w400,
@@ -198,41 +201,19 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
   }
 }
 
-class CameraGuideFirstPage extends StatelessWidget {
+class CameraGuideFirstPage extends ConsumerWidget {
+  // 마스크와 안경을 벗고\n 정면을 바라봐주세요.
+  // Take off the mask and glasses\nand look straight ahead.
   const CameraGuideFirstPage({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String language = Platform.localeName.split('_')[0];
+
     return Column(
       children: [
         const SizedBox(height: 24.0),
-        RichText(
-          textAlign: TextAlign.center,
-          text: const TextSpan(
-            style: TextStyle(
-              fontSize: 21.0,
-              fontWeight: FontWeight.w700,
-              fontFamily: 'NotoSans',
-              color: Colors.black,
-            ),
-            children: [
-              TextSpan(
-                text: '마스크',
-                style: TextStyle(
-                  color: Colors.red,
-                ),
-              ),
-              TextSpan(text: '와 '),
-              TextSpan(
-                text: '안경',
-                style: TextStyle(
-                  color: Colors.red,
-                ),
-              ),
-              TextSpan(text: '을 벗고\n정면을 바라봐주세요.'),
-            ],
-          ),
-        ),
+        language == KOREAN ? koDialogMessage() : enDialogMessage(),
         const SizedBox(height: 15.0),
         Expanded(
           child: Padding(
@@ -248,43 +229,82 @@ class CameraGuideFirstPage extends StatelessWidget {
       ],
     );
   }
+
+  Widget enDialogMessage() {
+    return RichText(
+      textAlign: TextAlign.center,
+      text: const TextSpan(
+        style: TextStyle(
+          fontSize: 17.0,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'NotoSans',
+          color: Colors.black,
+        ),
+        children: [
+          TextSpan(text: 'Take off the '),
+          TextSpan(
+            text: 'mask ',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: 'and '),
+          TextSpan(
+            text: 'glasses\n',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: 'and look straight ahead'),
+        ],
+      ),
+    );
+  }
+
+  Widget koDialogMessage() {
+    return RichText(
+      textAlign: TextAlign.center,
+      text: const TextSpan(
+        style: TextStyle(
+          fontSize: 21.0,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'NotoSans',
+          color: Colors.black,
+        ),
+        children: [
+          TextSpan(
+            text: '마스크',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: '와 '),
+          TextSpan(
+            text: '안경',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: '을 벗고\n정면을 바라봐주세요.'),
+        ],
+      ),
+    );
+  }
 }
 
 class CameraGuideSecondPage extends StatelessWidget {
+  // 뒷머리는 어깨뒤로\n 넘겨주세요.
+  // Pull your hair back\nbehind your shoulders.
   const CameraGuideSecondPage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final String language = Platform.localeName.split('_')[0];
+
     return Column(
       children: [
         const SizedBox(height: 24.0),
-        RichText(
-          textAlign: TextAlign.center,
-          text: const TextSpan(
-            style: TextStyle(
-              fontSize: 21.0,
-              fontWeight: FontWeight.w700,
-              fontFamily: 'NotoSans',
-              color: Colors.black,
-            ),
-            children: [
-              TextSpan(
-                text: '뒷머리',
-                style: TextStyle(
-                  color: Colors.red,
-                ),
-              ),
-              TextSpan(text: '는 '),
-              TextSpan(
-                text: '어깨뒤로\n',
-                style: TextStyle(
-                  color: Colors.red,
-                ),
-              ),
-              TextSpan(text: '넘겨주세요.'),
-            ],
-          ),
-        ),
+        language == KOREAN ? koDialogMessage() : enDialogMessage(),
         const SizedBox(height: 15.0),
         Expanded(
           child: Padding(
@@ -300,43 +320,74 @@ class CameraGuideSecondPage extends StatelessWidget {
       ],
     );
   }
+
+  Widget enDialogMessage() {
+    return RichText(
+      textAlign: TextAlign.center,
+      text: const TextSpan(
+        style: TextStyle(
+          fontSize: 17.0,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'NotoSans',
+          color: Colors.black,
+        ),
+        children: [
+          TextSpan(text: 'Pull your hair back\n'),
+          TextSpan(
+            text: 'behind your shoulders.',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget koDialogMessage() {
+    return RichText(
+      textAlign: TextAlign.center,
+      text: const TextSpan(
+        style: TextStyle(
+          fontSize: 21.0,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'NotoSans',
+          color: Colors.black,
+        ),
+        children: [
+          TextSpan(
+            text: '뒷머리',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: '는 '),
+          TextSpan(
+            text: '어깨뒤로\n',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: '넘겨주세요.'),
+        ],
+      ),
+    );
+  }
 }
 
 class CameraGuideThirdPage extends StatelessWidget {
+  // 앞머리는 흰 선 뒤로\n 넘겨주세요.
+  // Put your bangs\nabove the white line.
   const CameraGuideThirdPage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final String language = Platform.localeName.split('_')[0];
+
     return Column(
       children: [
         const SizedBox(height: 24.0),
-        RichText(
-          textAlign: TextAlign.center,
-          text: const TextSpan(
-            style: TextStyle(
-              fontSize: 21.0,
-              fontWeight: FontWeight.w700,
-              fontFamily: 'NotoSans',
-              color: Colors.black,
-            ),
-            children: [
-              TextSpan(
-                text: '앞머리',
-                style: TextStyle(
-                  color: Colors.red,
-                ),
-              ),
-              TextSpan(text: '는 '),
-              TextSpan(
-                text: '흰 선 뒤로\n',
-                style: TextStyle(
-                  color: Colors.red,
-                ),
-              ),
-              TextSpan(text: '넘겨주세요.'),
-            ],
-          ),
-        ),
+        language == KOREAN ? koDialogMessage() : enDialogMessage(),
         const SizedBox(height: 15.0),
         Expanded(
           child: Padding(
@@ -350,6 +401,66 @@ class CameraGuideThirdPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget enDialogMessage() {
+    return RichText(
+      textAlign: TextAlign.center,
+      text: const TextSpan(
+        style: TextStyle(
+          fontSize: 17.0,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'NotoSans',
+          color: Colors.black,
+        ),
+        children: [
+          TextSpan(text: 'Put your '),
+          TextSpan(
+            text: 'bangs\n',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: 'above the '),
+          TextSpan(
+            text: 'white line',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget koDialogMessage() {
+    return RichText(
+      textAlign: TextAlign.center,
+      text: const TextSpan(
+        style: TextStyle(
+          fontSize: 21.0,
+          fontWeight: FontWeight.w700,
+          fontFamily: 'NotoSans',
+          color: Colors.black,
+        ),
+        children: [
+          TextSpan(
+            text: '앞머리',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: '는 '),
+          TextSpan(
+            text: '흰 선 뒤로\n',
+            style: TextStyle(
+              color: Colors.red,
+            ),
+          ),
+          TextSpan(text: '넘겨주세요.'),
+        ],
+      ),
     );
   }
 }

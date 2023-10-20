@@ -8,9 +8,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'common/provider/route_provider.dart';
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
+import 'generated/l10n.dart';
 
 ///  background message 처리
 @pragma('vm:entry-point')
@@ -140,7 +144,6 @@ void main() async {
 
   /// Fcm init
   initializeNotification();
-
   if (Env.instance.getType() == BuildType.prod) {
     /// firebase crashlytics
     // Pass all uncaught "fatal" errors from the framework to Crashlytics
@@ -166,6 +169,7 @@ class _App extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    ref.read(userProvider.notifier).checkUserState();
 
     return MaterialApp.router(
       title: 'HairBe',
@@ -174,6 +178,21 @@ class _App extends ConsumerWidget {
       ),
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: S.delegate.supportedLocales,
+      localeResolutionCallback: (deviceLocale, supportedLocales) {
+        for (var locale in supportedLocales) {
+          if (locale.languageCode == deviceLocale!.languageCode) {
+            return deviceLocale;
+          }
+        }
+        return supportedLocales.first;
+      },
     );
   }
 }

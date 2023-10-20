@@ -12,13 +12,13 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
-import 'package:hairbe_front/haireditor/component/progressbar.dart';
 import 'package:hairbe_front/haireditor/component/save_complete_dialog.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
 import 'package:hairbe_front/haireditor/utills/check_editor_state.dart';
 import 'package:hairbe_front/haireditor/utills/editor_prefs_clear.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
+import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
@@ -322,7 +322,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
         bool? updated = pref.getBool('image_updated');
         if (updated == false) {
           editorPrefsClear();
-          if (context.mounted) showErrorDialog(context, '서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요.');
+          if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
         }
       }
     });
@@ -384,10 +384,10 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
         width: screenW,
         height: screenW,
         color: LIGHT_GREY,
-        child: const Center(
+        child: Center(
           child: Text(
-            '저장 공간에 문제가 발생했습니다.',
-            style: TextStyle(
+            Intl.message('errorMsgStorage'),
+            style: const TextStyle(
               fontSize: 17.0,
               fontWeight: FontWeight.w400,
               color: Colors.black,
@@ -429,15 +429,10 @@ class _ButtonsState extends ConsumerState<_Buttons> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // TextButton(
-        //   onPressed: () {
-        //     context.push('/image_test');
-        //   },
-        //   child: const Text('임시'),
-        // ),
         GestureDetector(
           onTap: () {
             String? appDirPath = ref.read(appDirPathProvider);
+            logButtonClick('AIImageShareButton');
             XFile file = XFile('$appDirPath/ResultImages/resultImg.png');
             Share.shareXFiles([file]);
           },
@@ -447,7 +442,7 @@ class _ButtonsState extends ConsumerState<_Buttons> {
             iconSize: iconSize,
             iconColor: Colors.black,
             icon: Icons.link_rounded,
-            buttonName: '공유',
+            buttonName: Intl.message('shareButton'),
             buttonNameColor: Colors.black,
           ),
         ),
@@ -459,6 +454,7 @@ class _ButtonsState extends ConsumerState<_Buttons> {
             setState(() {
               clickSave = true;
             });
+            logButtonClick('AIImageSaveButton');
             String? appDirPath = ref.read(appDirPathProvider);
             if (appDirPath == null) {
               setState(() {
@@ -480,10 +476,10 @@ class _ButtonsState extends ConsumerState<_Buttons> {
                   if (isStorageAccepted) {
                     savePhoto(appDirPath);
                   } else {
-                    if (context.mounted) showPermissionDialog(context, '사진 저장');
+                    if (context.mounted) showPermissionDialog(context, Intl.message('photoSaveAccessRightsDesc'));
                   }
                 } else if (checkStatus.isPermanentlyDenied) {
-                  if (context.mounted) showPermissionDialog(context, '사진 저장');
+                  if (context.mounted) showPermissionDialog(context, Intl.message('photoSaveAccessRightsDesc'));
                 } else {
                   savePhoto(appDirPath);
                 }
@@ -505,7 +501,7 @@ class _ButtonsState extends ConsumerState<_Buttons> {
             iconSize: iconSize,
             iconColor: Colors.white,
             icon: Icons.save_alt_rounded,
-            buttonName: '저장',
+            buttonName: Intl.message('saveButton'),
             buttonNameColor: Colors.black,
           ),
         ),

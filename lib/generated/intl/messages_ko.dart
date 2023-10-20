@@ -1,0 +1,173 @@
+// DO NOT EDIT. This is code generated via package:intl/generate_localized.dart
+// This is a library that provides messages for a ko locale. All the
+// messages from the main program should be duplicated here with the same
+// function name.
+
+// Ignore issues from commonly used lints in this file.
+// ignore_for_file:unnecessary_brace_in_string_interps, unnecessary_new
+// ignore_for_file:prefer_single_quotes,comment_references, directives_ordering
+// ignore_for_file:annotate_overrides,prefer_generic_function_type_aliases
+// ignore_for_file:unused_import, file_names, avoid_escaping_inner_quotes
+// ignore_for_file:unnecessary_string_interpolations, unnecessary_string_escapes
+
+import 'package:intl/intl.dart';
+import 'package:intl/message_lookup_by_library.dart';
+
+final messages = new MessageLookup();
+
+typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
+
+class MessageLookup extends MessageLookupByLibrary {
+  String get localeName => 'ko';
+
+  final messages = _notInlinedMessages(_notInlinedMessages);
+  static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+        "agreementAllCheck": MessageLookupByLibrary.simpleMessage("모두 동의합니다."),
+        "aiHairEditor": MessageLookupByLibrary.simpleMessage("AI 헤어 에디터"),
+        "aiHairEditorDescription": MessageLookupByLibrary.simpleMessage(
+            "AI 헤어스타일 체험을 통해,\n나에게 맞는 스타일을 찾아보세요!"),
+        "albumAccessRightsDesc":
+            MessageLookupByLibrary.simpleMessage("앨범 접근을 위해\n접근 권한을 허용해주세요."),
+        "bangCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
+            "풀뱅? 사이드뱅? 나에게는 어떤 앞머리가 어룰릴지 헤어비의 AI 앞머리 스타일링을 통해 확인해보세요!"),
+        "bangCreateButtonTitle":
+            MessageLookupByLibrary.simpleMessage("AI 앞머리 생성하기"),
+        "bangTypeFull": MessageLookupByLibrary.simpleMessage("풀뱅"),
+        "bangTypeSeeThrough": MessageLookupByLibrary.simpleMessage("시스루뱅"),
+        "bangTypeSide": MessageLookupByLibrary.simpleMessage("사이드뱅"),
+        "cameraAccessRightsDesc":
+            MessageLookupByLibrary.simpleMessage("사진 촬영을 위해\n접근 권한을 허용해주세요."),
+        "cancelButton": MessageLookupByLibrary.simpleMessage("취소"),
+        "cheekboneQuestion":
+            MessageLookupByLibrary.simpleMessage("평소 광대가 부각된 편이라\n생각하시나요?"),
+        "chinQuestion":
+            MessageLookupByLibrary.simpleMessage("본인과 가장 형태가 유사한\n턱을 골라주세요."),
+        "chinTypeDiamond": MessageLookupByLibrary.simpleMessage("육각"),
+        "chinTypeOval": MessageLookupByLibrary.simpleMessage("계란"),
+        "chinTypeRound": MessageLookupByLibrary.simpleMessage("둥근"),
+        "chinTypeSquare": MessageLookupByLibrary.simpleMessage("사각"),
+        "chinTypeTriangle": MessageLookupByLibrary.simpleMessage("역삼각"),
+        "confirmButton": MessageLookupByLibrary.simpleMessage("확인"),
+        "cropScreenDesc":
+            MessageLookupByLibrary.simpleMessage("1:1 비율로\n사진을 잘라주세요!"),
+        "cropScreenTitle": MessageLookupByLibrary.simpleMessage("자르기"),
+        "editorAIImageButton":
+            MessageLookupByLibrary.simpleMessage("AI로 헤어 생성하기"),
+        "editorScreenFirstLoading": MessageLookupByLibrary.simpleMessage(
+            "앱 설치 직후 이미지 로딩은\n15초 가량 걸릴 수 있어요!"),
+        "editorScreenLastLoading":
+            MessageLookupByLibrary.simpleMessage("이미지 처리 중입니다."),
+        "editorSelectScreenFooterDesc": MessageLookupByLibrary.simpleMessage(
+            "레이어드, 펌, 염색 등\n다양한 스타일 체험을 준비중에 있어요!"),
+        "editorSelectScreenFooterTitle":
+            MessageLookupByLibrary.simpleMessage("Coming Soon"),
+        "editorSelectorCloseButton":
+            MessageLookupByLibrary.simpleMessage("11월 중 오픈"),
+        "errorMsg": MessageLookupByLibrary.simpleMessage("에러가 발생하였습니다."),
+        "errorMsgCamera":
+            MessageLookupByLibrary.simpleMessage("촬영 가능한 카메라가\n존재하지 않습니다."),
+        "errorMsgCheekSelect":
+            MessageLookupByLibrary.simpleMessage("광대 선택과정에서\n문제가 생겼습니다."),
+        "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
+            "에디터 이미지를 가져오던 중\n문제가 발생하였습니다."),
+        "errorMsgImageCrop":
+            MessageLookupByLibrary.simpleMessage("이미지 자르기를 실패하였습니다."),
+        "errorMsgImageLoading":
+            MessageLookupByLibrary.simpleMessage("이미지 불러오기를 실패하였습니다."),
+        "errorMsgImageProcess":
+            MessageLookupByLibrary.simpleMessage("이미지 처리 중\n오류가 발생했습니다."),
+        "errorMsgImageServer": MessageLookupByLibrary.simpleMessage(
+            "서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요."),
+        "errorMsgKakaoTalk":
+            MessageLookupByLibrary.simpleMessage("카카오톡 채널 이동 과정에\n에러가 발생했어요."),
+        "errorMsgLogin":
+            MessageLookupByLibrary.simpleMessage("유저 확인과정에서\n오류가 발생했습니다."),
+        "errorMsgPrivacy":
+            MessageLookupByLibrary.simpleMessage("개인정보 처리방침 페이지에\n에러가 발생했어요."),
+        "errorMsgReportCamera": MessageLookupByLibrary.simpleMessage(
+            "사진촬영이 올바르지 않았어요.\n처음부터 다시 시도해주세요."),
+        "errorMsgReportUserInfo": MessageLookupByLibrary.simpleMessage(
+            "얼굴형 정보 입력과정에서\n문제가 생겼어요.\n처음부터 다시 해주세요."),
+        "errorMsgServerDefault":
+            MessageLookupByLibrary.simpleMessage("서버에 문제가 발생했습니다."),
+        "errorMsgStorage":
+            MessageLookupByLibrary.simpleMessage("저장 공간에 문제가 발생했습니다."),
+        "errorMsgTakePhoto":
+            MessageLookupByLibrary.simpleMessage("카메라 촬영중에 오류가 발생했습니다."),
+        "errorMsgUser":
+            MessageLookupByLibrary.simpleMessage("유저 정보에 오류가 있습니다."),
+        "errorMsgWaitRankServer":
+            MessageLookupByLibrary.simpleMessage("이미지 생성에 실패했습니다."),
+        "faceReportButton": MessageLookupByLibrary.simpleMessage("얼굴형 분석하러 가기"),
+        "faceReportHistoryButton":
+            MessageLookupByLibrary.simpleMessage("나의 검사지 확인하기"),
+        "faceReportHistoryEmptyDesc": MessageLookupByLibrary.simpleMessage(
+            "아직 분석 기록이 없어요 😢\n얼굴형을 분석하고,\n어울리는 헤어를 찾아보세요!"),
+        "faceReportHistoryTitle":
+            MessageLookupByLibrary.simpleMessage("얼굴형 분석 결과"),
+        "getAIImageFromEditorSelect":
+            MessageLookupByLibrary.simpleMessage("⚡️ 도착한 헤어 스타일 체험 기록이 있어요!"),
+        "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트"),
+        "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
+            "이미지 생성중에는\n다른 이미지를 생성할 수 없습니다."),
+        "homeButton": MessageLookupByLibrary.simpleMessage("홈화면으로 가기"),
+        "imageGenerateLoading":
+            MessageLookupByLibrary.simpleMessage("이미지 생성 중입니다."),
+        "imageSaveLoading": MessageLookupByLibrary.simpleMessage("거의 다 됐어요!"),
+        "latestUpdateDialogDesc":
+            MessageLookupByLibrary.simpleMessage("업데이트를 하고 새로운 기능을 만나보세요."),
+        "latestUpdateDialogTitle":
+            MessageLookupByLibrary.simpleMessage("새로운 버전 출시"),
+        "lengthCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
+            "나는 단발이 어을릴까, 장발이 어울릴까? 헤어비의 AI 스타일링을 통해 확인하세요!"),
+        "lengthCreateButtonTitle":
+            MessageLookupByLibrary.simpleMessage("AI 기장 조절하기"),
+        "marketingAgreementTitle":
+            MessageLookupByLibrary.simpleMessage("[선택] 마케팅 푸시알림 동의"),
+        "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
+            "중요한 변경으로 인해 업데이트를 해야만 앱을 이용할 수 있어요."),
+        "minUpdateDialogTitle":
+            MessageLookupByLibrary.simpleMessage("업데이트가 필요"),
+        "nextButton": MessageLookupByLibrary.simpleMessage("다음"),
+        "noButton": MessageLookupByLibrary.simpleMessage("아니오"),
+        "openAlbumButton": MessageLookupByLibrary.simpleMessage("앨범에서 사진 가져오기"),
+        "photoSaveAccessRightsDesc":
+            MessageLookupByLibrary.simpleMessage("사진 저장을 위해\n접근 권한을 허용해주세요."),
+        "privacyButton": MessageLookupByLibrary.simpleMessage("개인정보 처리방침"),
+        "privateAgreementTitle":
+            MessageLookupByLibrary.simpleMessage("[필수] 개인정보 수집 및 허용"),
+        "reportAvoidReasonButton":
+            MessageLookupByLibrary.simpleMessage("피해야하는 이유 보기"),
+        "reportGoEditorButton":
+            MessageLookupByLibrary.simpleMessage("AI로 추천받은 헤어 체험하기"),
+        "reportPhotoDialogTitle":
+            MessageLookupByLibrary.simpleMessage("HairBe의 분석결과"),
+        "reportRecommendReasonButton":
+            MessageLookupByLibrary.simpleMessage("추천하는 이유 확인하기"),
+        "reportShareReportButton":
+            MessageLookupByLibrary.simpleMessage("결과 공유 하기"),
+        "reportShowAIPhotoButton":
+            MessageLookupByLibrary.simpleMessage("분석한 얼굴 사진 보기"),
+        "reportStyleBangs": MessageLookupByLibrary.simpleMessage("앞머리"),
+        "reportStyleLayered": MessageLookupByLibrary.simpleMessage("레이어드"),
+        "reportStyleLength": MessageLookupByLibrary.simpleMessage("기장"),
+        "reportStylePerm": MessageLookupByLibrary.simpleMessage("펌"),
+        "reportTitlePrefix": MessageLookupByLibrary.simpleMessage("HairBe의 "),
+        "reviewButton":
+            MessageLookupByLibrary.simpleMessage("카카오톡을 통해 유저 목소리를 들려주세요!"),
+        "saveButton": MessageLookupByLibrary.simpleMessage("저장"),
+        "saveCompleteMsg": MessageLookupByLibrary.simpleMessage("저장이 완료되었습니다."),
+        "serverRepairScreenTitle":
+            MessageLookupByLibrary.simpleMessage("서버 점검 중 입니다"),
+        "settingsButton": MessageLookupByLibrary.simpleMessage("설정"),
+        "shareButton": MessageLookupByLibrary.simpleMessage("공유"),
+        "storageRightsDesc":
+            MessageLookupByLibrary.simpleMessage("저장공간 접근 권한을\n허용해야 합니다."),
+        "takePhotoButton": MessageLookupByLibrary.simpleMessage("사진 촬영하러 가기"),
+        "termsButton": MessageLookupByLibrary.simpleMessage("이용약관"),
+        "title": MessageLookupByLibrary.simpleMessage("헤어비"),
+        "updateLaterButton": MessageLookupByLibrary.simpleMessage("나중에"),
+        "weekNoShowMsg": MessageLookupByLibrary.simpleMessage("일주일 동안 보지 않기"),
+        "yesButton": MessageLookupByLibrary.simpleMessage("예")
+      };
+}

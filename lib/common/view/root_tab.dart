@@ -199,7 +199,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       return const DefaultLayout(
         backgroundColor: PRIMARY_BLUE,
         child: Center(
-          child: CircularProgressIndicator(color: Colors.white,),
+          child: CircularProgressIndicator(color: Colors.white),
         ),
       );
     } else if (resp is ModelError) {

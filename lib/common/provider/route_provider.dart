@@ -14,12 +14,10 @@ import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/test/imagetset.dart';
-import 'package:hairbe_front/user/view/review_event_screen.dart';
 import 'package:hairbe_front/user/view/user_face_history_screen.dart';
 
 import '../../env/Env.dart';
 import '../../user/provider/auth_provider.dart';
-import '../view/private_agreement_screen.dart';
 import '../view/root_tab.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -60,14 +58,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/image_crop',
         pageBuilder: (context, state) {
           return NoTransitionPage(child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!));
-          // if (state.uri.queryParameters['set_photo_again'] == 'true') {
-          //   return NoTransitionPage(child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!));
-          // }
-          // return CustomTransitionPage(
-          //   key: state.pageKey,
-          //   child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!),
-          //   transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(opacity: animation, child: child),
-          // );
         },
       ),
 
@@ -103,12 +93,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/analysis_report',
         builder: (context, state) => AnalysisReportScreen(reportType: state.uri.queryParameters['report_type']),
-        // routes: [
-        //   GoRoute(
-        //     path: 'analysis_report_detail',
-        //     builder: (context, state) => HairPickDetailScreen(),
-        //   ),
-        // ],
       ),
       GoRoute(
         path: '/report_history',
@@ -117,17 +101,13 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       /// Etc Page Routes
       GoRoute(
-        path: '/review_event',
-        builder: (context, state) => const ReviewEventScreen(),
-      ),
-      GoRoute(
         path: '/terms',
         builder: (context, state) => const TermsScreen(),
       ),
-      GoRoute(
-        path: '/private_agreement',
-        builder: (context, state) => const PrivateAgreementScreen(),
-      ),
+      // GoRoute(
+      //   path: '/private_agreement',
+      //   builder: (context, state) => const PrivateAgreementScreen(),
+      // ),
       GoRoute(
         path: '/error',
         builder: (context, state) => ErrorScreen(errorText: state.uri.queryParameters['error_text']),

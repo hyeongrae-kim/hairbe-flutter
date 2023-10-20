@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:intl/intl.dart';
 
 class ServerRepairScreen extends StatelessWidget {
   final String serverMessage;
@@ -29,10 +30,10 @@ class ServerRepairScreen extends StatelessWidget {
               const SizedBox(height: 24.0),
               SizedBox(
                 width: screenW,
-                child: const Text(
-                  '서버 점검 중 입니다',
+                child: Text(
+                  Intl.message('serverRepairScreenTitle'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 24.0,
                     fontWeight: FontWeight.w700,
                   ),
