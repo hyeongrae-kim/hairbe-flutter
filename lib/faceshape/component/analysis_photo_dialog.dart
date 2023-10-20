@@ -8,6 +8,7 @@ import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/faceshape/model/analysis_photo_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_analysis_provider.dart';
+import 'package:intl/intl.dart' as intl;
 
 enum Direction { top, right, bottom, left }
 
@@ -74,9 +75,9 @@ class AnalysisPhotoDialog extends ConsumerWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 16.0),
-                  const Text(
-                    'HairBe의 분석결과',
-                    style: TextStyle(
+                  Text(
+                    intl.Intl.message('reportPhotoDialogTitle'),
+                    style: const TextStyle(
                       fontWeight: FontWeight.w500,
                       fontSize: 24,
                     ),
@@ -118,10 +119,10 @@ class AnalysisPhotoDialog extends ConsumerWidget {
                   color: PRIMARY_BLUE,
                   borderRadius: BorderRadius.only(bottomRight: Radius.circular(22.0), bottomLeft: Radius.circular(22.0),),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    '확인',
-                    style: TextStyle(
+                    intl.Intl.message('confirmButton'),
+                    style: const TextStyle(
                       fontSize: 17.0,
                       fontWeight: FontWeight.w400,
                       color: Colors.white,

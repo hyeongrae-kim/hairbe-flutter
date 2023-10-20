@@ -160,6 +160,16 @@ class S {
     );
   }
 
+  /// `Go back home screen`
+  String get homeButton {
+    return Intl.message(
+      'Go back home screen',
+      name: 'homeButton',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Don't show up for a week`
   String get weekNoShowMsg {
     return Intl.message(
@@ -175,6 +185,16 @@ class S {
     return Intl.message(
       'an error has occurred',
       name: 'errorMsg',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An error has occurred in the server`
+  String get errorMsgServerDefault {
+    return Intl.message(
+      'An error has occurred in the server',
+      name: 'errorMsgServerDefault',
       desc: '',
       args: [],
     );
@@ -205,6 +225,16 @@ class S {
     return Intl.message(
       'error occurred\nduring the user verification.',
       name: 'errorMsgLogin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There is an error\nin the user information.`
+  String get errorMsgUser {
+    return Intl.message(
+      'There is an error\nin the user information.',
+      name: 'errorMsgUser',
       desc: '',
       args: [],
     );
@@ -305,6 +335,26 @@ class S {
     return Intl.message(
       'An error occurred while selecting cheek',
       name: 'errorMsgCheekSelect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There was an issue during the face shape information input process.\nPlease try again from the beginning.`
+  String get errorMsgReportUserInfo {
+    return Intl.message(
+      'There was an issue during the face shape information input process.\nPlease try again from the beginning.',
+      name: 'errorMsgReportUserInfo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The photo shoot was wrong.\nPlease try again from the beginning.`
+  String get errorMsgReportCamera {
+    return Intl.message(
+      'The photo shoot was wrong.\nPlease try again from the beginning.',
+      name: 'errorMsgReportCamera',
       desc: '',
       args: [],
     );
@@ -805,6 +855,116 @@ class S {
     return Intl.message(
       'Get Face Shape Report',
       name: 'getReportButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show analyzed face photos`
+  String get reportShowAIPhotoButton {
+    return Intl.message(
+      'Show analyzed face photos',
+      name: 'reportShowAIPhotoButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Share my report`
+  String get reportShareReportButton {
+    return Intl.message(
+      'Share my report',
+      name: 'reportShareReportButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check Reasons for Suggest`
+  String get reportRecommendReasonButton {
+    return Intl.message(
+      'Check Reasons for Suggest',
+      name: 'reportRecommendReasonButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check Reasons for Avoiding`
+  String get reportAvoidReasonButton {
+    return Intl.message(
+      'Check Reasons for Avoiding',
+      name: 'reportAvoidReasonButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try recommended hair with AI`
+  String get reportGoEditorButton {
+    return Intl.message(
+      'Try recommended hair with AI',
+      name: 'reportGoEditorButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `HairBe's `
+  String get reportTitlePrefix {
+    return Intl.message(
+      'HairBe\'s ',
+      name: 'reportTitlePrefix',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `LENGTH`
+  String get reportStyleLength {
+    return Intl.message(
+      'LENGTH',
+      name: 'reportStyleLength',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `BANGS`
+  String get reportStyleBangs {
+    return Intl.message(
+      'BANGS',
+      name: 'reportStyleBangs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `LAYERED`
+  String get reportStyleLayered {
+    return Intl.message(
+      'LAYERED',
+      name: 'reportStyleLayered',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `PERM`
+  String get reportStylePerm {
+    return Intl.message(
+      'PERM',
+      name: 'reportStylePerm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `HairBe's result photo`
+  String get reportPhotoDialogTitle {
+    return Intl.message(
+      'HairBe\'s result photo',
+      name: 'reportPhotoDialogTitle',
       desc: '',
       args: [],
     );

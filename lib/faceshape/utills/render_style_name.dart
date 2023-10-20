@@ -1,12 +1,14 @@
+import 'package:intl/intl.dart';
+
 String renderStyleName(String code){
   if(code.contains("LENGTH")){
-    return '기장';
+    return Intl.message('reportStyleLength');
   } else if(code.contains("BANG")){
-    return '앞머리';
+    return Intl.message('reportStyleBangs');
   } else if(code.contains("LAYERED")){
-    return '레이어드';
+    return Intl.message('reportStyleLayered');
   } else if(code.contains("PERM")){
-    return '펌';
+    return Intl.message('reportStylePerm');
   } else{
     return 'ERROR';
   }

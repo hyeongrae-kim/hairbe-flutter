@@ -17,6 +17,7 @@ import 'package:hairbe_front/faceshape/model/face_report_data_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_analysis_provider.dart';
 import 'package:hairbe_front/faceshape/provider/report_provider.dart';
 import 'package:hairbe_front/faceshape/view/hairpick_screen.dart';
+import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:go_router/go_router.dart';
 
@@ -36,7 +37,7 @@ class AnalysisReportScreen extends ConsumerWidget {
     final face = ref.watch(faceAnalysisProvider);
 
     /// report create 시 face photo 분석 후 report가 검사되어야함
-    if (reportType=='init_report') {
+    if (reportType == 'init_report') {
       if (face is ModelError) {
         return ErrorScreen(
           errorText: face.message,
@@ -45,7 +46,9 @@ class AnalysisReportScreen extends ConsumerWidget {
       } else if (face is ModelLoading) {
         return const DefaultLayout(
           child: Center(
-            child: CircularProgressIndicator(),
+            child: CircularProgressIndicator(
+              color: PRIMARY_BLUE,
+            ),
           ),
         );
       }
@@ -64,12 +67,11 @@ class AnalysisReportScreen extends ConsumerWidget {
       );
     }
 
-
     data as Model<FaceReportDataModel?>;
     final report = data.data;
     if (report == null) {
-      return const ErrorScreen(
-        errorText: '서버에 문제가 발생했어요.',
+      return ErrorScreen(
+        errorText: Intl.message('errorMsgServerDefault'),
         goHomeScreen: true,
       );
     }
@@ -96,30 +98,20 @@ class AnalysisReportScreen extends ConsumerWidget {
     // final stylesToAvoid = dummyReport.stylesToAvoidDto;
     // final faceAnalysisId = dummyReport.faceAnalysisId;
 
-    final String webLink =
-        'https://hairbe.netlify.app/?faceShape=${faceShapeReport.faceLengthType}-${faceShapeReport.faceShapeType}';
+    final String webLink = 'https://hairbe.netlify.app/?faceShape=${faceShapeReport.faceLengthType}-${faceShapeReport.faceShapeType}';
 
     /// recommended Style: effectedBy 없는경우 걸러내기
     List<SelectedStyleModel> recommendedStylesList = [];
-    List<SelectedStyleModel> tmp = [
-      recommendedStyles.length,
-      recommendedStyles.bang,
-      recommendedStyles.layered,
-      recommendedStyles.perm
-    ];
+    List<SelectedStyleModel> tmp = [recommendedStyles.length, recommendedStyles.bang, recommendedStyles.layered, recommendedStyles.perm];
     for (final selectedStyle in tmp) {
-      if (selectedStyle.effectedBy != null &&
-          selectedStyle.effectedBy!.isNotEmpty) {
+      if (selectedStyle.effectedBy != null && selectedStyle.effectedBy!.isNotEmpty) {
         recommendedStylesList.add(selectedStyle);
       }
     }
 
     /// avoid Style: effectedBy 없는경우 걸러내기
     List<SelectedStyleModel> avoidStyles = [];
-    List<SelectedStyleModel> tmp2 = [
-      stylesToAvoid.worst,
-      stylesToAvoid.secondWorst
-    ];
+    List<SelectedStyleModel> tmp2 = [stylesToAvoid.worst, stylesToAvoid.secondWorst];
     for (final selectedStyle in tmp2) {
       if (selectedStyle.effectedBy != null) {
         avoidStyles.add(selectedStyle);
@@ -158,10 +150,8 @@ class AnalysisReportScreen extends ConsumerWidget {
                   height: 16.0,
                 ),
                 const SizedBox(height: 48.0),
-                if (recommendedStylesList.isNotEmpty &&
-                    recommendedStylesList.length <= 4)
-                  RenderRecommendedStyleReport(
-                      recommendedStylesList: recommendedStylesList),
+                if (recommendedStylesList.isNotEmpty && recommendedStylesList.length <= 4)
+                  RenderRecommendedStyleReport(recommendedStylesList: recommendedStylesList),
                 if (avoidStyles.isNotEmpty && avoidStyles.length <= 2)
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 32.0),
@@ -174,8 +164,7 @@ class AnalysisReportScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                if (avoidStyles.isNotEmpty && avoidStyles.length <= 2)
-                  RenderAvoidStyleReport(avoidStyles: avoidStyles),
+                if (avoidStyles.isNotEmpty && avoidStyles.length <= 2) RenderAvoidStyleReport(avoidStyles: avoidStyles),
               ],
             ),
 
@@ -188,14 +177,9 @@ class AnalysisReportScreen extends ConsumerWidget {
                   if (reportType != 'init_report') {
                     context.pop();
                   } else {
-                    while(context.canPop()){
+                    while (context.canPop()) {
                       context.pop();
                     }
-                    // Navigator.pushAndRemoveUntil(
-                    //     context,
-                    //     MaterialPageRoute(
-                    //         builder: (BuildContext context) => const RootTab(isForceUpdate: null,)),
-                    //     (route) => false);
                   }
                 },
                 child: Container(
@@ -290,23 +274,20 @@ class RenderFaceShapeReport extends ConsumerWidget {
                 },
               );
             },
-            child:
-                const ReportButton(isMainButton: true, title: '분석한 얼굴 사진 보기'),
+            child: ReportButton(isMainButton: true, title: Intl.message('reportShowAIPhotoButton')),
           ),
           const SizedBox(height: 10.0),
           GestureDetector(
             onTap: () {
-              if (faceShapeReport.faceLengthType != null &&
-                  faceShapeReport.faceLengthType!.isNotEmpty) {
-                if (faceShapeReport.faceShapeType != null &&
-                    faceShapeReport.faceShapeType!.isNotEmpty) {
+              if (faceShapeReport.faceLengthType != null && faceShapeReport.faceLengthType!.isNotEmpty) {
+                if (faceShapeReport.faceShapeType != null && faceShapeReport.faceShapeType!.isNotEmpty) {
                   Share.share(webLink);
 
                   logButtonClick('ShareReportButton');
                 }
               }
             },
-            child: const ReportButton(isMainButton: false, title: '결과 공유 하기'),
+            child: ReportButton(isMainButton: false, title: Intl.message('reportShareReportButton')),
           ),
         ],
       ),

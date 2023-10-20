@@ -84,10 +84,18 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("유저 확인과정에서\n오류가 발생했습니다."),
         "errorMsgPrivacy":
             MessageLookupByLibrary.simpleMessage("개인정보 처리방침 페이지에\n에러가 발생했어요."),
+        "errorMsgReportCamera": MessageLookupByLibrary.simpleMessage(
+            "사진촬영이 올바르지 않았어요.\n처음부터 다시 시도해주세요."),
+        "errorMsgReportUserInfo": MessageLookupByLibrary.simpleMessage(
+            "얼굴형 정보 입력과정에서\n문제가 생겼어요.\n처음부터 다시 해주세요."),
+        "errorMsgServerDefault":
+            MessageLookupByLibrary.simpleMessage("서버에 문제가 발생했습니다."),
         "errorMsgStorage":
             MessageLookupByLibrary.simpleMessage("저장 공간에 문제가 발생했습니다."),
         "errorMsgTakePhoto":
             MessageLookupByLibrary.simpleMessage("카메라 촬영중에 오류가 발생했습니다."),
+        "errorMsgUser":
+            MessageLookupByLibrary.simpleMessage("유저 정보에 오류가 있습니다."),
         "errorMsgWaitRankServer":
             MessageLookupByLibrary.simpleMessage("이미지 생성에 실패했습니다."),
         "faceReportButton": MessageLookupByLibrary.simpleMessage("얼굴형 분석하러 가기"),
@@ -100,6 +108,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "getAIImageFromEditorSelect":
             MessageLookupByLibrary.simpleMessage("⚡️ 도착한 헤어 스타일 체험 기록이 있어요!"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트"),
+        "homeButton": MessageLookupByLibrary.simpleMessage("홈화면으로 가기"),
         "imageGenerateLoading":
             MessageLookupByLibrary.simpleMessage("이미지 생성 중입니다."),
         "imageSaveLoading": MessageLookupByLibrary.simpleMessage("거의 다 됐어요!"),
@@ -125,6 +134,23 @@ class MessageLookup extends MessageLookupByLibrary {
         "privacyButton": MessageLookupByLibrary.simpleMessage("개인정보 처리방침"),
         "privateAgreementTitle":
             MessageLookupByLibrary.simpleMessage("[필수] 개인정보 수집 및 허용"),
+        "reportAvoidReasonButton":
+            MessageLookupByLibrary.simpleMessage("피해야하는 이유 보기"),
+        "reportGoEditorButton":
+            MessageLookupByLibrary.simpleMessage("AI로 추천받은 헤어 체험하기"),
+        "reportPhotoDialogTitle":
+            MessageLookupByLibrary.simpleMessage("HairBe의 분석결과"),
+        "reportRecommendReasonButton":
+            MessageLookupByLibrary.simpleMessage("추천하는 이유 확인하기"),
+        "reportShareReportButton":
+            MessageLookupByLibrary.simpleMessage("결과 공유 하기"),
+        "reportShowAIPhotoButton":
+            MessageLookupByLibrary.simpleMessage("분석한 얼굴 사진 보기"),
+        "reportStyleBangs": MessageLookupByLibrary.simpleMessage("앞머리"),
+        "reportStyleLayered": MessageLookupByLibrary.simpleMessage("레이어드"),
+        "reportStyleLength": MessageLookupByLibrary.simpleMessage("기장"),
+        "reportStylePerm": MessageLookupByLibrary.simpleMessage("펌"),
+        "reportTitlePrefix": MessageLookupByLibrary.simpleMessage("HairBe의 "),
         "reviewButton":
             MessageLookupByLibrary.simpleMessage("카카오톡을 통해 유저 목소리를 들려주세요!"),
         "saveButton": MessageLookupByLibrary.simpleMessage("저장"),

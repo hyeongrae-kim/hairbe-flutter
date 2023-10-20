@@ -87,10 +87,18 @@ class MessageLookup extends MessageLookupByLibrary {
             "error occurred\nduring the user verification."),
         "errorMsgPrivacy": MessageLookupByLibrary.simpleMessage(
             "issue with the privacy policy page"),
+        "errorMsgReportCamera": MessageLookupByLibrary.simpleMessage(
+            "The photo shoot was wrong.\nPlease try again from the beginning."),
+        "errorMsgReportUserInfo": MessageLookupByLibrary.simpleMessage(
+            "There was an issue during the face shape information input process.\nPlease try again from the beginning."),
+        "errorMsgServerDefault": MessageLookupByLibrary.simpleMessage(
+            "An error has occurred in the server"),
         "errorMsgStorage": MessageLookupByLibrary.simpleMessage(
             "issue with the storage space"),
         "errorMsgTakePhoto": MessageLookupByLibrary.simpleMessage(
             "An error occurred while taking photo"),
+        "errorMsgUser": MessageLookupByLibrary.simpleMessage(
+            "There is an error\nin the user information."),
         "errorMsgWaitRankServer":
             MessageLookupByLibrary.simpleMessage("Image generation failed."),
         "faceReportButton":
@@ -106,6 +114,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "getReportButton":
             MessageLookupByLibrary.simpleMessage("Get Face Shape Report"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("Update"),
+        "homeButton":
+            MessageLookupByLibrary.simpleMessage("Go back home screen"),
         "imageGenerateLoading": MessageLookupByLibrary.simpleMessage(
             "Image generation in progress."),
         "imageSaveLoading":
@@ -133,6 +143,23 @@ class MessageLookup extends MessageLookupByLibrary {
         "privacyButton": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
         "privateAgreementTitle": MessageLookupByLibrary.simpleMessage(
             "[Required] Privacy Agreement"),
+        "reportAvoidReasonButton":
+            MessageLookupByLibrary.simpleMessage("Check Reasons for Avoiding"),
+        "reportGoEditorButton": MessageLookupByLibrary.simpleMessage(
+            "Try recommended hair with AI"),
+        "reportPhotoDialogTitle":
+            MessageLookupByLibrary.simpleMessage("HairBe\'s result photo"),
+        "reportRecommendReasonButton":
+            MessageLookupByLibrary.simpleMessage("Check Reasons for Suggest"),
+        "reportShareReportButton":
+            MessageLookupByLibrary.simpleMessage("Share my report"),
+        "reportShowAIPhotoButton":
+            MessageLookupByLibrary.simpleMessage("Show analyzed face photos"),
+        "reportStyleBangs": MessageLookupByLibrary.simpleMessage("BANGS"),
+        "reportStyleLayered": MessageLookupByLibrary.simpleMessage("LAYERED"),
+        "reportStyleLength": MessageLookupByLibrary.simpleMessage("LENGTH"),
+        "reportStylePerm": MessageLookupByLibrary.simpleMessage("PERM"),
+        "reportTitlePrefix": MessageLookupByLibrary.simpleMessage("HairBe\'s "),
         "reviewButton": MessageLookupByLibrary.simpleMessage(
             "Send user opinion through Kakao Talk."),
         "saveButton": MessageLookupByLibrary.simpleMessage("Save"),

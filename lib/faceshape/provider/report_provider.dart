@@ -4,6 +4,7 @@ import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
 import 'package:hairbe_front/faceshape/model/report_create_request_model.dart';
 import 'package:hairbe_front/faceshape/repository/report_repository.dart';
+import 'package:intl/intl.dart';
 
 final reportProvider = StateNotifierProvider((ref) {
   final reportRepository = ref.watch(reportRepositoryProvider);
@@ -29,7 +30,7 @@ class ReportStateNotifier extends StateNotifier<ModelBase> {
     try {
       String? username = await storage.read(key: "name");
       if (username == null) {
-        state = ModelError(message: '유저 정보에 오류가 있습니다.');
+        state = ModelError(message: Intl.message('errorMsgUser'));
         return;
       }
 
@@ -42,7 +43,7 @@ class ReportStateNotifier extends StateNotifier<ModelBase> {
 
       state = resp;
     } catch (e) {
-      state = ModelError(message: '서버에 문제가 발생했어요.');
+      state = ModelError(message: Intl.message('errorMsgServerDefault'));
     }
   }
 
@@ -51,7 +52,7 @@ class ReportStateNotifier extends StateNotifier<ModelBase> {
       state = ModelLoading();
       String? username = await storage.read(key: "name");
       if (username == null) {
-        state = ModelError(message: '유저 정보에 오류가 있습니다.');
+        state = ModelError(message: Intl.message('errorMsgUser'));
         return;
       }
 
@@ -62,7 +63,7 @@ class ReportStateNotifier extends StateNotifier<ModelBase> {
 
       state = resp;
     } catch (e) {
-      state = ModelError(message: '서버에 문제가 발생했어요.');
+      state = ModelError(message: Intl.message('errorMsgServerDefault'));
     }
   }
 }

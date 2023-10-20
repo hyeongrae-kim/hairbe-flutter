@@ -8,6 +8,7 @@ import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
 import 'package:hairbe_front/faceshape/utills/render_style_name.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/faceshape/view/hairpick_detail_screen.dart';
+import 'package:intl/intl.dart';
 
 class RenderStyleOne extends StatelessWidget {
   final List<SelectedStyleModel> hairPickDetails;
@@ -426,9 +427,9 @@ class RenderRecommendStyleButton extends StatelessWidget {
               ),
             );
           },
-          child: const ReportButton(
+          child: ReportButton(
             isMainButton: true,
-            title: '추천하는 이유 확인하기',
+            title: Intl.message('reportRecommendReasonButton'),
           ),
         ),
         const SizedBox(height: 24),
@@ -464,9 +465,9 @@ class RenderAvoidStyleButtons extends StatelessWidget {
               ),
             );
           },
-          child: const ReportButton(
+          child: ReportButton(
             isMainButton: true,
-            title: '피해야하는 이유 보기',
+            title: Intl.message('reportAvoidReasonButton'),
           ),
         ),
         const SizedBox(height: 10),
@@ -475,9 +476,9 @@ class RenderAvoidStyleButtons extends StatelessWidget {
             logButtonClick('CheckHairOverlayImageButton');
             context.push('/editor');
           },
-          child: const ReportButton(
+          child: ReportButton(
             isMainButton: false,
-            title: 'AI로 추천받은 헤어 체험하기',
+            title: Intl.message('reportGoEditorButton'),
           ),
         ),
         const SizedBox(height: 24),
@@ -570,9 +571,9 @@ Widget recommendedTitle(String str, Color color) {
   return RichText(
     text: TextSpan(
       children: [
-        const TextSpan(
-          text: 'HairBe의 ',
-          style: TextStyle(
+        TextSpan(
+          text: Intl.message('reportTitlePrefix'),
+          style: const TextStyle(
             letterSpacing: -0.7,
             fontSize: 24.0,
             fontWeight: FontWeight.w700,

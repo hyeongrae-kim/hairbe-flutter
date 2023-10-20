@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
-import 'package:hairbe_front/user/provider/user_language_provider.dart';
 import 'package:intl/intl.dart';
 
 import '../secure_storage/secure_storage.dart';

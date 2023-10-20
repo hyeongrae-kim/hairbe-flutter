@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:intl/intl.dart';
 
 class ErrorScreen extends StatelessWidget {
   final String? errorText;
@@ -50,7 +51,7 @@ class ErrorScreen extends StatelessWidget {
                     SizedBox(
                       width: screenW,
                       child: Text(
-                        errorText ?? '오류가 발생했습니다.',
+                        errorText ?? Intl.message('errorMsg'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 24.0,
@@ -75,7 +76,7 @@ class ErrorScreen extends StatelessWidget {
                     }
                   },
                   child: CustomTextButton(
-                    buttonName: '홈화면으로 가기',
+                    buttonName: Intl.message('homeButton'),
                     buttonColor: PRIMARY_BLUE,
                     fontSize: 17.0,
                     width: screenW,

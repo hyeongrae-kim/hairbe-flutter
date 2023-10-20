@@ -5,6 +5,7 @@ import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
 import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/repository/face_analysis_repository.dart';
+import 'package:intl/intl.dart';
 
 final faceAnalysisProvider = StateNotifierProvider((ref) {
   final faceAnalysisRepository = ref.watch(faceAnalysisRepositoryProvider);
@@ -41,7 +42,7 @@ class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
           faceFromUser!.originalImageFile == null ||
           faceFromUser!.cheek == null ||
           username == null) {
-        state = ModelError(message: '얼굴형 정보 입력과정에서\n문제가 생겼어요.\n처음부터 다시 해주세요.');
+        state = ModelError(message: Intl.message('errorMsgReportUserInfo'));
         return -1;
       }
 
@@ -52,12 +53,12 @@ class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
         file: faceFromUser!.originalImageFile!,
       );
       if (resp.data == null) {
-        state = ModelError(message: '사진촬영이 올바르지 않았어요.\n처음부터 다시 시도해주세요.');
+        state = ModelError(message: Intl.message('errorMsgReportCamera'));
         return -1;
       }
       faceAnalysisId = resp.data!.id;
     } catch (e) {
-      state = ModelError(message: '사진촬영이 올바르지 않았어요.\n처음부터 다시 시도해주세요.');
+      state = ModelError(message: Intl.message('errorMsgReportCamera'));
       return -1;
     }
     await getFaceAnalysisPhoto(faceAnalysisId);
@@ -71,13 +72,13 @@ class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
       final resp = await faceAnalysisRepository.getAnalysisPhoto(faceAnalysisId: id);
 
       if(resp.data==null || resp.success==false){
-        state = ModelError(message: '서버에 문제가 발생했어요.');
+        state = ModelError(message: Intl.message('errorMsgServerDefault'));
         return;
       }
       state = resp;
 
     } catch(e){
-      state = ModelError(message: '서버에 문제가 발생했어요.');
+      state = ModelError(message: Intl.message('errorMsgServerDefault'));
     }
   }
 }
