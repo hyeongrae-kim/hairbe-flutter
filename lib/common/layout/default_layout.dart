@@ -7,6 +7,7 @@ class DefaultLayout extends StatelessWidget {
   final Widget? bottomNavigationBar;
   final AppBar? appbar;
   final Color? backgroundColor;
+  final bool? centerAlign;
 
   const DefaultLayout({
     Key? key,
@@ -14,18 +15,28 @@ class DefaultLayout extends StatelessWidget {
     this.bottomNavigationBar,
     this.appbar,
     this.backgroundColor,
+    this.centerAlign,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: appbar,
-      body: ResponsiveCenter(
-        maxContentWidth: BreakPoint.tablet,
-        child: child,
-      ),
-      bottomNavigationBar: bottomNavigationBar,
-      backgroundColor: backgroundColor ?? Colors.white,
-    );
+    if(centerAlign==true){
+      return Scaffold(
+        body: ResponsiveCenter(
+          maxContentWidth: BreakPoint.tablet,
+          appbar: appbar,
+          child: child,
+        ),
+        bottomNavigationBar: bottomNavigationBar,
+        backgroundColor: backgroundColor ?? Colors.white,
+      );
+    } else{
+      return Scaffold(
+        appBar: appbar,
+        body: child,
+        bottomNavigationBar: bottomNavigationBar,
+        backgroundColor: backgroundColor ?? Colors.white,
+      );
+    }
   }
 }

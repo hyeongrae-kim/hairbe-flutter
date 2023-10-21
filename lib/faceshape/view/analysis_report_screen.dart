@@ -119,6 +119,7 @@ class AnalysisReportScreen extends ConsumerWidget {
     }
 
     return DefaultLayout(
+      centerAlign: true,
       child: SafeArea(
         bottom: false,
         top: true,

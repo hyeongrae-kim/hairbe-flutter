@@ -105,6 +105,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   void showCameraGuideDialog() {
     final screenH = MediaQuery.of(context).size.height;
     final screenW = MediaQuery.of(context).size.width;
+    final tmpHeight = screenH * 0.55;
+    final dialogHeight = GUIDE_DIALOG_MAX_HEIGHT<tmpHeight ? GUIDE_DIALOG_MAX_HEIGHT : tmpHeight;
 
     showDialog(
       context: context,
@@ -112,7 +114,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       builder: (BuildContext context) {
         return CameraGuideDialog(
           ref: ref,
-          height: screenH / 5 * 3 < screenW ? screenW : screenH / 5 * 3,
+          height: dialogHeight,
         );
       },
     );
@@ -159,12 +161,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     var platformSize = MediaQuery.of(context).size;
-    final screenH = math.max(platformSize.height, platformSize.width);
-    double screenW = math.min(platformSize.height, platformSize.width);
-    screenW = screenW > BreakPoint.tablet ? BreakPoint.tablet : screenW;
-    final ovalW = screenW * 0.54;
-    final ovalH = ovalW * 1.3;
-    final spaceH = screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125;
+    final double screenH = math.max(platformSize.height, platformSize.width);
+    final double screenW = math.min(platformSize.height, platformSize.width);
+    final double ovalW = screenW * 0.54;
+    final double ovalH = ovalW * 1.3;
+    final double spaceH = screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125;
 
     if (_errorState != null) {
       return ErrorScreen(errorText: _errorState!);

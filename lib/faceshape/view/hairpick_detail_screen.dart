@@ -34,6 +34,7 @@ class HairPickDetailScreen extends StatelessWidget {
     }
 
     return DefaultLayout(
+      centerAlign: true,
       child: SafeArea(
         bottom: false,
         top: true,

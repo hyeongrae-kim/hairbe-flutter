@@ -70,7 +70,8 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
     }
 
     final File chinImageFile = status.chinImageFile!;
-    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
+    // final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width;
 
     return DefaultLayout(
       appbar: renderAppBar(),
@@ -90,7 +91,11 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(22.0),
-              child: Image.file(File(chinImageFile.path)),
+              child: Image.file(
+                File(chinImageFile.path),
+                width: screenW,
+                fit: BoxFit.fitWidth,
+              ),
             ),
             const SizedBox(height: 12),
             Expanded(

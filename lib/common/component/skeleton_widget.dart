@@ -19,7 +19,7 @@ class SkeletonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
       baseColor: const Color(0xFFDEDFE2),
-      highlightColor: Colors.white,
+      highlightColor: LIGHT_GREY,
       period: const Duration(milliseconds: 500),
       child: Container(
         width: width,

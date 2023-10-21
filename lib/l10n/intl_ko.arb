@@ -80,6 +80,7 @@
     "chinTypeSquare": "사각",
     "chinTypeDiamond": "육각",
     "chinQuestion": "본인과 가장 형태가 유사한\n턱을 골라주세요.",
+    "getReportButton": "결과 보러가기",
     "reportShowAIPhotoButton": "분석한 얼굴 사진 보기",
     "reportShareReportButton": "결과 공유 하기",
     "reportRecommendReasonButton": "추천하는 이유 확인하기",
