@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:intl/intl.dart';
 
 import '../../common/const/colors.dart';
+import '../../common/const/default_values.dart';
 
 void showImageGeneratingDialog(BuildContext context) {
+  final double screenW = MediaQuery.of(context).size.width;
+
   showDialog(
     context: context,
     builder: (BuildContext context) {
       return Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 32.0),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.0),
         ),
         child: SizedBox(
+          width: screenW>DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
           height: 150,
           child: Padding(
             padding: const EdgeInsets.only(

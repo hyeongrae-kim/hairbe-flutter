@@ -8,6 +8,8 @@ import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../const/default_values.dart';
+
 class InitAgreeDialog extends ConsumerStatefulWidget {
   const InitAgreeDialog({Key? key}) : super(key: key);
 
@@ -22,6 +24,8 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final double screenW = MediaQuery.of(context).size.width;
+
     if (!essentialCheck || !selectCheck) {
       setState(() {
         allCheck = false;
@@ -34,6 +38,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
           borderRadius: BorderRadius.circular(22.0),
         ),
         child: SizedBox(
+          width: screenW>DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
           height: 285.0,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
