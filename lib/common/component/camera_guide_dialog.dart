@@ -50,153 +50,160 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
   @override
   Widget build(BuildContext context) {
     FlutterSecureStorage storage = widget.ref.watch(secureStorageProvider);
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0),
-          ),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 40.0),
-          backgroundColor: LIGHT_GREY,
-          child: Container(
-            height: widget.height,
-            decoration: BoxDecoration(
+    final double screenW = MediaQuery.of(context).size.width;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: screenW-80>GUIDE_DIALOG_MAX_WIDTH ? 0 : 40),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Dialog(
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16.0),
             ),
-            child: Column(
-              children: [
-                Expanded(
-                  child: PageView(
-                    controller: pageController,
-                    children: const [
-                      CameraGuideFirstPage(),
-                      CameraGuideSecondPage(),
-                      CameraGuideThirdPage(),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 15.0),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: currentPage == 0 ? PRIMARY_BLUE : DARK_GREY,
-                      ),
-                      width: 10.0,
-                      height: 10.0,
-                    ),
-                    const SizedBox(width: 10.0),
-                    Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: currentPage == 1 ? PRIMARY_BLUE : DARK_GREY,
-                      ),
-                      width: 10.0,
-                      height: 10.0,
-                    ),
-                    const SizedBox(width: 10.0),
-                    Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: currentPage == 2 ? PRIMARY_BLUE : DARK_GREY,
-                      ),
-                      width: 10.0,
-                      height: 10.0,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 15.0),
-                GestureDetector(
-                  onTap: () {
-                    if (currentPage != 2) {
-                      pageController.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.ease,
-                      );
-                    } else {
-                      if (isQuitCheck) {
-                        storage.write(key: "camera_dialog_date", value: DateTime.now().toString());
-                      }
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(12.0),
-                        bottomRight: Radius.circular(12.0),
-                      ),
-                      color: PRIMARY_BLUE,
-                    ),
-                    height: 68.0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          currentPage != 2 ? Intl.message('nextButton') : Intl.message('confirmButton'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17.0,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+            backgroundColor: LIGHT_GREY,
+            insetPadding: EdgeInsets.zero,
+            child: Container(
+              constraints: const BoxConstraints(maxHeight: GUIDE_DIALOG_MAX_HEIGHT, maxWidth: GUIDE_DIALOG_MAX_WIDTH,),
+              height: widget.height,
+              decoration: BoxDecoration(
+                color: LIGHT_GREY,
+                borderRadius: BorderRadius.circular(16.0),
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: PageView(
+                      controller: pageController,
+                      children: const [
+                        CameraGuideFirstPage(),
+                        CameraGuideSecondPage(),
+                        CameraGuideThirdPage(),
                       ],
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 15.0),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: currentPage == 0 ? PRIMARY_BLUE : DARK_GREY,
+                        ),
+                        width: 10.0,
+                        height: 10.0,
+                      ),
+                      const SizedBox(width: 10.0),
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: currentPage == 1 ? PRIMARY_BLUE : DARK_GREY,
+                        ),
+                        width: 10.0,
+                        height: 10.0,
+                      ),
+                      const SizedBox(width: 10.0),
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: currentPage == 2 ? PRIMARY_BLUE : DARK_GREY,
+                        ),
+                        width: 10.0,
+                        height: 10.0,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 15.0),
+                  GestureDetector(
+                    onTap: () {
+                      if (currentPage != 2) {
+                        pageController.nextPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      } else {
+                        if (isQuitCheck) {
+                          storage.write(key: "camera_dialog_date", value: DateTime.now().toString());
+                        }
+                        Navigator.pop(context);
+                      }
+                    },
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(12.0),
+                          bottomRight: Radius.circular(12.0),
+                        ),
+                        color: PRIMARY_BLUE,
+                      ),
+                      height: 68.0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            currentPage != 2 ? Intl.message('nextButton') : Intl.message('confirmButton'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 17.0,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 10.0),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 45.0),
-          child: GestureDetector(
+          const SizedBox(height: 10.0),
+          GestureDetector(
             onTap: () {
               setState(() {
                 isQuitCheck = !isQuitCheck;
               });
             },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Container(
-                  width: 24.0,
-                  height: 24.0,
-                  decoration: BoxDecoration(
-                    color: isQuitCheck ? PRIMARY_BLUE : null,
-                    border: isQuitCheck
-                        ? null
-                        : Border.all(
-                            color: DARK_GREY,
-                            width: 1.0,
-                          ),
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: GUIDE_DIALOG_MAX_WIDTH,),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 24.0,
+                    height: 24.0,
+                    decoration: BoxDecoration(
+                      color: isQuitCheck ? PRIMARY_BLUE : null,
+                      border: isQuitCheck
+                          ? null
+                          : Border.all(
+                              color: DARK_GREY,
+                              width: 1.0,
+                            ),
+                    ),
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 20.0,
+                      color: isQuitCheck ? Colors.white : DARK_GREY,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.check_rounded,
-                    size: 20.0,
-                    color: isQuitCheck ? Colors.white : DARK_GREY,
+                  const SizedBox(width: 10.0),
+                  Text(
+                    Intl.message('weekNoShowMsg'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17.0,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'Noto Sans',
+                      decoration: TextDecoration.none,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10.0),
-                Text(
-                  Intl.message('weekNoShowMsg'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17.0,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: 'Noto Sans',
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -3,8 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../common/const/colors.dart';
+import '../../common/const/default_values.dart';
 
 void showSaveCompleteDialog(BuildContext context, bool complete) {
+  final double screenW = MediaQuery.of(context).size.width;
+
   showDialog(
     context: context,
     builder: (BuildContext context) {
@@ -13,6 +16,7 @@ void showSaveCompleteDialog(BuildContext context, bool complete) {
           borderRadius: BorderRadius.circular(16.0),
         ),
         child: SizedBox(
+          width: screenW>DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
           height: 150,
           child: Padding(
             padding: const EdgeInsets.only(

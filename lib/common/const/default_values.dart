@@ -31,3 +31,8 @@ const INIT_USER_STATE = 'First Login';
 /// Language State
 const KOREAN = 'ko';
 const ENGLISH = 'en';
+
+const GUIDE_DIALOG_MAX_HEIGHT = 550.0;
+const GUIDE_DIALOG_MAX_WIDTH  = 550*0.7;
+
+const DEFAULT_DIALOG_MAX_WIDTH = 400.0;

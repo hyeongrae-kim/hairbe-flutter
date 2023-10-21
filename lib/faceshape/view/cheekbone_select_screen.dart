@@ -31,7 +31,8 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
   @override
   Widget build(BuildContext context) {
     File cheekImageFile = ref.read(faceFromUserProvider).cheekImageFile!;
-    final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
+    // final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.of(context).size.width;
 
     return DefaultLayout(
       appbar: renderAppBar(),
@@ -55,7 +56,7 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
                     const SizedBox(height: 24),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(22.0),
-                      child: Image.file(cheekImageFile,),
+                      child: Image.file(cheekImageFile, width: screenW, fit: BoxFit.fitWidth,),
                     ),
                   ],
                 ),

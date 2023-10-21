@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../const/colors.dart';
+import '../const/default_values.dart';
 
 void showPermissionDialog(BuildContext context, String purpose) {
+  final double screenW = MediaQuery.of(context).size.width;
+
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -15,6 +18,7 @@ void showPermissionDialog(BuildContext context, String purpose) {
           borderRadius: BorderRadius.circular(22.0),
         ),
         child: SizedBox(
+          width: screenW>DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
           height: 200,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -107,6 +107,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("얼굴형 분석 결과"),
         "getAIImageFromEditorSelect":
             MessageLookupByLibrary.simpleMessage("⚡️ 도착한 헤어 스타일 체험 기록이 있어요!"),
+        "getReportButton": MessageLookupByLibrary.simpleMessage("결과 보러가기"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트"),
         "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
             "이미지 생성중에는\n다른 이미지를 생성할 수 없습니다."),

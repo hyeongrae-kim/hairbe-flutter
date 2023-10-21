@@ -140,13 +140,14 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
     final screenW = MediaQuery.of(context).size.width;
     final screenH = MediaQuery.of(context).size.height;
-    final topSpace = AppBar().preferredSize.height + MediaQuery.of(context).padding.top + 10.0; // 10.0 -> Container size top of image
+    final topSpace = AppBar().preferredSize.height + MediaQuery.of(context).padding.top;
     const double horizontalPad = 16.0;
 
-    /// iphone se 사이즈에서 높이가 맞지않음. 이를 해결하기 위해 imgViewSize 재조정
+    /// 특정 기기들에서 높이가 맞지않음. 이를 해결하기 위해 imgViewSize 재조정
     double imgViewSize = screenW;
-    if (273 > screenH - topSpace - screenW) {
-      imgViewSize = screenH - topSpace - 273;
+    final double bottomHeight = 264+MediaQuery.of(context).padding.bottom;
+    if (bottomHeight > screenH - topSpace - screenW) {
+      imgViewSize = screenH - topSpace - bottomHeight;
     }
 
     if (parts is ModelError) {
@@ -192,7 +193,6 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                   defaultAppBar(
                     context: context,
                   ),
-                  const SizedBox(height: 10.0),
                   renderMainImage(imgViewSize, topSpace, cropImgRawData),
                   Expanded(
                     child: Padding(

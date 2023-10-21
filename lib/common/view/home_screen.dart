@@ -247,8 +247,11 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
   @override
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
+    final double screenH = MediaQuery.of(context).size.height;
+    final bool showTabletMode = screenW / screenH >= 0.6 ? true : false;
+
     return AspectRatio(
-      aspectRatio: 3 / 4,
+      aspectRatio: showTabletMode ? 1 / 1 : 3 / 4,
       child: Container(
         width: screenW,
         decoration: BoxDecoration(
@@ -270,7 +273,7 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
                 borderRadius: BorderRadius.circular(16.0),
                 child: Image.asset(
                   _imagePaths[_currentIndex],
-                  fit: BoxFit.fitHeight,
+                  fit: BoxFit.fitWidth,
                 ),
               ),
             ),
@@ -282,7 +285,7 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
                   borderRadius: BorderRadius.circular(16.0),
                   child: Image.asset(
                     _imagePaths[(_currentIndex + 1) % _imagePaths.length],
-                    fit: BoxFit.fitHeight,
+                    fit: BoxFit.fitWidth,
                   ),
                 ),
               ),

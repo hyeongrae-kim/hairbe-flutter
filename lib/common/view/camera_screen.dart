@@ -105,6 +105,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   void showCameraGuideDialog() {
     final screenH = MediaQuery.of(context).size.height;
     final screenW = MediaQuery.of(context).size.width;
+    final tmpHeight = screenH * 0.55;
+    final dialogHeight = GUIDE_DIALOG_MAX_HEIGHT < tmpHeight ? GUIDE_DIALOG_MAX_HEIGHT : tmpHeight;
 
     showDialog(
       context: context,
@@ -112,7 +114,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       builder: (BuildContext context) {
         return CameraGuideDialog(
           ref: ref,
-          height: screenH / 5 * 3 < screenW ? screenW : screenH / 5 * 3,
+          height: dialogHeight,
         );
       },
     );
@@ -159,12 +161,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     var platformSize = MediaQuery.of(context).size;
-    final screenH = math.max(platformSize.height, platformSize.width);
-    double screenW = math.min(platformSize.height, platformSize.width);
-    screenW = screenW > BreakPoint.tablet ? BreakPoint.tablet : screenW;
-    final ovalW = screenW * 0.54;
-    final ovalH = ovalW * 1.3;
-    final spaceH = screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125;
+    final double screenH = math.max(platformSize.height, platformSize.width);
+    final double screenW = math.min(platformSize.height, platformSize.width);
+    final double ovalW = screenW * 0.54;
+    final double ovalH = ovalW * 1.3;
+    final double spaceH = screenH * 0.75 > ovalH ? (screenH * 0.75 - ovalH) / 2 : screenH * 0.125;
 
     if (_errorState != null) {
       return ErrorScreen(errorText: _errorState!);
@@ -244,6 +245,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   }
 
   Widget cameraControlBar(screenW, screenH) {
+    final double smallButtonSize = (screenW / 4.5) / 2;
+    final double mainButtonSize = (screenW / 4.5);
+    final double iconSize = smallButtonSize / 2.5;
+
     return Container(
       width: screenW,
       height: screenH * 0.25,
@@ -259,13 +264,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
               context.pop();
             },
             child: Container(
-              width: (screenW / 4.5) / 2,
-              height: (screenW / 4.5) / 2,
+              width: smallButtonSize,
+              height: smallButtonSize,
               decoration: const BoxDecoration(
                 color: LIGHT_GREY,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.close),
+              child: Icon(
+                Icons.close,
+                size: iconSize,
+              ),
             ),
           ),
 
@@ -283,8 +291,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
               await takePicture(screenW, screenH);
             },
             child: Container(
-              width: screenW / 4.5,
-              height: screenW / 4.5,
+              width: mainButtonSize,
+              height: mainButtonSize,
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
@@ -314,13 +322,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
               });
             },
             child: Container(
-              width: (screenW / 4.5) / 2,
-              height: (screenW / 4.5) / 2,
+              width: smallButtonSize,
+              height: smallButtonSize,
               decoration: const BoxDecoration(
                 color: LIGHT_GREY,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.flip_camera_android_outlined),
+              child: Icon(
+                Icons.flip_camera_android_outlined,
+                size: iconSize,
+              ),
             ),
           ),
         ],
@@ -419,7 +430,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                   setState(() {
                     cropping = false;
                   });
-                  if (context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgImageProcess')}).toString());
+                  if (context.mounted)
+                    context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgImageProcess')}).toString());
                 }
               } else {
                 context.push(Uri(path: '/image_crop', queryParameters: {'image_path': photo!.path}).toString());

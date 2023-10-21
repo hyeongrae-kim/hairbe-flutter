@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/faceshape/model/analysis_photo_model.dart';
@@ -19,10 +20,12 @@ class AnalysisPhotoDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    const double paddingSize = 32.0;
     final resp = ref.watch(faceAnalysisProvider);
     final screenW = MediaQuery.of(context).size.width;
     final screenH = MediaQuery.of(context).size.height;
-    final dialogHeight = screenW+80<screenH ? screenW+80 : screenH;
+    final dialogWidth = screenW > BreakPoint.tablet ? BreakPoint.tablet - 100 : screenW;
+    double dialogHeight = screenW > BreakPoint.tablet ? dialogWidth+56 : dialogWidth-paddingSize*2+56;
 
     if (resp is ModelLoading) {
       return Dialog(
@@ -30,7 +33,7 @@ class AnalysisPhotoDialog extends ConsumerWidget {
           borderRadius: BorderRadius.circular(22.0),
         ),
         child: SizedBox(
-          width: screenW,
+          width: dialogWidth,
           height: dialogHeight,
           child: const Center(
             child: CircularProgressIndicator(),
@@ -43,7 +46,7 @@ class AnalysisPhotoDialog extends ConsumerWidget {
           borderRadius: BorderRadius.circular(22.0),
         ),
         child: SizedBox(
-          width: screenW,
+          width: dialogWidth,
           height: dialogHeight,
           child: Center(
             child: Text(resp.message),
@@ -57,67 +60,56 @@ class AnalysisPhotoDialog extends ConsumerWidget {
 
     const width = 256.0;
     const height = 256.0;
-    const horizontalPaddingSize = 54.0;
 
     logScreenView("FaceAnalysisPhotoScreen");
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22.0),
       ),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 32.0),
+      insetPadding: const EdgeInsets.symmetric(horizontal: paddingSize),
       child: SizedBox(
-        width: screenW,
+        width: dialogWidth,
         height: dialogHeight,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22.0),
-              child: Column(
+            Expanded(
+              child: Stack(
                 children: [
-                  const SizedBox(height: 16.0),
-                  Text(
-                    intl.Intl.message('reportPhotoDialogTitle'),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 24,
+                  SizedBox(
+                    width: dialogWidth,
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(22.0),
+                        topRight: Radius.circular(22.0),
+                      ),
+                      child: Image.network(
+                        analysisPhoto.imgPath,
+                        fit: BoxFit.fitWidth,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 16.0),
-                  Stack(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(22.0),
-                        child: SizedBox(
-                          width: screenW-horizontalPaddingSize*2,
-                          child: Image.network(
-                            analysisPhoto.imgPath,
-                            fit: BoxFit.fitWidth,
-                          ),
-                        ),
-                      ),
-                      customPaint(
-                        screenW-horizontalPaddingSize*2,
-                        width,
-                        height,
-                        analysisPhoto.facePoint,
-                        analysisPhoto.faceRatio,
-                      ),
-                    ],
+                  customPaint(
+                    screenW > BreakPoint.tablet ? dialogWidth : dialogWidth-paddingSize*2,
+                    width,
+                    height,
+                    analysisPhoto.facePoint,
+                    analysisPhoto.faceRatio,
                   ),
-                  const SizedBox(height: 16.0),
                 ],
               ),
             ),
-            Expanded(child: Container()),
             GestureDetector(
-              onTap: (){
+              onTap: () {
                 Navigator.of(context).pop();
               },
               child: Container(
                 height: 56.0,
                 decoration: const BoxDecoration(
                   color: PRIMARY_BLUE,
-                  borderRadius: BorderRadius.only(bottomRight: Radius.circular(22.0), bottomLeft: Radius.circular(22.0),),
+                  borderRadius: BorderRadius.only(
+                    bottomRight: Radius.circular(22.0),
+                    bottomLeft: Radius.circular(22.0),
+                  ),
                 ),
                 child: Center(
                   child: Text(
@@ -198,8 +190,7 @@ class AnalysisResultPainter extends CustomPainter {
     String topFaceRatio = faceRatioModel.upperFace.toStringAsFixed(2);
     String midFaceRatio = faceRatioModel.midFace.toStringAsFixed(2);
     String bottomFaceRatio = faceRatioModel.lowerFace.toStringAsFixed(2);
-    String faceRatio =
-        '${faceRatioModel.faceWidth.toStringAsFixed(2)} : ${faceRatioModel.faceHeight.toStringAsFixed(2)}';
+    String faceRatio = '${faceRatioModel.faceWidth.toStringAsFixed(2)} : ${faceRatioModel.faceHeight.toStringAsFixed(2)}';
 
     List<Offset> offsets = [
       Offset(face_left_x, upper_y),

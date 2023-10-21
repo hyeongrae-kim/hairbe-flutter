@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:device_preview/device_preview.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -13,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
-import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -157,8 +157,11 @@ void main() async {
 
   /// Check version and show Update Dialog when app version is lower than minimum version
   runApp(
-    const ProviderScope(
-      child: _App(),
+    DevicePreview(
+      enabled: false,
+      builder: (context) => const ProviderScope(
+        child: _App(),
+      ),
     ),
   );
 }
@@ -172,6 +175,8 @@ class _App extends ConsumerWidget {
     ref.read(userProvider.notifier).checkUserState();
 
     return MaterialApp.router(
+      // locale: DevicePreview.locale(context),
+      // builder: DevicePreview.appBuilder,
       title: 'HairBe',
       theme: ThemeData(
         fontFamily: 'NotoSans',

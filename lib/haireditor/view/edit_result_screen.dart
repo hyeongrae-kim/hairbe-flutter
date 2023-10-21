@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
@@ -422,7 +423,11 @@ class _ButtonsState extends ConsumerState<_Buttons> {
   @override
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
-    final double buttonSize = screenW / 3.5;
+    final double screenH = MediaQuery.of(context).size.height;
+    final bool showTabletMode = screenW / screenH >= 0.6 ? true : false;
+    final double footerHeight = screenH-(screenW + AppBar().preferredSize.height + MediaQuery.of(context).padding.top + MediaQuery.of(context).padding.bottom);
+
+    final double buttonSize = showTabletMode ? footerHeight / 2.5 : screenW / 3.5;
     final double iconSize = buttonSize / 2.5;
 
     return Row(
