@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:intl/intl.dart';
 
 import '../../common/const/colors.dart';

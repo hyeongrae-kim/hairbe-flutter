@@ -65,11 +65,11 @@ class _FaceTestState extends State<FaceTest> {
 
               List<Face> faces = await faceDetector.processImage(InputImage.fromFilePath(image.path));
 
-              print(faces.length);
+              // print(faces.length);
               List<Point<int>?> tmp = [];
               for (final face in faces) {
                 for(final type in FaceContourType.values){
-                  print(face.contours[type]);
+                  // print(face.contours[type]);
                   if(face.contours[type]==null){
                     continue;
                   }

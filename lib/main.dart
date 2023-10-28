@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
@@ -155,19 +157,45 @@ void main() async {
     };
   }
 
-  /// Check version and show Update Dialog when app version is lower than minimum version
+  /// Check language code from SharedPreference and initialize
+  FlutterSecureStorage storage = const FlutterSecureStorage();
+  await storage.delete(key: USER_NAME_KEY);
+
+  String? storageLnCode = await storage.read(key: LANGUAGE_CODE_KEY);
+  String? username = await storage.read(key: USER_NAME_KEY);
+  String deviceLnCode = Platform.localeName.split('_')[0];
+  String languageCode = ENGLISH;
+  if (storageLnCode == null || username == null) {
+    if (deviceLnCode == KOREAN) {
+      await storage.write(key: LANGUAGE_CODE_KEY, value: deviceLnCode);
+      languageCode = deviceLnCode;
+    } else {
+      await storage.write(key: LANGUAGE_CODE_KEY, value: ENGLISH);
+      languageCode = ENGLISH;
+    }
+  } else {
+    languageCode = storageLnCode;
+  }
+
   runApp(
     DevicePreview(
       enabled: false,
-      builder: (context) => const ProviderScope(
-        child: _App(),
+      builder: (context) => ProviderScope(
+        child: _App(
+          languageCode: languageCode,
+        ),
       ),
     ),
   );
 }
 
 class _App extends ConsumerWidget {
-  const _App({Key? key}) : super(key: key);
+  final String languageCode;
+
+  const _App({
+    required this.languageCode,
+    Key? key,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -191,12 +219,10 @@ class _App extends ConsumerWidget {
       ],
       supportedLocales: S.delegate.supportedLocales,
       localeResolutionCallback: (deviceLocale, supportedLocales) {
-        for (var locale in supportedLocales) {
-          if (locale.languageCode == deviceLocale!.languageCode) {
-            return deviceLocale;
-          }
-        }
-        return supportedLocales.first;
+        // String deviceCountryCode = Platform.localeName.split('_')[1];
+        return Locale(
+          languageCode,
+        );
       },
     );
   }

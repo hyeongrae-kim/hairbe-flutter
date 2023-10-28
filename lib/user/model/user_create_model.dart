@@ -6,19 +6,23 @@ part 'user_create_model.g.dart';
 class UserCreateModel {
   final DeviceInfoRequestModel deviceInfoRequest;
   final PrivacyPolicyAgreementRequestModel privacyPolicyAgreementRequest;
+  final String language;
 
   UserCreateModel({
     required this.deviceInfoRequest,
     required this.privacyPolicyAgreementRequest,
+    required this.language,
   });
 
   UserCreateModel copyWith({
     DeviceInfoRequestModel? deviceInfoRequest,
     PrivacyPolicyAgreementRequestModel? privacyPolicyAgreementRequest,
+    String? language,
   }) {
     return UserCreateModel(
       deviceInfoRequest: deviceInfoRequest ?? this.deviceInfoRequest,
       privacyPolicyAgreementRequest: privacyPolicyAgreementRequest ?? this.privacyPolicyAgreementRequest,
+      language: language ?? this.language,
     );
   }
 

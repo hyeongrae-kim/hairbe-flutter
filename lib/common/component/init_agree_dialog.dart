@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
@@ -69,6 +70,8 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                   if (!essentialCheck) {
                     return;
                   }
+                  final storage = ref.read(secureStorageProvider);
+                  final String language = await storage.read(key: LANGUAGE_CODE_KEY) ?? KOREAN;
 
                   PrivacyPolicyAgreementRequestModel policy =
                       PrivacyPolicyAgreementRequestModel(
@@ -80,6 +83,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                       registrationToken: '',
                     ),
                     privacyPolicyAgreementRequest: policy,
+                    language: language.toUpperCase(),
                   );
 
                   ref.read(userCreateParamsProvider.notifier).update((state) => userCreateParams);

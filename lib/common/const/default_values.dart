@@ -24,6 +24,7 @@ final String IMAGE_PROCESS_SECOND_TEXT = Intl.message('imageSaveLoading');
 /// secure storage keys
 const FCM_TOKEN_KEY = 'fcmToken';
 const USER_NAME_KEY = 'name';
+const LANGUAGE_CODE_KEY = 'languageCode';
 
 /// Init User State
 const INIT_USER_STATE = 'First Login';

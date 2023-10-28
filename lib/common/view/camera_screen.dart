@@ -10,7 +10,6 @@ import 'package:hairbe_front/common/component/camera_guide_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'dart:math' as math;
@@ -58,15 +57,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
     if (widget.type == CAMERA_TYPE_REPORT) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         FlutterSecureStorage storage = ref.watch(secureStorageProvider);
-        String? date = await storage.read(key: "camera_dialog_date");
+        final String? date = await storage.read(key: "camera_dialog_date");
+        final String language = await storage.read(key: LANGUAGE_CODE_KEY) ?? KOREAN;
 
         if (date == null) {
-          showCameraGuideDialog();
+          showCameraGuideDialog(language);
         } else {
           DateTime now = DateTime.now();
           DateTime saved = DateTime.parse(date);
           if (now.difference(saved).inDays > 7) {
-            showCameraGuideDialog();
+            showCameraGuideDialog(language);
           }
         }
       });
@@ -102,7 +102,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
     }
   }
 
-  void showCameraGuideDialog() {
+  void showCameraGuideDialog(String language) {
     final screenH = MediaQuery.of(context).size.height;
     final screenW = MediaQuery.of(context).size.width;
     final tmpHeight = screenH * 0.55;
@@ -115,6 +115,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
         return CameraGuideDialog(
           ref: ref,
           height: dialogHeight,
+          language: language,
         );
       },
     );

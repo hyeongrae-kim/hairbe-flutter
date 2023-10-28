@@ -20,6 +20,7 @@ final userCreateParamsProvider = StateProvider<UserCreateModel>(
       advertisementConsent: false,
       privacyPolicyConsent: false,
     ),
+    language: KOREAN.toUpperCase(),
   ),
 );
 
