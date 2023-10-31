@@ -1,14 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart' hide Headers;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
-import 'package:hairbe_front/haireditor/model/hair_editor_response_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_upload_url_model.dart';
 import 'package:retrofit/retrofit.dart';
-import 'package:http_parser/http_parser.dart';
 
 import '../../common/dio/dio.dart';
 import '../../common/model/base_model.dart';
@@ -50,8 +47,9 @@ abstract class HairEditorRepository {
     @Body() required HairEditorRequestModel hairEditorRequest,
   });
 
-  @GET('/api/v1/HairEditTool/getHairImgs')
+  @GET('/api/v3/HairEditTool/getHairImgs')
   Future<Model<List<HairEditorImagesModel>?>> getHairEditorImages({
     @Query('part') required String part,
+    @Query('language') required String language,
   });
 }

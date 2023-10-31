@@ -56,7 +56,6 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
     final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
-    final SharedPreferences? pref = ref.watch(prefProvider);
     final String? tempDirPath = ref.watch(tempDirPathProvider);
     final String? appDirPath = ref.watch(appDirPathProvider);
 
@@ -75,23 +74,24 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                   const SizedBox(height: 10.0),
                   GestureDetector(
                     onTap: () async {
+                      final SharedPreferences pref = await ref.read(prefProvider);
                       logButtonClick('CheckResultImageButton');
-                      if (pref == null || tempDirPath == null || appDirPath == null) {
-                        showErrorDialog(context, Intl.message('storageRightsDesc'));
+                      if (tempDirPath == null || appDirPath == null) {
+                        if(context.mounted) showErrorDialog(context, Intl.message('storageRightsDesc'));
                       } else {
-                        String? imgName = pref.getString('image_name');
-                        bool? updated = pref.getBool('image_updated');
+                        String? imgName = pref.getString(EDITOR_IMAGE_NAME_KEY);
+                        bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
                         if (imgName != null && (updated != null && updated)) {
                           if (context.mounted) {
                             context.push('/edit_result');
                           }
                         } else {
-                          String? imgName = pref.getString('image_name');
-                          bool? updated = pref.getBool('image_updated');
-                          String? part = pref.getString('part');
-                          if (imgName != null) pref.remove('image_name');
-                          if (updated != null) pref.remove('image_updated');
-                          if (part != null) pref.remove('part');
+                          String? imgName = pref.getString(EDITOR_IMAGE_NAME_KEY);
+                          bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
+                          String? part = pref.getString(EDITOR_PART_KEY);
+                          if (imgName != null) pref.remove(EDITOR_IMAGE_NAME_KEY);
+                          if (updated != null) pref.remove(EDITOR_UPDATE_KEY);
+                          if (part != null) pref.remove(EDITOR_PART_KEY);
                           ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
                         }
                       }
@@ -104,7 +104,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
             GestureDetector(
               onTap: () async {
                 logButtonClick('BangEditorButton');
-                if (pref == null || tempDirPath == null || appDirPath == null) {
+                if (tempDirPath == null || appDirPath == null) {
                   showErrorDialog(context, Intl.message('storageRightsDesc'));
                 } else {
                   if (context.mounted) {

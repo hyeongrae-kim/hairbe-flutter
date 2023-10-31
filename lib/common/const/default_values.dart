@@ -21,10 +21,14 @@ const REPORT_TYPE_INIT = 'init_report';
 final String IMAGE_PROCESS_FIRST_TEXT = Intl.message('imageGenerateLoading');
 final String IMAGE_PROCESS_SECOND_TEXT = Intl.message('imageSaveLoading');
 
-/// secure storage keys
+/// SharedPreference Keys
 const FCM_TOKEN_KEY = 'fcmToken';
 const USER_NAME_KEY = 'name';
 const LANGUAGE_CODE_KEY = 'languageCode';
+const CAMERA_DIALOG_DATE_KEY = 'camera_dialog_date';
+const EDITOR_IMAGE_NAME_KEY = 'image_name';
+const EDITOR_PART_KEY = 'part';
+const EDITOR_UPDATE_KEY = 'image_updated';
 
 /// Init User State
 const INIT_USER_STATE = 'First Login';

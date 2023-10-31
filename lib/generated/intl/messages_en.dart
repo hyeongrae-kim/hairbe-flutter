@@ -149,6 +149,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Check Reasons"),
         "reportGoEditorButton": MessageLookupByLibrary.simpleMessage(
             "Try recommended hair with AI"),
+        "reportInitDialogTitle": MessageLookupByLibrary.simpleMessage(
+            "Man\'s face shape report\nis still in preparation.\nShould we continue?"),
         "reportPhotoDialogTitle":
             MessageLookupByLibrary.simpleMessage("HairBe\'s result photo"),
         "reportRecommendReasonButton":

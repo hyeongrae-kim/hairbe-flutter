@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
@@ -25,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../common/const/colors.dart';
+import '../../common/const/default_values.dart';
 import '../provider/hair_editor_state_provider.dart';
 
 class EditResultScreen extends ConsumerWidget {
@@ -305,7 +305,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
 
   void checkFCMErrorState() async {
     /// 완료받아서 들어올 시 검사안함
-    SharedPreferences? pref = ref.read(prefProvider);
+    SharedPreferences? pref = await ref.read(prefProvider);
     int? seconds = ref.read(hairEditorWaitRankProvider);
     if (pref == null || seconds == null) {
       return;
@@ -313,7 +313,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
 
     await Future.delayed(Duration(seconds: (seconds + 1) * 4 * 2)).then((value) async {
       await pref.reload();
-      bool? updated = pref.getBool('image_updated');
+      bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
 
       if (updated == null || updated == true) {
         return;

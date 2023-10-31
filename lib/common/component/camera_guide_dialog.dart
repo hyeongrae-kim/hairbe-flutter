@@ -1,21 +1,16 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:intl/intl.dart';
-
-import '../secure_storage/secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CameraGuideDialog extends StatefulWidget {
   final double height;
   final String language;
-  final WidgetRef ref;
 
   const CameraGuideDialog({
     required this.height,
-    required this.ref,
     required this.language,
     Key? key,
   }) : super(key: key);
@@ -51,7 +46,6 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
 
   @override
   Widget build(BuildContext context) {
-    FlutterSecureStorage storage = widget.ref.watch(secureStorageProvider);
     final double screenW = MediaQuery.of(context).size.width;
 
     return Padding(
@@ -121,7 +115,7 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                   ),
                   const SizedBox(height: 15.0),
                   GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       if (currentPage != 2) {
                         pageController.nextPage(
                           duration: const Duration(milliseconds: 300),
@@ -129,9 +123,10 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                         );
                       } else {
                         if (isQuitCheck) {
-                          storage.write(key: "camera_dialog_date", value: DateTime.now().toString());
+                          SharedPreferences? pref = await SharedPreferences.getInstance();
+                          pref.setString(CAMERA_DIALOG_DATE_KEY, DateTime.now().toString());
                         }
-                        Navigator.pop(context);
+                        if(context.mounted) Navigator.pop(context);
                       }
                     },
                     child: Container(

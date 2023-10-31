@@ -1,20 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/repository/face_analysis_repository.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final faceAnalysisProvider = StateNotifierProvider((ref) {
   final faceAnalysisRepository = ref.watch(faceAnalysisRepositoryProvider);
   final faceFromUser = ref.watch(faceFromUserProvider);
-  final storage = ref.watch(secureStorageProvider);
   final notifier = FaceAnalysisStateNotifier(
     faceAnalysisRepository: faceAnalysisRepository,
     faceFromUser: faceFromUser,
-    storage: storage,
+    ref: ref,
   );
 
   return notifier;
@@ -23,19 +23,21 @@ final faceAnalysisProvider = StateNotifierProvider((ref) {
 class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
   final FaceAnalysisRepository faceAnalysisRepository;
   final FaceFromUser? faceFromUser;
-  final FlutterSecureStorage storage;
+  final Ref ref;
 
   FaceAnalysisStateNotifier({
     required this.faceAnalysisRepository,
     required this.faceFromUser,
-    required this.storage,
+    required this.ref,
   }) : super(ModelLoading());
 
   Future<int>requestFaceAnalysisId() async {
     state = ModelLoading();
     int faceAnalysisId;
     try {
-      String? username = await storage.read(key: "name");
+      SharedPreferences pref = await ref.read(prefProvider);
+      await pref.reload();
+      String? username = pref.getString(USER_NAME_KEY);
 
       if (faceFromUser == null ||
           faceFromUser!.chin == null ||

@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/user/provider/user_history_provider.dart';
+import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -40,18 +42,14 @@ class HomeScreen extends ConsumerWidget {
               await [Permission.camera].request();
               bool isCameraAccepted = await Permission.camera.isGranted;
               if (isCameraAccepted) {
-                if (context.mounted) {
-                  context.push('/camera/$CAMERA_TYPE_REPORT');
-                }
+                if (context.mounted) moveReportCameraPage(ref, context);
               } else {
                 if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
               }
             } else if (checkStatus.isPermanentlyDenied) {
               if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
             } else {
-              if (context.mounted) {
-                context.push('/camera/$CAMERA_TYPE_REPORT');
-              }
+              if (context.mounted) moveReportCameraPage(ref, context);
             }
           },
           child: menuButton(
@@ -146,6 +144,24 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 32),
       ],
     );
+  }
+
+  void moveReportCameraPage(WidgetRef ref, BuildContext context) {
+    final bool initUser = ref.read(userInitProvider);
+    if (initUser) {
+      showTwoButtonDialog(
+        context,
+        Intl.message('reportInitDialogTitle'),
+        Intl.message('yesButton'),
+        () {
+          ref.read(userInitProvider.notifier).update((state) => false);
+          context.pop();
+          context.push('/camera/$CAMERA_TYPE_REPORT');
+        },
+      );
+    } else {
+      context.push('/camera/$CAMERA_TYPE_REPORT');
+    }
   }
 
   Widget menuButton(double screenW, String title, Color iconColor, IconData icon) {

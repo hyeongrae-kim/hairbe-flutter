@@ -141,6 +141,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("피해야하는 이유 보기"),
         "reportGoEditorButton":
             MessageLookupByLibrary.simpleMessage("AI로 추천받은 헤어 체험하기"),
+        "reportInitDialogTitle": MessageLookupByLibrary.simpleMessage(
+            "남자 얼굴형 분석은\n아직 준비중입니다.\n계속 진행하시겠습니까?"),
         "reportPhotoDialogTitle":
             MessageLookupByLibrary.simpleMessage("HairBe의 분석결과"),
         "reportRecommendReasonButton":

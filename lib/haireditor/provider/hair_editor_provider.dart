@@ -1,17 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/dio/dio.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
@@ -39,13 +37,11 @@ final hairEditorProvider = StateNotifierProvider((ref) {
   final imageEditorValues = ref.watch(imageEditProvider);
   // final hairEditorRequestFiles = ref.watch(hairEditorRequestFilesProvider);
   // final hairEditorId = ref.watch(hairEditorIdProvider);
-  final storage = ref.watch(secureStorageProvider);
   final dio = ref.watch(dioProvider);
   final notifier = HairEditorStateNotifier(
     repository: repository,
     s3Repository: s3Repository,
     imageEditorValues: imageEditorValues,
-    storage: storage,
     dio: dio,
     ref: ref,
   );
@@ -57,7 +53,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   final HairEditorRepository repository;
   final HairEditorS3Repository s3Repository;
   final ImageEditModel? imageEditorValues;
-  final FlutterSecureStorage storage;
   final Dio dio;
   final Ref ref;
 
@@ -65,7 +60,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     required this.repository,
     required this.s3Repository,
     required this.imageEditorValues,
-    required this.storage,
     required this.dio,
     required this.ref,
   }) : super(ModelLoading());
@@ -247,11 +241,11 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   }) async {
     const String errorMsg = '이미지 생성에 실패했습니다.';
     try {
-      final SharedPreferences pref = await SharedPreferences.getInstance();
+      final SharedPreferences pref = await ref.read(prefProvider);
       await pref.reload();
-      await pref.setString('image_name', id);
-      await pref.setString('part', 'BANG');
-      await pref.setBool('image_updated', false);
+      await pref.setString(EDITOR_IMAGE_NAME_KEY, id);
+      await pref.setString(EDITOR_PART_KEY, 'BANG');
+      await pref.setBool(EDITOR_UPDATE_KEY, false);
 
       /// s3 upload url 주소 불러오기
       final resp = await repository.getImgUploadAuthorization(imgName: id, part: 'BANG');
@@ -291,7 +285,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       }
 
       /// 앞머리 합성 요청
-      String? userName = await storage.read(key: 'name');
+      String? userName = pref.getString(USER_NAME_KEY);
       String? token = await FirebaseMessaging.instance.getToken();
       if (userName == null || token == null) {
         state = ModelError(message: errorMsg);

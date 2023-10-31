@@ -18,6 +18,7 @@ import 'package:hairbe_front/user/view/user_face_history_screen.dart';
 
 import '../../env/Env.dart';
 import '../../user/provider/auth_provider.dart';
+import '../utills/string_to_boolean.dart';
 import '../view/root_tab.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -73,10 +74,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/edit_result',
         builder: (context, state) {
-          if(state.uri.queryParameters['before_img_path']==null){
+          if (state.uri.queryParameters['before_img_path'] == null) {
             return const EditResultScreen();
-          } else{
-            return EditResultScreen(beforeImgPath: state.uri.queryParameters['before_img_path'],);
+          } else {
+            return EditResultScreen(
+              beforeImgPath: state.uri.queryParameters['before_img_path'],
+            );
           }
         },
       ),
@@ -88,7 +91,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/chin',
-        builder: (context, state) => const ChinSelectScreen(),
+        builder: (context, state) => ChinSelectScreen(
+          hasCheek: toBoolean(state.uri.queryParameters['cheek']!),
+          chinName: state.uri.queryParameters['chinName']!,
+        ),
       ),
       GoRoute(
         path: '/analysis_report',

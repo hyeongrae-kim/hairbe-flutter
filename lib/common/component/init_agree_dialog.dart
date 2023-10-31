@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
-import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../const/default_values.dart';
@@ -39,7 +40,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
           borderRadius: BorderRadius.circular(22.0),
         ),
         child: SizedBox(
-          width: screenW>DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
+          width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
           height: 285.0,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -70,11 +71,14 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                   if (!essentialCheck) {
                     return;
                   }
-                  final storage = ref.read(secureStorageProvider);
-                  final String language = await storage.read(key: LANGUAGE_CODE_KEY) ?? KOREAN;
+                  SharedPreferences? pref = await ref.read(prefProvider);
+                  if (pref == null) {
+                    /// todo shared pref error state
+                    return;
+                  }
+                  final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
 
-                  PrivacyPolicyAgreementRequestModel policy =
-                      PrivacyPolicyAgreementRequestModel(
+                  PrivacyPolicyAgreementRequestModel policy = PrivacyPolicyAgreementRequestModel(
                     advertisementConsent: selectCheck,
                     privacyPolicyConsent: essentialCheck,
                   );
@@ -88,10 +92,10 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
 
                   ref.read(userCreateParamsProvider.notifier).update((state) => userCreateParams);
                   await ref.read(userProvider.notifier).getUserName();
-                  if(essentialCheck){
+                  if (essentialCheck) {
                     logFirstUser('InitUserEssentialCheck');
                   }
-                  if(selectCheck){
+                  if (selectCheck) {
                     logFirstUser('InitUserSelectCheck');
                   }
                   logFirstUser('InitUserEnterService');
@@ -180,9 +184,17 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
           ),
         ),
         GestureDetector(
-          onTap: () {
+          onTap: () async {
             try {
-              final Uri url = Uri.parse('https://hairbe-privacyagreement.oopy.io/');
+              SharedPreferences? pref = await ref.read(prefProvider);
+              if (pref == null) {
+                /// todo shared pref error state
+                return;
+              }
+              final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
+              final Uri url = language == KOREAN
+                  ? Uri.parse('https://hairbe-privacyagreement.oopy.io/')
+                  : Uri.parse('https://joyous-almandine-6a1.notion.site/HairBe-Privacy-Policy-ea15432043234b038588897b791e32b6?pvs=4');
               launchUrl(url);
             } catch (e) {
               context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy')}).toString());
@@ -201,32 +213,32 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
   Widget thirdCheck() {
     return Row(
       children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  selectCheck = !selectCheck;
-                });
-              },
-              child: Row(
-                children: [
-                  circleCheck(UniqueKey(), 25.0, selectCheck),
-                  const SizedBox(width: 10.0),
-                  Flexible(
-                    child: Text(
-                      Intl.message('marketingAgreementTitle'),
-                      textAlign: TextAlign.start,
-                      style: const TextStyle(
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: 'NotoSans',
-                      ),
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              setState(() {
+                selectCheck = !selectCheck;
+              });
+            },
+            child: Row(
+              children: [
+                circleCheck(UniqueKey(), 25.0, selectCheck),
+                const SizedBox(width: 10.0),
+                Flexible(
+                  child: Text(
+                    Intl.message('marketingAgreementTitle'),
+                    textAlign: TextAlign.start,
+                    style: const TextStyle(
+                      fontSize: 13.0,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'NotoSans',
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
+        ),
       ],
     );
   }

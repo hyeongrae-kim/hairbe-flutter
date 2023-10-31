@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../common/const/default_values.dart';
 import '../provider/hair_editor_provider.dart';
 import '../provider/hair_editor_state_provider.dart';
 
@@ -8,9 +9,9 @@ Future<void> checkEditorState(WidgetRef ref) async {
   final pref = await SharedPreferences.getInstance();
   await pref.reload();
 
-  String? imgName = pref.getString('image_name');
-  String? part = pref.getString('part');
-  bool? updated = pref.getBool('image_updated');
+  String? imgName = pref.getString(EDITOR_IMAGE_NAME_KEY);
+  String? part = pref.getString(EDITOR_PART_KEY);
+  bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
 
   if(imgName==null || part==null || updated==null){
     /// Editor 생성 중 앱을 종료시키지 않음.
@@ -38,9 +39,9 @@ Future<void> checkEditorState(WidgetRef ref) async {
         /// 이미지 저장 과정에서 에러가 발생한 경우
         /// 일단 사람들이 사용가능하게 만들어놓자
         ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
-        await pref.remove('image_name');
-        await pref.remove('image_updated');
-        await pref.remove('part');
+        await pref.remove(EDITOR_IMAGE_NAME_KEY);
+        await pref.remove(EDITOR_PART_KEY);
+        await pref.remove(EDITOR_UPDATE_KEY);
       }
     }
   }

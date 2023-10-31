@@ -979,6 +979,16 @@ class S {
       args: [],
     );
   }
+
+  /// `Man's face shape report\nis still in preparation.\nShould we continue?`
+  String get reportInitDialogTitle {
+    return Intl.message(
+      'Man\'s face shape report\nis still in preparation.\nShould we continue?',
+      name: 'reportInitDialogTitle',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

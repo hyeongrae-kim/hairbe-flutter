@@ -91,5 +91,6 @@
     "reportStyleBangs": "BANGS",
     "reportStyleLayered": "LAYERED",
     "reportStylePerm": "PERM",
-    "reportPhotoDialogTitle": "HairBe's result photo"
+    "reportPhotoDialogTitle": "HairBe's result photo",
+    "reportInitDialogTitle": "Man's face shape report\nis still in preparation.\nShould we continue?"
 }

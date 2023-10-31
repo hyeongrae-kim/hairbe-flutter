@@ -11,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
@@ -158,23 +157,20 @@ void main() async {
   }
 
   /// Check language code from SharedPreference and initialize
-  FlutterSecureStorage storage = const FlutterSecureStorage();
-  await storage.delete(key: USER_NAME_KEY);
-
-  String? storageLnCode = await storage.read(key: LANGUAGE_CODE_KEY);
-  String? username = await storage.read(key: USER_NAME_KEY);
+  SharedPreferences pref = await SharedPreferences.getInstance();
+  String? prefLnCode = pref.getString(LANGUAGE_CODE_KEY);
   String deviceLnCode = Platform.localeName.split('_')[0];
   String languageCode = ENGLISH;
-  if (storageLnCode == null || username == null) {
+  if (prefLnCode == null) {
     if (deviceLnCode == KOREAN) {
-      await storage.write(key: LANGUAGE_CODE_KEY, value: deviceLnCode);
+      await pref.setString(LANGUAGE_CODE_KEY, deviceLnCode);
       languageCode = deviceLnCode;
     } else {
-      await storage.write(key: LANGUAGE_CODE_KEY, value: ENGLISH);
+      await pref.setString(LANGUAGE_CODE_KEY, ENGLISH);
       languageCode = ENGLISH;
     }
   } else {
-    languageCode = storageLnCode;
+    languageCode = prefLnCode;
   }
 
   runApp(
@@ -219,7 +215,6 @@ class _App extends ConsumerWidget {
       ],
       supportedLocales: S.delegate.supportedLocales,
       localeResolutionCallback: (deviceLocale, supportedLocales) {
-        // String deviceCountryCode = Platform.localeName.split('_')[1];
         return Locale(
           languageCode,
         );
