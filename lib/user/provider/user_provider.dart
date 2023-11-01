@@ -64,34 +64,26 @@ class UserStateNotifier extends StateNotifier<ModelBase> {
     String? prefName = pref.getString(USER_NAME_KEY);
     String? secureName = await storage.read(key: USER_NAME_KEY);
     if(secureName!=null && prefName==null){
-      print('migrate username');
       bool result = await pref.setString(USER_NAME_KEY, secureName);
-      print('result: $result');
       if(result==false){
         state = ModelError(message: errorMsg);
         return;
       }
       await storage.delete(key: USER_NAME_KEY);
-      print(await storage.read(key: USER_NAME_KEY));
       prefName = secureName;
-      print(prefName);
     }
 
     /// Fcm Token migrate (Secure Storage -> Shared Preferences)
     String? secureFcmToken = await storage.read(key: FCM_TOKEN_KEY);
     String? prefFcmToken = pref.getString(FCM_TOKEN_KEY);
     if(secureFcmToken!=null && prefFcmToken==null){
-      print('migrate fcmToken');
       bool result = await pref.setString(FCM_TOKEN_KEY, secureFcmToken);
-      print('result: $result');
       if(result==false){
         state = ModelError(message: errorMsg);
         return;
       }
       await storage.delete(key: FCM_TOKEN_KEY);
-      print(await storage.read(key: USER_NAME_KEY));
       prefFcmToken = secureFcmToken;
-      print(prefFcmToken);
     }
     await pref.reload();
 
