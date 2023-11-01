@@ -57,8 +57,6 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
 
       /// 썸네일, 파츠 이미지 서버요청 및 정렬, 에러처리
       final String language = prefs.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
-      print(language.toUpperCase());
-      print(partType);
       final resp = await repository.getHairEditorImages(
         part: partType,
         language: language.toUpperCase(),
@@ -71,9 +69,10 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
       /// img name 가져와서 비교하기
       List<String>? partImgNames = prefs.getStringList('${partType}_imgNames');
       bool update = partImgNames == null || (partImgNames.length != resp.data!.length);
-      Stopwatch stopwatch = Stopwatch();
-      stopwatch.start();
+      // Stopwatch stopwatch = Stopwatch();
+      // stopwatch.start();
       if (init || update) {
+        // print(init || update);
         /// Bang Images 정렬
         List<HairEditorImagesModel> partsList = [];
         for (final r in resp.data!) {
@@ -149,10 +148,10 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
         await prefs.setStringList('${partType}_imgNames', partImgNames);
       }
       state = resp;
-      print(stopwatch.elapsed);
-      stopwatch.stop();
+      // print(stopwatch.elapsed);
+      // stopwatch.stop();
     } catch (e) {
-      print(e);
+      // print(e);
       state = ModelError(message: errorMsg);
     }
   }
