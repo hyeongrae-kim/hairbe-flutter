@@ -1,33 +1,34 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/common/secure_storage/secure_storage.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/faceshape/repository/report_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final userHistoryProvider = StateNotifierProvider((ref) {
-  final storage = ref.watch(secureStorageProvider);
   final repository = ref.watch(reportRepositoryProvider);
   final notifier = UserHistoryNotifier(
-    storage: storage,
     repository: repository,
+    ref: ref,
   );
 
   return notifier;
 });
 
 class UserHistoryNotifier extends StateNotifier<ModelBase> {
-  final FlutterSecureStorage storage;
   final ReportRepository repository;
+  final Ref ref;
 
   UserHistoryNotifier({
-    required this.storage,
     required this.repository,
+    required this.ref,
   }) : super(ModelLoading());
 
   getUserFaceHistory() async {
     state = ModelLoading();
     try {
-      String? name = await storage.read(key: "name");
+      SharedPreferences pref = await ref.read(prefProvider);
+      String? name = pref.getString(USER_NAME_KEY);
       if (name == null) {
         state = ModelError(message: 'User Info Error');
         return;

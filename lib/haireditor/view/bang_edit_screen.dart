@@ -25,9 +25,7 @@ import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
 import 'package:image/image.dart' as img;
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../common/const/default_values.dart';
 import '../../env/Env.dart';
@@ -111,32 +109,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
   Widget build(BuildContext context) {
     final parts = ref.watch(hairEditorPartsProvider);
     final appDirPath = ref.watch(appDirPathProvider);
-    final prefs = ref.watch(prefProvider);
     final cropImgRawData = ref.read(cropImageProvider);
-
-    if (prefs == null || appDirPath == null || cropImgRawData == null) {
-      return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
-    }
-
-    if (parts is Model<List<HairEditorImagesModel>?>) {
-      if (Env.instance.getType() == BuildType.prod && !logging) {
-        logScreenView('HairEditorLoadingCompleteScreen');
-        setState(() {
-          logging = true;
-        });
-      }
-    }
-
-    /// set Bang Type, Image keys for animation
-    List<GlobalKey> typeGlobalKeys;
-    List<GlobalKey> bangsGlobalKeys;
-    if (parts is Model<List<HairEditorImagesModel>?>) {
-      typeGlobalKeys = List<GlobalKey>.generate(parts.data!.length, (index) => GlobalKey());
-      bangsGlobalKeys = List<GlobalKey>.generate(parts.data!.length, (index) => GlobalKey());
-    } else {
-      typeGlobalKeys = List<GlobalKey>.generate(8, (index) => GlobalKey());
-      bangsGlobalKeys = List<GlobalKey>.generate(8, (index) => GlobalKey());
-    }
 
     final screenW = MediaQuery.of(context).size.width;
     final screenH = MediaQuery.of(context).size.height;
@@ -150,24 +123,46 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
       imgViewSize = screenH - topSpace - bottomHeight;
     }
 
-    if (parts is ModelError) {
-      return ErrorScreen(errorText: parts.message);
-    }
+    /// set Bang Type, Image keys for animation
+    List<GlobalKey> typeGlobalKeys;
+    List<GlobalKey> bangsGlobalKeys;
 
+    /// Images Paths
     List<String> thumbnailImgPaths = [];
     List<String> partImgPaths = [];
-    if (parts is Model<List<HairEditorImagesModel>?>) {
-      List<String>? imgNames = prefs.getStringList('BANG_imgNames');
-      if (imgNames == null) {
-        return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
+
+    if (appDirPath == null || cropImgRawData == null) {
+      return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
+    }
+
+    if (parts is ModelError) {
+      return ErrorScreen(errorText: parts.message);
+    } else if(parts is Model<List<HairEditorImagesModel>?>){
+      if (Env.instance.getType() == BuildType.prod && !logging) {
+        logScreenView('HairEditorLoadingCompleteScreen');
+        setState(() {
+          logging = true;
+        });
       }
-      for (final name in imgNames) {
-        /// choppy 제외
-        if (!name.contains('choppy')) {
-          thumbnailImgPaths.add('$appDirPath/BANG/thumbnail/$name');
-          partImgPaths.add('$appDirPath/BANG/parts/$name');
+      typeGlobalKeys = List<GlobalKey>.generate(parts.data!.length, (index) => GlobalKey());
+      bangsGlobalKeys = List<GlobalKey>.generate(parts.data!.length, (index) => GlobalKey());
+
+      if(parts.data!=null){
+        for (final part in parts.data!){
+          final String name = part.name;
+          if (!name.contains('choppy')) {
+            /// choppy Bangs 제외
+            thumbnailImgPaths.add('$appDirPath/BANG/thumbnail/$name');
+            partImgPaths.add('$appDirPath/BANG/parts/$name');
+          }
         }
+      } else{
+        return ErrorScreen(errorText: Intl.message('errorMsgServerDefault'));
       }
+    } else{
+      /// parts is ModelLoading
+      typeGlobalKeys = List<GlobalKey>.generate(8, (index) => GlobalKey());
+      bangsGlobalKeys = List<GlobalKey>.generate(8, (index) => GlobalKey());
     }
 
     return WillPopScope(
@@ -614,7 +609,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                   ],
                 ),
               ),
-            if (thumbnailImgPaths.isEmpty)
+            // if (thumbnailImgPaths.isEmpty)
+            if(parts is ModelLoading)
               Container(
                 color: Colors.black.withOpacity(0.5),
                 child: Center(

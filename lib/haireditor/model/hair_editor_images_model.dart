@@ -16,8 +16,21 @@ class HairEditorImagesModel {
     required this.stickerCategory,
   });
 
-  factory HairEditorImagesModel.fromJson(Map<String, dynamic> json)
-  => _$HairEditorImagesModelFromJson(json);
+  HairEditorImagesModel copyWith({
+    String? name,
+    String? partPath,
+    String? imgPath,
+    String? stickerCategory,
+  }) {
+    return HairEditorImagesModel(
+      name: name ?? this.name,
+      partPath: partPath ?? this.partPath,
+      imgPath: imgPath ?? this.imgPath,
+      stickerCategory: stickerCategory ?? this.stickerCategory,
+    );
+  }
+
+  factory HairEditorImagesModel.fromJson(Map<String, dynamic> json) => _$HairEditorImagesModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$HairEditorImagesModelToJson(this);
 }

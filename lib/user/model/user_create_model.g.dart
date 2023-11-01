@@ -13,12 +13,14 @@ UserCreateModel _$UserCreateModelFromJson(Map<String, dynamic> json) =>
       privacyPolicyAgreementRequest:
           PrivacyPolicyAgreementRequestModel.fromJson(
               json['privacyPolicyAgreementRequest'] as Map<String, dynamic>),
+      language: json['language'] as String,
     );
 
 Map<String, dynamic> _$UserCreateModelToJson(UserCreateModel instance) =>
     <String, dynamic>{
       'deviceInfoRequest': instance.deviceInfoRequest,
       'privacyPolicyAgreementRequest': instance.privacyPolicyAgreementRequest,
+      'language': instance.language,
     };
 
 DeviceInfoRequestModel _$DeviceInfoRequestModelFromJson(

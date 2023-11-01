@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
@@ -18,7 +17,10 @@ import 'package:intl/intl.dart';
 import '../../common/const/default_values.dart';
 
 class ChinSelectScreen extends ConsumerStatefulWidget {
-  const ChinSelectScreen({Key? key}) : super(key: key);
+  final bool hasCheek;
+  final String chinName;
+
+  const ChinSelectScreen({required this.hasCheek, required this.chinName, Key? key,}) : super(key: key);
 
   @override
   ConsumerState<ChinSelectScreen> createState() => _ChinSelectScreenState();
@@ -28,26 +30,51 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
   List<String> chinTypeNames = [
     Intl.message('chinTypeOval'),
     Intl.message('chinTypeRound'),
-    Intl.message('chinTypeTriangle'),
-    Intl.message('chinTypeSquare'),
     Intl.message('chinTypeDiamond'),
+    Intl.message('chinTypeSquare'),
+    Intl.message('chinTypeTriangle'),
   ];
-  List<Chin> chins = [Chin.OVAL, Chin.ROUND, Chin.TRIANGLE, Chin.SQUARE, Chin.DIAMOND];
+  List<Chin> chins = [Chin.OVAL, Chin.ROUND, Chin.DIAMOND, Chin.SQUARE, Chin.TRIANGLE];
   List<String> chinImages = [
     'asset/img/egg_chin_',
     'asset/img/circle_chin_',
-    'asset/img/triangle_chin_',
+    'asset/img/diamond_chin_',
     'asset/img/rectangle_chin_',
-    'asset/img/diamond_chin_'
+    'asset/img/triangle_chin_',
   ];
   int selectedIndex = -1;
+
+
 
   @override
   void initState() {
     /// GA log screen
+    super.initState();
     logScreenView('ChinSelectScreen');
 
-    super.initState();
+    int tmp = 0;
+    for(int i=0; i<5; i++){
+      if(Chin.values[i].name==widget.chinName){
+        tmp=i;
+      }
+    }
+    if(widget.hasCheek && (tmp==0 || tmp==1)){
+      setState(() {
+        selectedIndex=-1;
+      });
+    } else if(!widget.hasCheek &&(tmp==4)){
+      setState(() {
+        selectedIndex=-1;
+      });
+    } else if(widget.hasCheek){
+      setState(() {
+        selectedIndex=tmp-2;
+      });
+    } else{
+      setState(() {
+        selectedIndex = tmp;
+      });
+    }
   }
 
   @override
@@ -117,7 +144,6 @@ class _ChinSelectScreenState extends ConsumerState<ChinSelectScreen> {
                       child: GestureDetector(
                         onTap: () {
                           logButtonClick('ReportButton');
-
                           sendData();
                           context.push(Uri(path: '/analysis_report', queryParameters: {'report_type': REPORT_TYPE_INIT}).toString());
                         },

@@ -5,18 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
-import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
 import 'package:intl/intl.dart';
+
+import '../../common/component/custom_text_button.dart';
+import '../model/face_from_user_model.dart';
 
 class CheekboneSelectScreen extends ConsumerStatefulWidget {
   const CheekboneSelectScreen({Key? key}) : super(key: key);
 
   @override
-  ConsumerState<CheekboneSelectScreen> createState() =>
-      _CheekboneSelectScreenState();
+  ConsumerState<CheekboneSelectScreen> createState() => _CheekboneSelectScreenState();
 }
 
 class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
@@ -27,12 +27,11 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
     super.initState();
   }
 
-
   @override
   Widget build(BuildContext context) {
     File cheekImageFile = ref.read(faceFromUserProvider).cheekImageFile!;
-    // final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
     final screenW = MediaQuery.of(context).size.width;
+    final bool? hasCheek = ref.watch(faceFromUserProvider).cheek;
 
     return DefaultLayout(
       appbar: renderAppBar(),
@@ -56,31 +55,66 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
                     const SizedBox(height: 24),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(22.0),
-                      child: Image.file(cheekImageFile, width: screenW, fit: BoxFit.fitWidth,),
+                      child: Image.file(
+                        cheekImageFile,
+                        width: screenW,
+                        fit: BoxFit.fitWidth,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            ref.read(faceFromUserProvider.notifier).changeCheek(false);
+                          },
+                          child: renderButton(
+                            screenW,
+                            Intl.message('noButton'),
+                            hasCheek == false ? PRIMARY_BLUE : LIGHT_GREY,
+                            hasCheek == false ? Colors.white : Colors.black,
+                          ),
+                        ),
+                        const SizedBox(width: 10.0),
+                        GestureDetector(
+                          onTap: () {
+                            ref.read(faceFromUserProvider.notifier).changeCheek(true);
+                          },
+                          child: renderButton(
+                            screenW,
+                            Intl.message('yesButton'),
+                            hasCheek == true ? PRIMARY_BLUE : LIGHT_GREY,
+                            hasCheek == true ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: (){
-                      ref.read(faceFromUserProvider.notifier).changeCheek(false);
-                      context.push('/chin');
-                    },
-                    child: renderButton(screenW, Intl.message('noButton'), Icons.close_rounded, PRIMARY_RED),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10.0),
+                child: GestureDetector(
+                  onTap: () {
+                    final bool? chinValue = ref.read(faceFromUserProvider).cheek;
+                    final Chin? chin = ref.read(faceFromUserProvider).chin;
+                    if (chinValue == null || chin==null) {
+                      return;
+                    }
+                    context.push(Uri(path: '/chin', queryParameters: {'cheek': chinValue.toString(), 'chinName': chin.name}).toString());
+                  },
+                  child: CustomTextButton(
+                    buttonName: Intl.message('nextButton'),
+                    buttonColor: PRIMARY_BLUE,
+                    iconSize: screenW * 0.06,
+                    fontSize: 17,
+                    rightIconColor: Colors.white,
+                    width: screenW - 44,
+                    height: 68,
+                    fontColor: Colors.white,
                   ),
-                  const SizedBox(width: 22.0),
-                  GestureDetector(
-                    onTap: (){
-                      ref.read(faceFromUserProvider.notifier).changeCheek(true);
-                      context.push('/chin');
-                    },
-                    child: renderButton(screenW, Intl.message('yesButton'), Icons.check_rounded, PRIMARY_BLUE),
-                  ),
-                ],
+                ),
               ),
-              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -88,27 +122,23 @@ class _CheekboneSelectScreenState extends ConsumerState<CheekboneSelectScreen> {
     );
   }
 
-  Widget renderButton(double screenW, String text, IconData iconData, Color color) {
+  Widget renderButton(double screenW, String text, Color buttonColor, Color textColor) {
     return Container(
-      width: (screenW - 66) / 2,
+      width: (screenW - 54) / 2,
       height: 68,
       decoration: BoxDecoration(
-        color: LIGHT_GREY,
-        borderRadius: BorderRadius.circular(22.0),
+        color: buttonColor,
+        borderRadius: BorderRadius.circular(24.0),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            iconData,
-            color: color,
-            size: 25,
-          ),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
+              color: textColor,
               fontSize: 17,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],

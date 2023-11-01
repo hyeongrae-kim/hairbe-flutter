@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:intl/intl.dart';
 
 class ErrorScreen extends StatelessWidget {
@@ -19,6 +20,7 @@ class ErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    logScreenView('ErrorScreen');
     final screenW = MediaQuery.of(context).size.width;
 
     return DefaultLayout(

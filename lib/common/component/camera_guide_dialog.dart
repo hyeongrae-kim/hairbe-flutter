@@ -1,20 +1,17 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:intl/intl.dart';
-
-import '../secure_storage/secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CameraGuideDialog extends StatefulWidget {
   final double height;
-  final WidgetRef ref;
+  final String language;
 
   const CameraGuideDialog({
     required this.height,
-    required this.ref,
+    required this.language,
     Key? key,
   }) : super(key: key);
 
@@ -49,11 +46,10 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
 
   @override
   Widget build(BuildContext context) {
-    FlutterSecureStorage storage = widget.ref.watch(secureStorageProvider);
     final double screenW = MediaQuery.of(context).size.width;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: screenW-80>GUIDE_DIALOG_MAX_WIDTH ? 0 : 40),
+      padding: EdgeInsets.symmetric(horizontal: screenW - 80 > GUIDE_DIALOG_MAX_WIDTH ? 0 : 40),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -64,7 +60,10 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
             backgroundColor: LIGHT_GREY,
             insetPadding: EdgeInsets.zero,
             child: Container(
-              constraints: const BoxConstraints(maxHeight: GUIDE_DIALOG_MAX_HEIGHT, maxWidth: GUIDE_DIALOG_MAX_WIDTH,),
+              constraints: const BoxConstraints(
+                maxHeight: GUIDE_DIALOG_MAX_HEIGHT,
+                maxWidth: GUIDE_DIALOG_MAX_WIDTH,
+              ),
               height: widget.height,
               decoration: BoxDecoration(
                 color: LIGHT_GREY,
@@ -75,10 +74,10 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                   Expanded(
                     child: PageView(
                       controller: pageController,
-                      children: const [
-                        CameraGuideFirstPage(),
-                        CameraGuideSecondPage(),
-                        CameraGuideThirdPage(),
+                      children: [
+                        CameraGuideFirstPage(language: widget.language),
+                        CameraGuideSecondPage(language: widget.language),
+                        CameraGuideThirdPage(language: widget.language),
                       ],
                     ),
                   ),
@@ -116,7 +115,7 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                   ),
                   const SizedBox(height: 15.0),
                   GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       if (currentPage != 2) {
                         pageController.nextPage(
                           duration: const Duration(milliseconds: 300),
@@ -124,9 +123,10 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
                         );
                       } else {
                         if (isQuitCheck) {
-                          storage.write(key: "camera_dialog_date", value: DateTime.now().toString());
+                          SharedPreferences? pref = await SharedPreferences.getInstance();
+                          pref.setString(CAMERA_DIALOG_DATE_KEY, DateTime.now().toString());
                         }
-                        Navigator.pop(context);
+                        if(context.mounted) Navigator.pop(context);
                       }
                     },
                     child: Container(
@@ -165,7 +165,9 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
               });
             },
             child: Container(
-              constraints: const BoxConstraints(maxWidth: GUIDE_DIALOG_MAX_WIDTH,),
+              constraints: const BoxConstraints(
+                maxWidth: GUIDE_DIALOG_MAX_WIDTH,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
@@ -211,11 +213,15 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
 class CameraGuideFirstPage extends ConsumerWidget {
   // 마스크와 안경을 벗고\n 정면을 바라봐주세요.
   // Take off the mask and glasses\nand look straight ahead.
-  const CameraGuideFirstPage({Key? key}) : super(key: key);
+  final String language;
+
+  const CameraGuideFirstPage({
+    required this.language,
+    Key? key,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final String language = Platform.localeName.split('_')[0];
 
     return Column(
       children: [
@@ -302,12 +308,15 @@ class CameraGuideFirstPage extends ConsumerWidget {
 class CameraGuideSecondPage extends StatelessWidget {
   // 뒷머리는 어깨뒤로\n 넘겨주세요.
   // Pull your hair back\nbehind your shoulders.
-  const CameraGuideSecondPage({Key? key}) : super(key: key);
+  final String language;
+
+  const CameraGuideSecondPage({
+    required this.language,
+    Key? key,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final String language = Platform.localeName.split('_')[0];
-
     return Column(
       children: [
         const SizedBox(height: 24.0),
@@ -385,12 +394,15 @@ class CameraGuideSecondPage extends StatelessWidget {
 class CameraGuideThirdPage extends StatelessWidget {
   // 앞머리는 흰 선 뒤로\n 넘겨주세요.
   // Put your bangs\nabove the white line.
-  const CameraGuideThirdPage({Key? key}) : super(key: key);
+  final String language;
+
+  const CameraGuideThirdPage({
+    required this.language,
+    Key? key,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final String language = Platform.localeName.split('_')[0];
-
     return Column(
       children: [
         const SizedBox(height: 24.0),

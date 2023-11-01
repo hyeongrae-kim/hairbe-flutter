@@ -4,21 +4,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/camera_guide_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
+import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../faceshape/provider/face_from_user_provider.dart';
-import '../secure_storage/secure_storage.dart';
 import '../storages/storages.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {
@@ -57,16 +56,21 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
     /// 이를 막기위해 render 끝나자마자 호출하도록 설정.
     if (widget.type == CAMERA_TYPE_REPORT) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        FlutterSecureStorage storage = ref.watch(secureStorageProvider);
-        String? date = await storage.read(key: "camera_dialog_date");
+        SharedPreferences? pref = await ref.read(prefProvider);
+        if(pref==null){
+          return;
+        }
+        await pref.reload();
+        final String? date = pref.getString(CAMERA_DIALOG_DATE_KEY);
+        final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
 
         if (date == null) {
-          showCameraGuideDialog();
+          showCameraGuideDialog(language);
         } else {
           DateTime now = DateTime.now();
           DateTime saved = DateTime.parse(date);
           if (now.difference(saved).inDays > 7) {
-            showCameraGuideDialog();
+            showCameraGuideDialog(language);
           }
         }
       });
@@ -102,9 +106,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
     }
   }
 
-  void showCameraGuideDialog() {
+  void showCameraGuideDialog(String language) {
     final screenH = MediaQuery.of(context).size.height;
-    final screenW = MediaQuery.of(context).size.width;
+    // final screenW = MediaQuery.of(context).size.width;
     final tmpHeight = screenH * 0.55;
     final dialogHeight = GUIDE_DIALOG_MAX_HEIGHT < tmpHeight ? GUIDE_DIALOG_MAX_HEIGHT : tmpHeight;
 
@@ -113,8 +117,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       barrierDismissible: false,
       builder: (BuildContext context) {
         return CameraGuideDialog(
-          ref: ref,
           height: dialogHeight,
+          language: language,
         );
       },
     );
@@ -288,6 +292,20 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
               setState(() {
                 loading = true;
               });
+
+              if(widget.type==CAMERA_TYPE_REPORT) {
+                final bool randBool = math.Random().nextBool();
+                Chin randChin = Chin.SQUARE;
+                if (randBool) {
+                  final int index = math.Random().nextInt(3) + 2;
+                  randChin = Chin.values[index];
+                } else {
+                  final int index = math.Random().nextInt(4);
+                  randChin = Chin.values[index];
+                }
+                ref.read(faceFromUserProvider.notifier).changeChin(randChin);
+                ref.read(faceFromUserProvider.notifier).changeCheek(randBool);
+              }
               await takePicture(screenW, screenH);
             },
             child: Container(
@@ -430,8 +448,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                   setState(() {
                     cropping = false;
                   });
-                  if (context.mounted)
+                  if (context.mounted) {
                     context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgImageProcess')}).toString());
+                  }
                 }
               } else {
                 context.push(Uri(path: '/image_crop', queryParameters: {'image_path': photo!.path}).toString());

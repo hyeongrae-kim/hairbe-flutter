@@ -108,7 +108,8 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       } else{
         /// data 전송
         final Directory dir = await getApplicationDocumentsDirectory();
-        final SharedPreferences pref = await SharedPreferences.getInstance();
+        final SharedPreferences pref = await ref.read(prefProvider);
+        await pref.reload();
         String? imgUrl = data['img_url'];
         String dirPath = '${dir.path}/ResultImages';
         String imgPath = '${dir.path}/ResultImages/resultImg.png';
@@ -143,16 +144,13 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
 
   void storageInit() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
       final tmpDir = await getTemporaryDirectory();
       final appDir = await getApplicationDocumentsDirectory();
 
-      ref.read(prefProvider.notifier).update((state) => prefs);
       ref.read(tempDirPathProvider.notifier).update((state) => tmpDir.path);
       ref.read(appDirPathProvider.notifier).update((state) => appDir.path);
       checkEditorState(ref);
     } catch (e) {
-      ref.read(prefProvider.notifier).update((state) => null);
       ref.read(tempDirPathProvider.notifier).update((state) => null);
       ref.read(appDirPathProvider.notifier).update((state) => null);
     }

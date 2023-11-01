@@ -146,10 +146,15 @@ class _HairEditorRepository implements HairEditorRepository {
   }
 
   @override
-  Future<Model<List<HairEditorImagesModel>?>> getHairEditorImages(
-      {required part}) async {
+  Future<Model<List<HairEditorImagesModel>?>> getHairEditorImages({
+    required part,
+    required language,
+  }) async {
     const _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'part': part};
+    final queryParameters = <String, dynamic>{
+      r'part': part,
+      r'language': language,
+    };
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio.fetch<Map<String, dynamic>>(
@@ -160,7 +165,7 @@ class _HairEditorRepository implements HairEditorRepository {
     )
             .compose(
               _dio.options,
-              '/api/v1/HairEditTool/getHairImgs',
+              '/api/v3/HairEditTool/getHairImgs',
               queryParameters: queryParameters,
               data: _data,
             )

@@ -9,7 +9,6 @@ import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/common/view/root_tab.dart';
 import 'package:hairbe_front/faceshape/component/analysis_photo_dialog.dart';
 import 'package:hairbe_front/faceshape/component/custom_dashed_line_paint.dart';
 import 'package:hairbe_front/faceshape/component/report_paragraph.dart';

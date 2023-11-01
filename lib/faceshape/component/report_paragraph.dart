@@ -21,6 +21,7 @@ class ReportParagraph extends StatelessWidget {
       return Container();
     }
     return  RichText(
+      textAlign: isMain==true ? TextAlign.center : TextAlign.start,
       text: TextSpan(
         children: renderParagraph(
           paragraph!,

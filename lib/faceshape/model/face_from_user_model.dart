@@ -2,7 +2,8 @@ import 'dart:io';
 
 enum Gender { male, female }
 
-enum Chin  { ROUND, OVAL, DIAMOND, TRIANGLE, SQUARE }
+enum Chin  { OVAL, ROUND, DIAMOND, SQUARE, TRIANGLE }
+
 class FaceFromUser {
   File? originalImageFile;
   File? cheekImageFile;
