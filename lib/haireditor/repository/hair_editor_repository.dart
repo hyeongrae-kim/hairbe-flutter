@@ -52,4 +52,9 @@ abstract class HairEditorRepository {
     @Query('part') required String part,
     @Query('language') required String language,
   });
+
+  @GET('/api/v1/HairEditTool/getHairStickerList')
+  Future<Model<List<String>?>> getHairEditorImagesList({
+    @Query('part') required String part,
+  });
 }

@@ -180,6 +180,33 @@ class _HairEditorRepository implements HairEditorRepository {
     return value;
   }
 
+  @override
+  Future<Model<List<String>?>> getHairEditorImagesList({required part}) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'part': part};
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<Model<List<String>>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v1/HairEditTool/getHairStickerList',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<List<String>>.fromJson(
+      _result.data!,
+      (json) =>
+          (json as List<dynamic>).map<String>((i) => i as String).toList(),
+    );
+    return value;
+  }
+
   RequestOptions _setStreamType<T>(RequestOptions requestOptions) {
     if (T != dynamic &&
         !(requestOptions.responseType == ResponseType.bytes ||

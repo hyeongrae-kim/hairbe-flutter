@@ -137,7 +137,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
     if (parts is ModelError) {
       return ErrorScreen(errorText: parts.message);
-    } else if(parts is Model<List<HairEditorImagesModel>?>){
+    } else if(parts is Model<List<String>?>){
       if (Env.instance.getType() == BuildType.prod && !logging) {
         logScreenView('HairEditorLoadingCompleteScreen');
         setState(() {
@@ -149,7 +149,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
       if(parts.data!=null){
         for (final part in parts.data!){
-          final String name = part.name;
+          final String name = part;
           if (!name.contains('choppy')) {
             /// choppy Bangs 제외
             thumbnailImgPaths.add('$appDirPath/BANG/thumbnail/$name');
@@ -259,7 +259,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                 } else if (parts is ModelError) {
                                   return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
                                 }
-                                parts as Model<List<HairEditorImagesModel>?>;
+                                parts as Model<List<String>?>;
                                 // final resp = parts.data!;
                                 // String imgName = resp[index].name;
                                 // String category = resp[index].stickerCategory;

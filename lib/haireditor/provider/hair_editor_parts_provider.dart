@@ -48,31 +48,50 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
       final appDir = await getApplicationDocumentsDirectory();
       final SharedPreferences prefs = await ref.read(prefProvider);
 
-      /// 이미지 로컬 디렉토리 파일 여부 검사
-      String filePath = '${appDir.path}/$partType';
-      bool init = false;
-      if (!Directory(filePath).existsSync()) {
-        init = true;
-      }
-
-      /// 썸네일, 파츠 이미지 서버요청 및 정렬, 에러처리
-      final String language = prefs.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
-      final resp = await repository.getHairEditorImages(
-        part: partType,
-        language: language.toUpperCase(),
-      );
-      if (resp.data == null || !resp.success || resp.data!.isEmpty) {
+      /// 서버로부터 이미지 리스트 항목 불러오기
+      final check = await repository.getHairEditorImagesList(part: partType);
+      if(check is ModelError){
+        state = ModelError(message: errorMsg);
+        return;
+      } else if(check.data==null || check.data!.isEmpty){
         state = ModelError(message: errorMsg);
         return;
       }
 
-      /// img name 가져와서 비교하기
-      List<String>? partImgNames = prefs.getStringList('${partType}_imgNames');
-      bool update = partImgNames == null || (partImgNames.length != resp.data!.length);
+      /// 서버와 로컬 저장 파츠 비교
+      bool update = false;
+      List<String>? partImgNamesLocal = prefs.getStringList('${partType}_imgNames');
+      List<String>? partImgNamesServer = check.data;
+      if(partImgNamesLocal==null || partImgNamesServer!.length != partImgNamesServer.length){
+        update = true;
+      } else {
+        partImgNamesLocal.sort();
+        partImgNamesServer.sort();
+        for(int i=0; i<partImgNamesServer.length; i++){
+          if(partImgNamesServer[i] != partImgNamesLocal[i]){
+            update = true;
+            break;
+          }
+        }
+      }
+
+      /// Update parts
       // Stopwatch stopwatch = Stopwatch();
       // stopwatch.start();
-      if (init || update) {
-        // print(init || update);
+      if(update){
+        String filePath = '${appDir.path}/$partType';
+
+        /// 썸네일, 파츠 이미지 서버요청 및 정렬, 에러처리
+        final String language = prefs.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
+        final resp = await repository.getHairEditorImages(
+          part: partType,
+          language: language.toUpperCase(),
+        );
+        if (resp.data == null || !resp.success || resp.data!.isEmpty) {
+          state = ModelError(message: errorMsg);
+          return;
+        }
+
         /// Bang Images 정렬
         List<HairEditorImagesModel> partsList = [];
         for (final r in resp.data!) {
@@ -96,7 +115,6 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
           }
         }
         resp.data = partsList;
-
         if (Directory(filePath).existsSync()) {
           if (Directory('$filePath/thumbnail').existsSync()) await Directory('$filePath/thumbnail').delete(recursive: true);
           if (Directory('$filePath/parts').existsSync()) await Directory('$filePath/parts').delete(recursive: true);
@@ -104,7 +122,7 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
         }
         await Directory(filePath).create();
 
-        partImgNames = [];
+        partImgNamesLocal = [];
 
         /// 이미지 로컬에 저장하기
         // Stopwatch stopwatch = Stopwatch();
@@ -139,15 +157,16 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
           }
 
           /// 이미지 이름 업데이트
-          partImgNames.add(imgName);
+          partImgNamesLocal.add(imgName);
         }
         // print(stopwatch.elapsed);
         // stopwatch.stop();
 
         /// 업데이트 완료
-        await prefs.setStringList('${partType}_imgNames', partImgNames);
+        await prefs.setStringList('${partType}_imgNames', partImgNamesLocal);
+        check.data = partImgNamesLocal;
       }
-      state = resp;
+      state = check;
       // print(stopwatch.elapsed);
       // stopwatch.stop();
     } catch (e) {
