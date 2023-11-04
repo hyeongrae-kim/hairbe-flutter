@@ -2,9 +2,12 @@
   InfoPlist.strings
   Runner
 
-  Created by Hyeong rae Kim on 2023/10/18.
+  Created by Hyeong rae Kim on 11/4/23.
   
 */
-NSCameraUsageDescription = "To use the hair editor and facial analysis content, we need camera permissions.";
-NSPhotoLibraryAddUsageDescription = "To save the results, we need access to your photo album.";
-NSPhotoLibraryUsageDescription = "To use the hair editor, we need access to your photo album.";
+
+"NSCameraUsageDescription" = "To use the hair editor and facial analysis content, we need camera permissions.";
+
+"NSPhotoLibraryAddUsageDescription" = "To save the results, we need access to your photo album.";
+
+"NSPhotoLibraryUsageDescription" = "To use the hair editor, we need access to your photo album.";
