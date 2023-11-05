@@ -1,4 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
@@ -23,7 +24,8 @@ import '../view/root_tab.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
-  final List<FirebaseAnalyticsObserver> observers = Env.instance.getType() == BuildType.dev ? [] : [FirebaseAnalyticsObserver(analytics: analytics)];
+  final bool debugMode = Env.instance.getType() == BuildType.dev || kDebugMode;
+  final List<FirebaseAnalyticsObserver> observers = debugMode ? [] : [FirebaseAnalyticsObserver(analytics: analytics)];
   final provider = ref.read(authProvider);
 
   return GoRouter(
