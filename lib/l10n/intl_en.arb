@@ -52,6 +52,8 @@
     "getAIImageFromEditorSelect": "⚡️ Check out your recent styling records!",
     "bangCreateButtonTitle": "AI Bangs Generator",
     "bangCreateButtonDesc": "Full-bangs? Side-bangs? Check out HairBe's AI bangs styling to see which bangs will look good on me!",
+    "manCreateButtonTitle": "AI Shortcuts Generator",
+    "manCreateButtonDesc": "Try a new style through the various Korean short haircut styles offered by HairBe!",
     "lengthCreateButtonTitle": "AI Hair Length Slider",
     "lengthCreateButtonDesc": "Do I look good with short hair or long hair? Check out HairBe's AI styling!",
     "editorSelectScreenFooterTitle": "Coming Soon",

@@ -123,6 +123,10 @@ class MessageLookup extends MessageLookupByLibrary {
             "나는 단발이 어을릴까, 장발이 어울릴까? 헤어비의 AI 스타일링을 통해 확인하세요!"),
         "lengthCreateButtonTitle":
             MessageLookupByLibrary.simpleMessage("AI 기장 조절하기"),
+        "manCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
+            "헤어비에서 제공하는 다양한 맨즈헤어 스타일들을 통해, 스타일 변화를 시도해보세요!"),
+        "manCreateButtonTitle":
+            MessageLookupByLibrary.simpleMessage("AI 남자머리 생성하기"),
         "marketingAgreementTitle":
             MessageLookupByLibrary.simpleMessage("[선택] 마케팅 푸시알림 동의"),
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(

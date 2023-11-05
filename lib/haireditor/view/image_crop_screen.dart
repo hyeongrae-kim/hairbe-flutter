@@ -9,6 +9,8 @@ import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
+import 'package:hairbe_front/haireditor/view/editor_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:native_image_cropper/native_image_cropper.dart';
 import 'package:image/image.dart' as img;
@@ -229,9 +231,10 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   height: cropSize ~/ imgRatio,
                                 );
                                 ref.read(cropImageProvider.notifier).update((state) => cropImgRawData);
+                                ref.read(hairEditorPartsProvider.notifier).getHairParts();
 
                                 if (context.mounted) {
-                                  context.push('/hair_editor');
+                                  context.push(EditorScreen.routeName);
                                 }
                                 setState(() {
                                   loading = false;

@@ -20,6 +20,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../common/const/colors.dart';
 import '../component/image_generating_dialog.dart';
+import '../provider/hair_editor_parts_provider.dart';
 import '../utills/check_editor_state.dart';
 
 class EditorSelectScreen extends ConsumerStatefulWidget {
@@ -112,6 +113,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                       showImageGeneratingDialog(context);
                       return;
                     }
+                    ref.read(hairEditorPartTypeProvider.notifier).update((state) => BANG_EDITOR);
                     selectCameraPhoto(context, screenW);
                   }
                 }
@@ -121,6 +123,30 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                 afterImgUrl: 'asset/img/home_editor1-2.png',
                 title: Intl.message('bangCreateButtonTitle'),
                 description: Intl.message('bangCreateButtonDesc'),
+              ),
+            ),
+            const SizedBox(height: 24.0),
+            GestureDetector(
+              onTap: () async {
+                logButtonClick('BangEditorButton');
+                if (tempDirPath == null || appDirPath == null) {
+                  showErrorDialog(context, Intl.message('storageRightsDesc'));
+                } else {
+                  if (context.mounted) {
+                    if (hairEditorState == HairEditorState.loading) {
+                      showImageGeneratingDialog(context);
+                      return;
+                    }
+                    ref.read(hairEditorPartTypeProvider.notifier).update((state) => BANG_EDITOR);
+                    selectCameraPhoto(context, screenW);
+                  }
+                }
+              },
+              child: EditorAnimationCard(
+                beforeImgUrl: 'asset/img/home_editor2-1.png',
+                afterImgUrl: 'asset/img/home_editor2-2.png',
+                title: Intl.message('manCreateButtonTitle'),
+                description: Intl.message('manCreateButtonDesc'),
               ),
             ),
             const SizedBox(height: 24.0),

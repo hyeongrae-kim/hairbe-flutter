@@ -6,9 +6,5 @@ enum HairEditorState {
   complete,
 }
 
-enum HairEditorPartType {
-  BANG,
-}
-
 final hairEditorStateProvider = StateProvider<HairEditorState>((ref) => HairEditorState.init);
-final hairEditorPartTypeProvider = StateProvider<HairEditorPartType?>((ref) => null);
+final hairEditorPartTypeProvider = StateProvider<String?>((ref) => null);

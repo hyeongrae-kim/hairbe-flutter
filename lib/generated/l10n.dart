@@ -580,6 +580,26 @@ class S {
     );
   }
 
+  /// `AI Shortcuts Generator`
+  String get manCreateButtonTitle {
+    return Intl.message(
+      'AI Shortcuts Generator',
+      name: 'manCreateButtonTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try a new style through the various Korean short haircut styles offered by HairBe!`
+  String get manCreateButtonDesc {
+    return Intl.message(
+      'Try a new style through the various Korean short haircut styles offered by HairBe!',
+      name: 'manCreateButtonDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `AI Hair Length Slider`
   String get lengthCreateButtonTitle {
     return Intl.message(

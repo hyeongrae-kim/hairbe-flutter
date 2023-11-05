@@ -17,6 +17,10 @@ const OPTION_UPDATE = 'option_update';
 /// Face Shape Report State
 const REPORT_TYPE_INIT = 'init_report';
 
+/// Editor Type
+const BANG_EDITOR = 'BANG';
+const MEN_EDITOR = 'MEN';
+
 /// AI Image process loading texts
 final String IMAGE_PROCESS_FIRST_TEXT = Intl.message('imageGenerateLoading');
 final String IMAGE_PROCESS_SECOND_TEXT = Intl.message('imageSaveLoading');

@@ -52,6 +52,8 @@
     "getAIImageFromEditorSelect": "⚡️ 도착한 헤어 스타일 체험 기록이 있어요!",
     "bangCreateButtonTitle": "AI 앞머리 생성하기",
     "bangCreateButtonDesc": "풀뱅? 사이드뱅? 나에게는 어떤 앞머리가 어룰릴지 헤어비의 AI 앞머리 스타일링을 통해 확인해보세요!",
+    "manCreateButtonTitle": "AI 남자머리 생성하기",
+    "manCreateButtonDesc": "헤어비에서 제공하는 다양한 맨즈헤어 스타일들을 통해, 스타일 변화를 시도해보세요!",
     "lengthCreateButtonTitle": "AI 기장 조절하기",
     "lengthCreateButtonDesc": "나는 단발이 어을릴까, 장발이 어울릴까? 헤어비의 AI 스타일링을 통해 확인하세요!",
     "editorSelectScreenFooterTitle": "Coming Soon",

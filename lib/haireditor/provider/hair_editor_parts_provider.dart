@@ -6,6 +6,7 @@ import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,8 +43,13 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
     required this.ref,
   }) : super(ModelLoading());
 
-  getHairParts(String partType) async {
+  getHairParts() async {
     final String errorMsg = Intl.message('errorMsgEditorServer');
+    String? partType = ref.read(hairEditorPartTypeProvider);
+    if(partType==null){
+      state = ModelError(message: errorMsg);
+      return;
+    }
     try {
       final appDir = await getApplicationDocumentsDirectory();
       final SharedPreferences prefs = await ref.read(prefProvider);

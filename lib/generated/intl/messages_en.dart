@@ -130,6 +130,10 @@ class MessageLookup extends MessageLookupByLibrary {
             "Do I look good with short hair or long hair? Check out HairBe\'s AI styling!"),
         "lengthCreateButtonTitle":
             MessageLookupByLibrary.simpleMessage("AI Hair Length Slider"),
+        "manCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
+            "Try a new style through the various Korean short haircut styles offered by HairBe!"),
+        "manCreateButtonTitle":
+            MessageLookupByLibrary.simpleMessage("AI Shortcuts Generator"),
         "marketingAgreementTitle": MessageLookupByLibrary.simpleMessage(
             "[Optional] Marketing Push Notification"),
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
