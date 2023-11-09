@@ -8,7 +8,6 @@ import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../common/dio/dio.dart';
@@ -44,6 +43,8 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
   }) : super(ModelLoading());
 
   getHairParts() async {
+    // final Stopwatch stopwatch = Stopwatch();
+    // stopwatch.start();
     final String errorMsg = Intl.message('errorMsgEditorServer');
     String? partType = ref.read(hairEditorPartTypeProvider);
     if(partType==null){
@@ -51,8 +52,9 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
       return;
     }
     try {
-      final appDir = await getApplicationDocumentsDirectory();
+      final appDir = await ref.read(appDirProvider);
       final SharedPreferences prefs = await ref.read(prefProvider);
+      await prefs.reload();
 
       /// 서버로부터 이미지 리스트 항목 불러오기
       final check = await repository.getHairEditorImagesList(part: partType);
@@ -74,7 +76,13 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
         partImgNamesLocal.sort();
         partImgNamesServer.sort();
         for(int i=0; i<partImgNamesServer.length; i++){
+          final String thumbnailPath = '${appDir.path}/$partType/thumbnail/${partImgNamesLocal[i]}';
+          final String partsPath = '${appDir.path}/$partType/parts/${partImgNamesLocal[i]}';
+
           if(partImgNamesServer[i] != partImgNamesLocal[i]){
+            update = true;
+            break;
+          } else if(!File(thumbnailPath).existsSync() || !File(partsPath).existsSync()){
             update = true;
             break;
           }

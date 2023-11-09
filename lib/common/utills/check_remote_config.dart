@@ -11,13 +11,21 @@ import '../const/default_values.dart';
 Future<(bool?, String)> checkRemoteConfig() async {
   final remoteConfig = FirebaseRemoteConfig.instance;
 
-  /// 가져오기 간격을 최솟값으로 설정. 상시적으로 새로고침
-  await remoteConfig.setConfigSettings(RemoteConfigSettings(
-    fetchTimeout: const Duration(minutes: 1),
-    minimumFetchInterval: const Duration(minutes: 10),
-  ));
+  try {
+    /// 가져오기 간격을 최솟값으로 설정. 상시적으로 새로고침
+    await remoteConfig.setConfigSettings(RemoteConfigSettings(
+      fetchTimeout: const Duration(minutes: 1),
+      minimumFetchInterval: const Duration(minutes: 10),
+    ));
 
-  await remoteConfig.fetchAndActivate();
+    final resp = await remoteConfig.fetchAndActivate();
+    if(resp==false){
+      return (null, SERVER_SAFE_MSG);
+    }
+  } catch(e){
+    // 만약 remoteConfig를 제대로 패치 못했더라도 일단 진행
+    return (null, SERVER_SAFE_MSG);
+  }
 
   String minAppVersion = Platform.isAndroid ? remoteConfig.getString('min_version') :  remoteConfig.getString('ios_min_version');
   String latestAppVersion = Platform.isAndroid ? remoteConfig.getString('latest_version') : remoteConfig.getString('ios_latest_version');

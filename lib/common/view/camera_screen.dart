@@ -393,10 +393,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
             onTap: () async {
               if (widget.type == CAMERA_TYPE_REPORT) {
                 if (cropping) return;
-                String? tempDirPath = ref.read(tempDirPathProvider);
+                final tempDir = await ref.read(tempDirProvider);
+                String tempDirPath = tempDir.path;
+
                 Uint8List imageBytes = await photo!.readAsBytes();
                 img.Image? image = img.decodeImage(imageBytes);
-                if (tempDirPath == null || image == null) {
+                if (image == null) {
                   return;
                 }
                 setState(() {

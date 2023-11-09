@@ -22,6 +22,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     });
   }
 
+  // update dialog 띄우기 위함.
   void checkUpdate() async {
     await ref.read(remoteConfigProvider.notifier).getRemoteConfig();
     final resp = ref.read(remoteConfigProvider);

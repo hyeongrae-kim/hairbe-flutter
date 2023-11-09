@@ -277,6 +277,8 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                                   return Container();
                                 } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
                                   return Container();
+                                } else if (!File(thumbnailImgPaths[index]).existsSync()){
+                                  return Container();
                                 }
 
                                 return GestureDetector(
@@ -288,6 +290,10 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                                         alignment: 0.5, duration: const Duration(milliseconds: 350));
 
                                     File partImgFile = File(partsImgPaths[index]);
+                                    if(!partImgFile.existsSync()){
+                                      if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
+                                      return;
+                                    }
                                     Uint8List partImgBytes = await partImgFile.readAsBytes();
                                     img.Image? partImg = img.decodeImage(partImgBytes);
                                     if (partImg == null) {
@@ -669,14 +675,14 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                 fit: BoxFit.fitWidth,
               ),
             ),
-            if (partsImgPath != null) bangImgWidget(partsImgPath!, partsImgWidth, partsImgHeight, topSpace),
+            if (partsImgPath != null) partsImgWidget(partsImgPath!, partsImgWidth, partsImgHeight, topSpace),
           ],
         ),
       ),
     );
   }
 
-  Widget bangImgWidget(String selectImage, double imgWidth, double imgHeight, double topSpace) {
+  Widget partsImgWidget(String selectImage, double imgWidth, double imgHeight, double topSpace) {
     /// margin size -> position에 영향미침
     /// border -> bang image size에 영향미침
     const editButtonSize = 30.0;
