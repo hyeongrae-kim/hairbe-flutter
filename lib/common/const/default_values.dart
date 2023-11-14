@@ -30,6 +30,7 @@ const FCM_TOKEN_KEY = 'fcmToken';
 const USER_NAME_KEY = 'name';
 const LANGUAGE_CODE_KEY = 'languageCode';
 const CAMERA_DIALOG_DATE_KEY = 'camera_dialog_date';
+const EDITOR_DIALOG_DATE_KEY = 'editor_dialog_date';
 const EDITOR_IMAGE_NAME_KEY = 'image_name';
 const EDITOR_PART_KEY = 'part';
 const EDITOR_UPDATE_KEY = 'image_updated';

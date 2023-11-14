@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:debounce_throttle/debounce_throttle.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/common/view/album_screen.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -19,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../common/const/colors.dart';
+import '../component/editor_dialog.dart';
 import '../component/image_generating_dialog.dart';
 import '../provider/hair_editor_parts_provider.dart';
 import '../utills/check_editor_state.dart';
@@ -128,18 +131,56 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
             const SizedBox(height: 24.0),
             GestureDetector(
               onTap: () async {
-                logButtonClick('BangEditorButton');
-                if (tempDirPath == null || appDirPath == null) {
-                  showErrorDialog(context, Intl.message('storageRightsDesc'));
+                SharedPreferences pref = await ref.read(prefProvider);
+                await pref.reload();
+
+                final String? date = pref.getString(EDITOR_DIALOG_DATE_KEY);
+                final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
+
+                if (date == null) {
+                  showEditorGuideDialog(language);
+                  return;
                 } else {
-                  if (context.mounted) {
-                    if (hairEditorState == HairEditorState.loading) {
-                      showImageGeneratingDialog(context);
-                      return;
-                    }
-                    ref.read(hairEditorPartTypeProvider.notifier).update((state) => BANG_EDITOR);
-                    selectCameraPhoto(context, screenW);
+                  DateTime now = DateTime.now();
+                  DateTime saved = DateTime.parse(date);
+                  if (now.difference(saved).inDays > 7) {
+                    showEditorGuideDialog(language);
+                    return;
                   }
+                }
+
+                /// Android 13 이하에서는 권한 확인이 필요 없음. Android version check
+                if (Platform.isAndroid) {
+                  final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+                  final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+                  String releaseVersion = androidInfo.version.release;
+                  final int dotIndex = releaseVersion.indexOf('.');
+                  int androidVersion = 13;
+
+                  if(dotIndex==-1){
+                    androidVersion = int.parse(releaseVersion);
+                  } else {
+                    androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
+                  }
+                  if (androidVersion < 13) {
+                    if(context.mounted) context.push(AlbumScreen.routeName);
+                    return;
+                  }
+                }
+
+                var checkStatus = await Permission.photos.status;
+                if (checkStatus.isDenied) {
+                  await [Permission.photos].request();
+                  bool isPhotoAccepted = await Permission.photos.isGranted;
+                  if (!isPhotoAccepted) {
+                    if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+                  } else {
+                    if(context.mounted) context.push(AlbumScreen.routeName);
+                  }
+                } else if (checkStatus.isPermanentlyDenied) {
+                  if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+                } else {
+                  if(context.mounted) context.push(AlbumScreen.routeName);
                 }
               },
               child: EditorAnimationCard(
@@ -186,6 +227,24 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
           ],
         ),
       ),
+    );
+  }
+
+  void showEditorGuideDialog(String language){
+    final screenH = MediaQuery.of(context).size.height;
+    // final screenW = MediaQuery.of(context).size.width;
+    final tmpHeight = screenH * 0.55;
+    final dialogHeight = GUIDE_DIALOG_MAX_HEIGHT < tmpHeight ? GUIDE_DIALOG_MAX_HEIGHT : tmpHeight;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return EditorGuideDialog(
+          height: dialogHeight,
+          language: language,
+        );
+      },
     );
   }
 
@@ -238,11 +297,19 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                   /// 앨범접근권한 확인
                   logButtonClick('EditorScreenPhotoButton');
 
-                  /// Android 13 이하에서는 권한 확인이 필요 없음.
+                  /// Android 13 이하에서는 권한 확인이 필요 없음. Android version check
                   if (Platform.isAndroid) {
-                    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-                    AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-                    int androidVersion = int.parse(androidInfo.version.release);
+                    final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+                    final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+                    String releaseVersion = androidInfo.version.release;
+                    final int dotIndex = releaseVersion.indexOf('.');
+                    int androidVersion = 13;
+
+                    if(dotIndex==-1){
+                      androidVersion = int.parse(releaseVersion);
+                    } else {
+                      androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
+                    }
                     if (androidVersion < 13) {
                       moveCropPage(picker);
                       return;
