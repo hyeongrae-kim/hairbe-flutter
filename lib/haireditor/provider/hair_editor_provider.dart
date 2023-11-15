@@ -242,10 +242,16 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     const String errorMsg = '이미지 생성에 실패했습니다.';
     try {
       final SharedPreferences pref = await ref.read(prefProvider);
+      final String? parts = ref.read(hairEditorPartTypeProvider);
       await pref.reload();
       await pref.setString(EDITOR_IMAGE_NAME_KEY, id);
-      await pref.setString(EDITOR_PART_KEY, 'BANG');
       await pref.setBool(EDITOR_UPDATE_KEY, false);
+
+      if(parts==null){
+        state = ModelError(message: errorMsg);
+        return;
+      }
+      await pref.setString(EDITOR_PART_KEY, parts);
 
       /// s3 upload url 주소 불러오기
       final resp = await repository.getImgUploadAuthorization(imgName: id, part: 'BANG');

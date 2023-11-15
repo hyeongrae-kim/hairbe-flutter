@@ -324,6 +324,7 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
         if (updated == false) {
           editorPrefsClear();
           if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
+          // ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
         }
       }
     });

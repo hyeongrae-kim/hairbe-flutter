@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yaml/yaml.dart';
 
 import '../const/default_values.dart';
@@ -10,6 +11,9 @@ import '../const/default_values.dart';
 /// Server 점검 및 App version 확인
 Future<(bool?, String)> checkRemoteConfig() async {
   final remoteConfig = FirebaseRemoteConfig.instance;
+  final SharedPreferences pref = await SharedPreferences.getInstance();
+  await pref.reload();
+  String? language = pref.getString(LANGUAGE_CODE_KEY);
 
   try {
     /// 가져오기 간격을 최솟값으로 설정. 상시적으로 새로고침
@@ -29,7 +33,7 @@ Future<(bool?, String)> checkRemoteConfig() async {
 
   String minAppVersion = Platform.isAndroid ? remoteConfig.getString('min_version') :  remoteConfig.getString('ios_min_version');
   String latestAppVersion = Platform.isAndroid ? remoteConfig.getString('latest_version') : remoteConfig.getString('ios_latest_version');
-  String serverRepairMessage = remoteConfig.getString('server_repair');
+  String serverRepairMessage = language == ENGLISH ? remoteConfig.getString('server_repair_eng') : remoteConfig.getString('server_repair');
 
 
   if (serverRepairMessage != SERVER_SAFE_MSG) {

@@ -2,9 +2,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/error_dialog.dart';
+import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../component/permission_dialog.dart';
 import '../const/default_values.dart';
 
 class AlbumScreen extends StatefulWidget {
@@ -27,6 +32,8 @@ class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStat
 
   late AnimationController _controller;
   late Animation<Offset> _offsetAnimation;
+
+  int _selectedIdx = -1;
 
   Future<void> initAlbumList() async {
     final assetPathList = await PhotoManager.getAssetPathList(
@@ -79,14 +86,14 @@ class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStat
     initAlbumList();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 300),
     );
     _offsetAnimation = Tween<Offset>(
       begin: const Offset(0.0, -1.0),
       end: Offset.zero,
     ).animate(CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeInOut,
+      curve: Curves.ease,
     ));
   }
 
@@ -270,12 +277,19 @@ class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStat
   Widget _gridPhotoItem(AssetEntity e, int idx, double size) {
     return GestureDetector(
       onTap: () async{
+        if(_selectedIdx!=-1) return;
+        setState(() {
+          _selectedIdx = idx;
+        });
         File? imageFile = await e.file;
         if(imageFile==null){
-          /// Todo error
-          return;
+          if(context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
+        } else{
+          if(context.mounted) context.push(Uri(path: '/image_crop', queryParameters: {'image_path': imageFile.path}).toString());
         }
-        if(context.mounted) context.push(Uri(path: '/image_crop', queryParameters: {'image_path': imageFile.path}).toString());
+        setState(() {
+          _selectedIdx = -1;
+        });
       },
       child: Padding(
         padding: idx % 3 == 0
@@ -293,10 +307,21 @@ class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStat
                     left: 1.0,
                     bottom: 2.0,
                   ),
-        child: AssetEntityImage(
-          e,
-          isOriginal: false,
-          fit: BoxFit.cover,
+        child: Stack(
+          children: [
+            AssetEntityImage(
+              e,
+              isOriginal: false,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+            ),
+            if(_selectedIdx==idx)
+              Container(
+                color: Colors.black.withOpacity(0.5),
+                child: const Center(child: CircularProgressIndicator(backgroundColor: Colors.white, color: PRIMARY_BLUE,)),
+              ),
+          ],
         ),
       ),
     );
@@ -304,8 +329,21 @@ class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStat
 
   Widget _cameraButton() {
     return GestureDetector(
-      onTap: () {
-        context.push('/camera/$CAMERA_TYPE_EDITOR');
+      onTap: () async {
+        var checkStatus = await Permission.camera.status;
+        if (checkStatus.isDenied) {
+          await [Permission.camera].request();
+          bool isCameraAccepted = await Permission.camera.isGranted;
+          if (isCameraAccepted) {
+            if (context.mounted) context.push('/camera/$CAMERA_TYPE_EDITOR');
+          } else {
+            if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
+          }
+        } else if (checkStatus.isPermanentlyDenied) {
+          if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
+        } else {
+          if (context.mounted) context.push('/camera/$CAMERA_TYPE_EDITOR');
+        }
       },
       child: Padding(
         padding: const EdgeInsets.only(

@@ -57,4 +57,9 @@ abstract class HairEditorRepository {
   Future<Model<List<String>?>> getHairEditorImagesList({
     @Query('part') required String part,
   });
+
+  @POST('/api/v1/HairEditTool/bald')
+  Future<Model<int?>> requestBaldImgGeneration({
+    @Body() required HairEditorRequestModel hairEditorRequest,
+  });
 }

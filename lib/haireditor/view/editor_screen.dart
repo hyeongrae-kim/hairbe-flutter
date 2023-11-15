@@ -108,7 +108,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
   @override
   Widget build(BuildContext context) {
     final parts = ref.watch(hairEditorPartsProvider);
-    final partsType = ref.read(hairEditorPartTypeProvider);
+    final partsType = ref.watch(hairEditorPartTypeProvider);
     final appDirPath = ref.watch(appDirPathProvider);
     final cropImgRawData = ref.read(cropImageProvider);
 
@@ -206,54 +206,56 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                           const SizedBox(height: 15.0),
 
                           /// Bang Type Select 영역
-                          SizedBox(
-                            height: 35.0,
-                            child: ListView.separated(
-                              shrinkWrap: true,
-                              scrollDirection: Axis.horizontal,
-                              itemCount: bangType.length,
-                              itemBuilder: (BuildContext context, int index) {
-                                return GestureDetector(
-                                  onTap: () {
-                                    if (isLoading) {
-                                      return;
-                                    }
-                                    Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
-                                        alignment: 0.5, duration: const Duration(milliseconds: 350));
-                                    setState(() {
-                                      selectTypeIdx = index;
-                                    });
-                                  },
-                                  child: Container(
-                                    key: typeGlobalKeys[index],
-                                    decoration: BoxDecoration(
-                                      color: index == selectTypeIdx ? PRIMARY_BLUE : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(24.0),
-                                    ),
-                                    child: Center(
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                                        child: Text(
-                                          bangType[index],
-                                          style: TextStyle(
-                                            fontSize: 15.0,
-                                            fontWeight: FontWeight.w500,
-                                            color: index == selectTypeIdx ? Colors.white : DEEP_DARK_GREY,
+                          if (partsType == BANG_EDITOR)
+                            SizedBox(
+                              height: 35.0,
+                              child: ListView.separated(
+                                shrinkWrap: true,
+                                scrollDirection: Axis.horizontal,
+                                itemCount: bangType.length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      if (isLoading) {
+                                        return;
+                                      }
+                                      Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
+                                          alignment: 0.5, duration: const Duration(milliseconds: 350));
+                                      setState(() {
+                                        selectTypeIdx = index;
+                                      });
+                                    },
+                                    child: Container(
+                                      key: typeGlobalKeys[index],
+                                      decoration: BoxDecoration(
+                                        color: index == selectTypeIdx ? PRIMARY_BLUE : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(24.0),
+                                      ),
+                                      child: Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                                          child: Text(
+                                            bangType[index],
+                                            style: TextStyle(
+                                              fontSize: 15.0,
+                                              fontWeight: FontWeight.w500,
+                                              color: index == selectTypeIdx ? Colors.white : DEEP_DARK_GREY,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
-                              separatorBuilder: (BuildContext context, int index) {
-                                return const SizedBox(width: 1.0);
-                              },
+                                  );
+                                },
+                                separatorBuilder: (BuildContext context, int index) {
+                                  return const SizedBox(width: 1.0);
+                                },
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 15.0),
+                          if(partsType==BANG_EDITOR)
+                            const SizedBox(height: 15.0),
 
-                          /// Bang Image Card List
+                          /// Parts Image Card List
                           SizedBox(
                             height: 120.0,
                             child: ListView.separated(
@@ -277,7 +279,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                                   return Container();
                                 } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
                                   return Container();
-                                } else if (!File(thumbnailImgPaths[index]).existsSync()){
+                                } else if (!File(thumbnailImgPaths[index]).existsSync()) {
                                   return Container();
                                 }
 
@@ -290,7 +292,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                                         alignment: 0.5, duration: const Duration(milliseconds: 350));
 
                                     File partImgFile = File(partsImgPaths[index]);
-                                    if(!partImgFile.existsSync()){
+                                    if (!partImgFile.existsSync()) {
                                       if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
                                       return;
                                     }
