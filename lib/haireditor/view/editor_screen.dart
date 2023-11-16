@@ -18,6 +18,7 @@ import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/model/image_edit_model.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_bald_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
@@ -106,11 +107,26 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
   }
 
   @override
+  void dispose() {
+    // ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final parts = ref.watch(hairEditorPartsProvider);
     final partsType = ref.watch(hairEditorPartTypeProvider);
     final appDirPath = ref.watch(appDirPathProvider);
-    final cropImgRawData = ref.read(cropImageProvider);
+    Uint8List? userImgRawData = ref.read(cropImageProvider);
+    final baldState = ref.watch(hairEditorBaldStateProvider);
+
+
+    print(baldState);
+    if(!baldStates.contains(baldState)){
+      userImgRawData = File(baldState).readAsBytesSync();
+    } else if(baldState == BALD_STATE_ERROR){
+      print('bald state error');
+    }
 
     final screenW = MediaQuery.of(context).size.width;
     final screenH = MediaQuery.of(context).size.height;
@@ -132,7 +148,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
     List<String> thumbnailImgPaths = [];
     List<String> partsImgPaths = [];
 
-    if (appDirPath == null || cropImgRawData == null || partsType == null) {
+    if (appDirPath == null || userImgRawData == null || partsType == null) {
       return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
     }
 
@@ -196,7 +212,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                   defaultAppBar(
                     context: context,
                   ),
-                  renderMainImage(imgViewSize, topSpace, cropImgRawData),
+                  renderMainImage(imgViewSize, topSpace, userImgRawData, partsType),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: horizontalPad),
@@ -252,8 +268,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                                 },
                               ),
                             ),
-                          if(partsType==BANG_EDITOR)
-                            const SizedBox(height: 15.0),
+                          if (partsType == BANG_EDITOR) const SizedBox(height: 15.0),
 
                           /// Parts Image Card List
                           SizedBox(
@@ -387,13 +402,13 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
 
                               /// 이미지 압축
                               // print('이미지 압축 시작 ${stopwatch.elapsed}');
-                              img.Image? originImg = img.decodeImage(cropImgRawData);
+                              img.Image? originImg = img.decodeImage(userImgRawData!);
                               if (originImg == null) {
                                 return;
                               }
                               final int originUserImgWidth = originImg.width;
                               final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
-                                cropImgRawData,
+                                userImgRawData,
                                 minHeight: IMG_RESIZE_SIZE,
                                 minWidth: IMG_RESIZE_SIZE,
                                 quality: 100,
@@ -473,128 +488,6 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                               ),
                             ),
                           ),
-                          // Row(
-                          //   children: [
-                          //     TextButton(
-                          //       onPressed: () async {
-                          //         if (isLoading) {
-                          //           return;
-                          //         }
-                          //         logButtonClick('ChoosePhotoAgainButton');
-                          //         try {
-                          //           final ImagePicker picker = ImagePicker();
-                          //           final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-                          //           if (image != null) {
-                          //             if (context.mounted) {
-                          //               final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
-                          //               for (var i = length; i > 0; i--) {
-                          //                 if (GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation != '/editor') {
-                          //                   context.pop();
-                          //                 } else {
-                          //                   break;
-                          //                 }
-                          //               }
-                          //               context.push(Uri(path: '/image_crop', queryParameters: {
-                          //                 'image_path': image.path,
-                          //               }).toString());
-                          //             }
-                          //           }
-                          //         } catch (e) {
-                          //           showErrorDialog(context, '사진 선택 중\n에러가 발생했습니다.');
-                          //         }
-                          //       },
-                          //       child: const Text(
-                          //         '앨범',
-                          //         style: TextStyle(
-                          //           color: Colors.black,
-                          //           fontSize: 17.0,
-                          //           fontWeight: FontWeight.w400,
-                          //         ),
-                          //       ),
-                          //     ),
-                          //     Expanded(
-                          //       child: Container(),
-                          //     ),
-                          //     TextButton(
-                          //       onPressed: () async {
-                          //         if (bangImgPath == null || isLoading || eyes == null) {
-                          //           return;
-                          //         }
-                          //         setState(() {
-                          //           isLoading = true;
-                          //         });
-                          //         logButtonClick('GeneratePhotoButton');
-                          //         // final Stopwatch stopwatch = Stopwatch();
-                          //
-                          //         /// 이미지 압축
-                          //         // print('이미지 압축 시작 ${stopwatch.elapsed}');
-                          //         img.Image? originImg = img.decodeImage(cropImgRawData);
-                          //         if (originImg == null) {
-                          //           return;
-                          //         }
-                          //         final int originUserImgWidth = originImg.width;
-                          //         final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
-                          //           cropImgRawData,
-                          //           minHeight: IMG_RESIZE_SIZE,
-                          //           minWidth: IMG_RESIZE_SIZE,
-                          //           quality: 100,
-                          //         );
-                          //         // print('이미지 압축 종료 ${stopwatch.elapsed}');
-                          //
-                          //         ref.read(imageEditProvider.notifier).update((state) => ImageEditModel(
-                          //               userImgCompressData: userImgCompressData,
-                          //               bangImgPath: bangImgPath!,
-                          //               imgViewSize: imgViewSize,
-                          //               imgOriginWidth: originUserImgWidth,
-                          //               hairImgAngle: bangImgAngle,
-                          //               hairImgWidth: bangImgWidth,
-                          //               hairImgHeight: bangImgHeight,
-                          //               hairImgOriginWidth: bangImgOriginWidth,
-                          //               hairImgOriginHeight: bangImgOriginHeight,
-                          //               hairImgPositionDx: bangImgPosition.dx,
-                          //               hairImgPositionDy: bangImgPosition.dy,
-                          //               eyesList: eyes!,
-                          //             ));
-                          //
-                          //         await ref.read(hairEditorProvider.notifier).processImage();
-                          //         if (ref.read(hairEditorProvider) is ModelError) {
-                          //           setState(() {
-                          //             isLoading = false;
-                          //           });
-                          //           final resp = ref.read(hairEditorProvider);
-                          //           resp as ModelError;
-                          //           if (context.mounted) showErrorDialog(context, resp.message);
-                          //         } else {
-                          //           final String? tempDirPath = ref.read(tempDirPathProvider);
-                          //           final String? imgId = ref.read(hairEditorIdProvider);
-                          //           setState(() {
-                          //             isLoading = false;
-                          //           });
-                          //           if (tempDirPath == null || imgId == null) {
-                          //             if (context.mounted) showErrorDialog(context, '이미지 처리 중\n에러가 발생했습니다.');
-                          //             return;
-                          //           } else {
-                          //             /// Editor State 변경
-                          //             ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
-                          //             String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
-                          //             if (context.mounted) {
-                          //               ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
-                          //               context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
-                          //             }
-                          //           }
-                          //         }
-                          //       },
-                          //       child: const Text(
-                          //         '생성',
-                          //         style: TextStyle(
-                          //           color: Colors.black,
-                          //           fontSize: 17.0,
-                          //           fontWeight: FontWeight.w400,
-                          //         ),
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
                         ],
                       ),
                     ),
@@ -658,12 +551,14 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
     );
   }
 
-  Widget renderMainImage(double imgViewSize, double topSpace, Uint8List cropImgRawData) {
+  Widget renderMainImage(double imgViewSize, double topSpace, Uint8List cropImgRawData, String partsType) {
     return GestureDetector(
       onTap: () {
-        setState(() {
-          togglePartsImg = false;
-        });
+        if(togglePartsImg){
+          setState(() {
+            togglePartsImg = false;
+          });
+        }
       },
       child: SizedBox(
         width: imgViewSize,
@@ -678,6 +573,35 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
               ),
             ),
             if (partsImgPath != null) partsImgWidget(partsImgPath!, partsImgWidth, partsImgHeight, topSpace),
+            if (partsType != BANG_EDITOR)
+              Positioned(
+                bottom: 15.0,
+                left: 15.0,
+                child: IconButton(
+                    onPressed: () async {
+                      String baldState = ref.read(hairEditorBaldStateProvider);
+                      print(baldState);
+                      if(baldState!=BALD_STATE_INIT){
+                        return;
+                      }
+                      ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_LOADING);
+
+                      int? result = await ref.read(hairEditorProvider.notifier).requestBaldHair();
+                      print(result);
+                      if (result == null) {
+                        ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+                        /// Todo: 대기순위 받기 실패 에러 처리, fcm에러는 메인에서 관리
+                        print('error from get wait rank');
+                        return;
+                      }
+                      print('done icon: ${ref.read(hairEditorBaldStateProvider)}');
+                    },
+                    icon: const Icon(
+                      Icons.tag_faces_sharp,
+                      size: 24.0,
+                      color: Colors.white,
+                    )),
+              ),
           ],
         ),
       ),

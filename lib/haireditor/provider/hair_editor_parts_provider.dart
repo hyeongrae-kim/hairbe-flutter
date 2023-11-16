@@ -46,6 +46,7 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
     // final Stopwatch stopwatch = Stopwatch();
     // stopwatch.start();
     final String errorMsg = Intl.message('errorMsgEditorServer');
+
     String? partType = ref.read(hairEditorPartTypeProvider);
     if(partType==null){
       state = ModelError(message: errorMsg);

@@ -54,6 +54,38 @@ class _HairEditorRepository implements HairEditorRepository {
   }
 
   @override
+  Future<Model<HairEditorUploadUrlModel>> getSingleImgUploadAuthorization({
+    required imgName,
+    required part,
+  }) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'imgName': imgName,
+      r'part': part,
+    };
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<Model<HairEditorUploadUrlModel>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v1/HairEditTool/presignSingleUploadUrl',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<HairEditorUploadUrlModel>.fromJson(
+      _result.data!,
+      (json) => HairEditorUploadUrlModel.fromJson(json as Map<String, dynamic>),
+    );
+    return value;
+  }
+
+  @override
   Future<Model<String?>> getResultImg({
     required imgName,
     required part,
@@ -146,6 +178,62 @@ class _HairEditorRepository implements HairEditorRepository {
   }
 
   @override
+  Future<Model<int?>> requestBaldImgGeneration(
+      {required hairEditorRequest}) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(hairEditorRequest.toJson());
+    final _result = await _dio
+        .fetch<Map<String, dynamic>>(_setStreamType<Model<int>>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v1/HairEditTool/bald',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<int?>.fromJson(
+      _result.data!,
+      (json) => json as int?,
+    );
+    return value;
+  }
+
+  @override
+  Future<Model<int?>> requestFullHairImgGeneration(
+      {required hairEditorRequest}) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(hairEditorRequest.toJson());
+    final _result = await _dio
+        .fetch<Map<String, dynamic>>(_setStreamType<Model<int>>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v1/HairEditTool/full-hair',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<int?>.fromJson(
+      _result.data!,
+      (json) => json as int?,
+    );
+    return value;
+  }
+
+  @override
   Future<Model<List<HairEditorImagesModel>?>> getHairEditorImages({
     required part,
     required language,
@@ -203,34 +291,6 @@ class _HairEditorRepository implements HairEditorRepository {
       _result.data!,
       (json) =>
           (json as List<dynamic>).map<String>((i) => i as String).toList(),
-    );
-    return value;
-  }
-
-  @override
-  Future<Model<int?>> requestBaldImgGeneration(
-      {required hairEditorRequest}) async {
-    const _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
-    final _data = <String, dynamic>{};
-    _data.addAll(hairEditorRequest.toJson());
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<Model<int>>(Options(
-      method: 'POST',
-      headers: _headers,
-      extra: _extra,
-    )
-            .compose(
-              _dio.options,
-              '/api/v1/HairEditTool/bald',
-              queryParameters: queryParameters,
-              data: _data,
-            )
-            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
-    final value = Model<int?>.fromJson(
-      _result.data!,
-      (json) => json as int?,
     );
     return value;
   }

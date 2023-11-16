@@ -19,11 +19,18 @@ const REPORT_TYPE_INIT = 'init_report';
 
 /// Editor Type
 const BANG_EDITOR = 'BANG';
-const MEN_EDITOR = 'MEN';
+const MEN_EDITOR = 'FULL_HAIR';
+const BALD_EDITOR = 'BALD';
 
 /// AI Image process loading texts
 final String IMAGE_PROCESS_FIRST_TEXT = Intl.message('imageGenerateLoading');
 final String IMAGE_PROCESS_SECOND_TEXT = Intl.message('imageSaveLoading');
+
+/// AI Bald Image process states
+const BALD_STATE_INIT = 'init';
+const BALD_STATE_LOADING = 'loading';
+const BALD_STATE_COMPLETE = 'complete'; // complete state는 이미지 경로로
+const BALD_STATE_ERROR = 'error';
 
 /// SharedPreference Keys
 const FCM_TOKEN_KEY = 'fcmToken';

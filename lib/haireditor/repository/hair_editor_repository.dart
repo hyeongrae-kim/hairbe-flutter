@@ -30,6 +30,12 @@ abstract class HairEditorRepository {
     @Query('part') required String part,
   });
 
+  @GET('/api/v1/HairEditTool/presignSingleUploadUrl')
+  Future<Model<HairEditorUploadUrlModel>> getSingleImgUploadAuthorization({
+    @Query('imgName') required String imgName,
+    @Query('part') required String part,
+  });
+
   @GET('/api/v1/HairEditTool/presignDownloadUrl')
   Future<Model<String?>> getResultImg({
     @Query('imgName') required String imgName,
@@ -47,6 +53,16 @@ abstract class HairEditorRepository {
     @Body() required HairEditorRequestModel hairEditorRequest,
   });
 
+  @POST('/api/v1/HairEditTool/bald')
+  Future<Model<int?>> requestBaldImgGeneration({
+    @Body() required HairEditorRequestModel hairEditorRequest,
+  });
+
+  @POST('/api/v1/HairEditTool/full-hair')
+  Future<Model<int?>> requestFullHairImgGeneration({
+    @Body() required HairEditorRequestModel hairEditorRequest,
+  });
+
   @GET('/api/v3/HairEditTool/getHairImgs')
   Future<Model<List<HairEditorImagesModel>?>> getHairEditorImages({
     @Query('part') required String part,
@@ -56,10 +72,5 @@ abstract class HairEditorRepository {
   @GET('/api/v1/HairEditTool/getHairStickerList')
   Future<Model<List<String>?>> getHairEditorImagesList({
     @Query('part') required String part,
-  });
-
-  @POST('/api/v1/HairEditTool/bald')
-  Future<Model<int?>> requestBaldImgGeneration({
-    @Body() required HairEditorRequestModel hairEditorRequest,
   });
 }

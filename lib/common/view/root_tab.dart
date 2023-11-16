@@ -17,6 +17,7 @@ import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_bald_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:path_provider/path_provider.dart';
@@ -90,53 +91,83 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
 
   void _handleForegroundMessage(RemoteMessage message) async {
     // print('fcm from foreground: ${message.notification?.title}');
-    ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_SECOND_TEXT);
     final data = message.data;
     String? type = data['type'];
+    String? key = data['key'];
     String? title = message.notification?.title;
     String? body = message.notification?.body;
-    if (type == 'editor') {
-      if (title != null && body != null) {
-        /// notification 전송
-        if (message.notification == null) {
-          return;
-        }
-        if (Platform.isAndroid) {
-          showPushAlarm(title, body);
-          return;
-        }
-      } else{
-        /// data 전송
-        final Directory dir = await getApplicationDocumentsDirectory();
+    print(key);
+    if (type == 'editor'){
+      if(key=='Bald_msg'){
+        final Directory dir = await ref.read(tempDirProvider);
         final SharedPreferences pref = await ref.read(prefProvider);
         await pref.reload();
         String? imgUrl = data['img_url'];
-        String dirPath = '${dir.path}/ResultImages';
-        String imgPath = '${dir.path}/ResultImages/resultImg.png';
+        String dirPath = '${dir.path}/EditorBaldImages';
+        String imgPath = '$dirPath/baldImage.png';
         if(imgUrl==null){
-          // 서버 전송 에러
-          await pref.remove('image_name');
-          await pref.remove('image_updated');
-          await pref.remove('part');
+          /// 서버 전송 에러
+          ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR);
           return;
         }
         bool saveImg = await downloadAndSaveImg(
           imgUrl: imgUrl,
           dirPath: dirPath,
           imgPath: imgPath,
-          isResult: true,
+          isResult: false,
         );
 
         if (saveImg) {
-          pref.setBool('image_updated', true);
-          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+          ref.read(hairEditorBaldStateProvider.notifier).update((state) => imgPath);
         } else {
           /// 이미지 저장 과정에서 에러가 발생한 경우
-          /// 일단 사람들이 사용가능하게 만들어놓자
-          ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
-          await pref.remove('image_name');
-          await pref.remove('image_updated');
-          await pref.remove('part');
+          ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR);
+          return;
+        }
+      } else{
+        if (title != null && body != null) {
+          /// notification 전송
+          if (message.notification == null) {
+            return;
+          }
+          if (Platform.isAndroid) {
+            showPushAlarm(title, body);
+            return;
+          }
+        } else{
+          /// data 전송
+          ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_SECOND_TEXT);
+          final Directory dir = await getApplicationDocumentsDirectory();
+          final SharedPreferences pref = await ref.read(prefProvider);
+          await pref.reload();
+          String? imgUrl = data['img_url'];
+          String dirPath = '${dir.path}/ResultImages';
+          String imgPath = '${dir.path}/ResultImages/resultImg.png';
+          if(imgUrl==null){
+            // 서버 전송 에러
+            await pref.remove('image_name');
+            await pref.remove('image_updated');
+            await pref.remove('part');
+            return;
+          }
+          bool saveImg = await downloadAndSaveImg(
+            imgUrl: imgUrl,
+            dirPath: dirPath,
+            imgPath: imgPath,
+            isResult: true,
+          );
+
+          if (saveImg) {
+            pref.setBool('image_updated', true);
+            ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+          } else {
+            /// 이미지 저장 과정에서 에러가 발생한 경우
+            /// 일단 사람들이 사용가능하게 만들어놓자
+            ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+            await pref.remove('image_name');
+            await pref.remove('image_updated');
+            await pref.remove('part');
+          }
         }
       }
     }
