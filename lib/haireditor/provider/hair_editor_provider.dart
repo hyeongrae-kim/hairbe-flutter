@@ -11,11 +11,9 @@ import 'package:hairbe_front/common/dio/dio.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
-import 'package:hairbe_front/common/utills/image_resize.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
-import 'package:hairbe_front/haireditor/provider/hair_editor_bald_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
@@ -141,8 +139,8 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       final completer = Completer<void>();
 
       /// 생성할 이미지 저장 파일 세팅
-      final tempDir = await getTemporaryDirectory();
-      String imgPath = '${tempDir.path}/EditorImages';
+      final tempDir = await ref.read(tempDirProvider);
+      String imgPath = '${tempDir.path}/$EDITOR_IMAGE_DIR_NAME';
       String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
       String id = const Uuid().v4();
       String imgName = '${id}_$now';
@@ -232,12 +230,14 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       state = ModelLoading();
 
       final tempDir = await ref.read(tempDirProvider);
-      String imgPath = '${tempDir.path}/EditorBaldImages';
-      Uint8List? cropImgRawData = ref.read(cropImageProvider);
-      if (cropImgRawData == null) {
+      final String? userImagePath = ref.read(cropImageFilePathProvider);
+      if(userImagePath==null){
         state = ModelError(message: errorMsg);
         return null;
       }
+      String imgPath = '${tempDir.path}/EditorBaldImages';
+      Uint8List? cropImgRawData = File(userImagePath).readAsBytesSync();
+
       // cropImgRawData = await ImageResize.resizeImage(cropImgRawData, 512, 512);
 
       if (!Directory(imgPath).existsSync()) {
@@ -265,7 +265,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       int? rank = await getEditorWaitRank(id: id, isBald: true);
       return rank;
     } catch (e) {
-      print(e);
       state = ModelError(message: errorMsg);
       return null;
     }
@@ -313,7 +312,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         return resp.data;
       }
     } catch (e) {
-      print(e);
       state = ModelError(message: errorMsg);
       return null;
     }

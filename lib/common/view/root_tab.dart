@@ -17,7 +17,7 @@ import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
-import 'package:hairbe_front/haireditor/provider/hair_editor_bald_rank_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_bald_state_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:path_provider/path_provider.dart';
@@ -96,18 +96,22 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     String? key = data['key'];
     String? title = message.notification?.title;
     String? body = message.notification?.body;
-    print(key);
     if (type == 'editor'){
       if(key=='Bald_msg'){
+        String baldState = ref.read(hairEditorBaldStateProvider);
+        if(baldState==BALD_STATE_INIT){
+          return;
+        }
         final Directory dir = await ref.read(tempDirProvider);
-        final SharedPreferences pref = await ref.read(prefProvider);
-        await pref.reload();
         String? imgUrl = data['img_url'];
         String dirPath = '${dir.path}/EditorBaldImages';
         String imgPath = '$dirPath/baldImage.png';
         if(imgUrl==null){
           /// 서버 전송 에러
           ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR);
+          return;
+        } else if(imgUrl==''){
+          ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR_FACE_RECOG);
           return;
         }
         bool saveImg = await downloadAndSaveImg(
@@ -117,8 +121,10 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
           isResult: false,
         );
 
+        ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
         if (saveImg) {
           ref.read(hairEditorBaldStateProvider.notifier).update((state) => imgPath);
+          ref.read(hairEditorBaldViewProvider.notifier).update((state) => true);
         } else {
           /// 이미지 저장 과정에서 에러가 발생한 경우
           ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR);

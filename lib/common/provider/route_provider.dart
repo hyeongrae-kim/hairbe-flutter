@@ -59,7 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => CameraScreen(type: state.pathParameters['type']!),
       ),
       GoRoute(
-        path: '/image_crop',
+        path: ImageCropScreen.routeName,
         pageBuilder: (context, state) {
           return NoTransitionPage(child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!));
         },
@@ -71,7 +71,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       /// Editor Routes
       GoRoute(
-        path: '/editor',
+        path: EditorSelectScreen.routeName,
         builder: (context, state) => const EditorSelectScreen(),
       ),
       GoRoute(

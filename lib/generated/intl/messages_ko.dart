@@ -51,8 +51,11 @@ class MessageLookup extends MessageLookupByLibrary {
         "cropScreenDesc":
             MessageLookupByLibrary.simpleMessage("1:1 비율로\n사진을 잘라주세요!"),
         "cropScreenTitle": MessageLookupByLibrary.simpleMessage("자르기"),
+        "deleteHairButton": MessageLookupByLibrary.simpleMessage("헤어 제거"),
         "editorAIImageButton":
             MessageLookupByLibrary.simpleMessage("AI로 헤어 생성하기"),
+        "editorScreenBaldLoading": MessageLookupByLibrary.simpleMessage(
+            "기존 헤어를 제거중이에요.\n생성 중에는 페이지를 나갈 수 없어요."),
         "editorScreenFirstLoading": MessageLookupByLibrary.simpleMessage(
             "앱 설치 직후 이미지 로딩은\n15초 가량 걸릴 수 있어요!"),
         "editorScreenLastLoading":
@@ -70,6 +73,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("광대 선택과정에서\n문제가 생겼습니다."),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "에디터 이미지를 가져오던 중\n문제가 발생하였습니다."),
+        "errorMsgFace":
+            MessageLookupByLibrary.simpleMessage("얼굴을 인식에 실패하였습니다."),
         "errorMsgImageCrop":
             MessageLookupByLibrary.simpleMessage("이미지 자르기를 실패하였습니다."),
         "errorMsgImageLoading":

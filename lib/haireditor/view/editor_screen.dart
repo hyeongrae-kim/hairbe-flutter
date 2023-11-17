@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -18,7 +19,7 @@ import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/model/image_edit_model.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
-import 'package:hairbe_front/haireditor/provider/hair_editor_bald_rank_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_bald_state_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
@@ -28,6 +29,7 @@ import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 
 import '../../common/const/default_values.dart';
+import '../component/delete_hair_button.dart';
 import '../provider/hair_editor_state_provider.dart';
 import '../provider/image_process_text_provider.dart';
 
@@ -84,11 +86,56 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
   /// 로딩 로그 남겼는지 체크
   bool logging = false;
 
+  Timer? _timer;
+  Timer? _baldGenerateTimer;
+  int percentage = 0;
+
   /// 사진의 눈 위치를 찍어서 좌표 저장
-  setEyes(Uint8List cropImgRawData) async {
+  void setEyes(Uint8List cropImgRawData) async {
     final tmp = await getEyePoints(cropImgRawData);
     setState(() {
       eyes = tmp;
+    });
+  }
+
+  void showErrorDialogWhenBuildEnd(String errorMsg) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+      setState(() {
+        percentage = 0;
+      });
+      showErrorDialog(context, errorMsg);
+    });
+  }
+
+  void setBaldTimer() {
+    final int time = ref.read(hairEditorBaldRankProvider)! * EDITOR_TIME;
+    final intervalTime = time * 1000 / 100;
+    _timer = Timer.periodic(
+      Duration(milliseconds: intervalTime.toInt()),
+      (timer) {
+        setState(() {
+          if (ref.read(hairEditorBaldRankProvider) == null) {
+            percentage = 100;
+          } else if (percentage != 99) {
+            percentage += 1;
+          }
+        });
+      },
+    );
+  }
+
+  void setBaldApiTimer() async {
+    final int time = ref.read(hairEditorBaldRankProvider)! * EDITOR_TIME;
+    await Future.delayed(Duration(seconds: time*2)).then((value) {
+      final String state = ref.read(hairEditorBaldStateProvider);
+      if(state==BALD_STATE_INIT){
+        return;
+      }
+      ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+      ref.read(hairEditorBaldViewProvider.notifier).update((state) => false);
+      ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
+      showErrorDialog(context, Intl.message('errorMsgImageServer'));
     });
   }
 
@@ -97,35 +144,46 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
     super.initState();
     logScreenView('HairEditorScreen');
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final cropImgRawData = ref.read(cropImageProvider);
-      if (cropImgRawData == null) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      String? imgPath = ref.read(cropImageFilePathProvider);
+      if (imgPath == null) {
         return;
       }
+      final cropImgRawData = File(imgPath).readAsBytesSync();
       setEyes(cropImgRawData);
     });
   }
 
   @override
   void dispose() {
-    // ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+    if (_timer != null) {
+      _timer?.cancel();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final String baldState = ref.watch(hairEditorBaldStateProvider);
+    final bool baldView = ref.watch(hairEditorBaldViewProvider);
+    final String? cropImgPath = ref.read(cropImageFilePathProvider);
     final parts = ref.watch(hairEditorPartsProvider);
     final partsType = ref.watch(hairEditorPartTypeProvider);
     final appDirPath = ref.watch(appDirPathProvider);
-    Uint8List? userImgRawData = ref.read(cropImageProvider);
-    final baldState = ref.watch(hairEditorBaldStateProvider);
 
+    if (appDirPath == null || partsType == null || cropImgPath == null) {
+      return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
+    }
 
-    print(baldState);
-    if(!baldStates.contains(baldState)){
-      userImgRawData = File(baldState).readAsBytesSync();
-    } else if(baldState == BALD_STATE_ERROR){
-      print('bald state error');
+    final File userImage = baldView ? File(baldState) : File(cropImgPath);
+
+    if (baldState == BALD_STATE_ERROR) {
+      print('not face');
+      // 대머리 생성 실패
+      showErrorDialogWhenBuildEnd(Intl.message('errorMsgImageServer'));
+    } else if (baldState == BALD_STATE_ERROR_FACE_RECOG){
+      print('face recog');
+      showErrorDialogWhenBuildEnd(Intl.message('errorMsgFace'));
     }
 
     final screenW = MediaQuery.of(context).size.width;
@@ -147,10 +205,6 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
     /// Images Paths
     List<String> thumbnailImgPaths = [];
     List<String> partsImgPaths = [];
-
-    if (appDirPath == null || userImgRawData == null || partsType == null) {
-      return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
-    }
 
     if (parts is ModelError) {
       return ErrorScreen(errorText: parts.message);
@@ -192,7 +246,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
     return WillPopScope(
       onWillPop: () async {
         // 이미지 처리 중 뒤로이동 방지
-        if (isLoading) {
+        if (isLoading || baldState == BALD_STATE_LOADING) {
           return false;
         } else {
           return true;
@@ -212,7 +266,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                   defaultAppBar(
                     context: context,
                   ),
-                  renderMainImage(imgViewSize, topSpace, userImgRawData, partsType),
+                  renderMainImage(imgViewSize, topSpace, userImage, partsType, baldView),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: horizontalPad),
@@ -402,13 +456,13 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
 
                               /// 이미지 압축
                               // print('이미지 압축 시작 ${stopwatch.elapsed}');
-                              img.Image? originImg = img.decodeImage(userImgRawData!);
+                              img.Image? originImg = img.decodeImage(userImage.readAsBytesSync());
                               if (originImg == null) {
                                 return;
                               }
                               final int originUserImgWidth = originImg.width;
                               final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
-                                userImgRawData,
+                                userImage.readAsBytesSync(),
                                 minHeight: IMG_RESIZE_SIZE,
                                 minWidth: IMG_RESIZE_SIZE,
                                 quality: 100,
@@ -519,7 +573,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                 ),
               ),
             // if (thumbnailImgPaths.isEmpty)
-            if (parts is ModelLoading)
+            if (parts is ModelLoading || baldState == BALD_STATE_LOADING)
               Container(
                 color: Colors.black.withOpacity(0.5),
                 child: Center(
@@ -528,7 +582,7 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                     children: [
                       Flexible(
                         child: Text(
-                          Intl.message('editorScreenFirstLoading'),
+                          baldState == BALD_STATE_LOADING ? Intl.message('editorScreenBaldLoading') : Intl.message('editorScreenFirstLoading'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 15.0,
@@ -541,6 +595,15 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
                       const CircularProgressIndicator(
                         color: Colors.white,
                       ),
+                      const SizedBox(height: 32.0),
+                      Text(
+                        '$percentage %',
+                        style: const TextStyle(
+                          fontSize: 15.0,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.white,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -551,10 +614,10 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
     );
   }
 
-  Widget renderMainImage(double imgViewSize, double topSpace, Uint8List cropImgRawData, String partsType) {
+  Widget renderMainImage(double imgViewSize, double topSpace, File userImage, String partsType, bool baldView) {
     return GestureDetector(
       onTap: () {
-        if(togglePartsImg){
+        if (togglePartsImg) {
           setState(() {
             togglePartsImg = false;
           });
@@ -567,8 +630,8 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
           children: [
             SizedBox(
               width: imgViewSize,
-              child: Image.memory(
-                cropImgRawData,
+              child: Image.file(
+                userImage,
                 fit: BoxFit.fitWidth,
               ),
             ),
@@ -577,30 +640,41 @@ class _BangEditScreenState extends ConsumerState<EditorScreen> with TickerProvid
               Positioned(
                 bottom: 15.0,
                 left: 15.0,
-                child: IconButton(
-                    onPressed: () async {
+                child: GestureDetector(
+                  onTap: () async {
+                    if (baldView) {
+                      /// 머리제거 유저 이미지 화면
+                      ref.read(hairEditorBaldViewProvider.notifier).update((state) => false);
+                    } else {
                       String baldState = ref.read(hairEditorBaldStateProvider);
-                      print(baldState);
-                      if(baldState!=BALD_STATE_INIT){
+
+                      if (!baldStates.contains(baldState)) {
+                        /// 기본 유저 이미지 화면(대머리 생성 완료)
+                        ref.read(hairEditorBaldViewProvider.notifier).update((state) => true);
+                        return;
+                      } else if (baldState != BALD_STATE_INIT) {
+                        /// 로딩중
                         return;
                       }
+
+                      /// 기본 유저 이미지 화면(대머리 생성 전)
                       ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_LOADING);
 
                       int? result = await ref.read(hairEditorProvider.notifier).requestBaldHair();
-                      print(result);
+
+                      /// 대기순위 받기 실패 에러
                       if (result == null) {
                         ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
-                        /// Todo: 대기순위 받기 실패 에러 처리, fcm에러는 메인에서 관리
-                        print('error from get wait rank');
+                        if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
                         return;
                       }
-                      print('done icon: ${ref.read(hairEditorBaldStateProvider)}');
-                    },
-                    icon: const Icon(
-                      Icons.tag_faces_sharp,
-                      size: 24.0,
-                      color: Colors.white,
-                    )),
+                      ref.read(hairEditorBaldRankProvider.notifier).update((state) => result + 1);
+                      setBaldTimer();
+                      setBaldApiTimer();
+                    }
+                  },
+                  child: const DeleteHairButton(),
+                ),
               ),
           ],
         ),

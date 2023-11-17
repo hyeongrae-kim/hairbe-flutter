@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -285,7 +286,7 @@ class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStat
         if(imageFile==null){
           if(context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
         } else{
-          if(context.mounted) context.push(Uri(path: '/image_crop', queryParameters: {'image_path': imageFile.path}).toString());
+          if(context.mounted) context.push(Uri(path: ImageCropScreen.routeName, queryParameters: {'image_path': imageFile.path}).toString());
         }
         setState(() {
           _selectedIdx = -1;

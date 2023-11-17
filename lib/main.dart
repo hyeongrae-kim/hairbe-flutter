@@ -35,8 +35,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await pref.reload();
 
   String? type = data['type'];
+  String? key = data['key'];
   String? title = message.notification?.title;
   if (type == 'editor') {
+    if(key=='Bald_msg'){
+      return;
+    }
     String? imgUrl = data['img_url'];
     if (title != null) {
       return;

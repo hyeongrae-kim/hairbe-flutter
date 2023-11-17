@@ -31,6 +31,7 @@ const BALD_STATE_INIT = 'init';
 const BALD_STATE_LOADING = 'loading';
 const BALD_STATE_COMPLETE = 'complete'; // complete state는 이미지 경로로
 const BALD_STATE_ERROR = 'error';
+const BALD_STATE_ERROR_FACE_RECOG = 'face_error';
 
 /// SharedPreference Keys
 const FCM_TOKEN_KEY = 'fcmToken';
@@ -49,7 +50,14 @@ const INIT_USER_STATE = 'First Login';
 const KOREAN = 'ko';
 const ENGLISH = 'en';
 
+/// Default Sizes
 const GUIDE_DIALOG_MAX_HEIGHT = 550.0;
 const GUIDE_DIALOG_MAX_WIDTH  = 550*0.7;
-
 const DEFAULT_DIALOG_MAX_WIDTH = 400.0;
+
+/// Directory, file names
+const EDITOR_IMAGE_DIR_NAME = 'EditorImages';
+const EDITOR_CROP_IAMGE_NAME = 'cropImage';
+
+/// Hair Generate time
+const EDITOR_TIME = 10;

@@ -53,8 +53,11 @@ class MessageLookup extends MessageLookupByLibrary {
         "cropScreenDesc": MessageLookupByLibrary.simpleMessage(
             "Crop the photo\nin a 1:1 ratio!"),
         "cropScreenTitle": MessageLookupByLibrary.simpleMessage("Crop"),
+        "deleteHairButton": MessageLookupByLibrary.simpleMessage("BALD"),
         "editorAIImageButton":
             MessageLookupByLibrary.simpleMessage("Generate Hair with AI"),
+        "editorScreenBaldLoading": MessageLookupByLibrary.simpleMessage(
+            "A bald head is being created.\nYou cannot leave the page\nwhile it is being created."),
         "editorScreenFirstLoading": MessageLookupByLibrary.simpleMessage(
             "Image loading may take about 15 seconds\nright after installing the app!"),
         "editorScreenLastLoading": MessageLookupByLibrary.simpleMessage(
@@ -73,6 +76,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "An error occurred while selecting cheek"),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "An issue occurred\nwhile fetching the editor image"),
+        "errorMsgFace":
+            MessageLookupByLibrary.simpleMessage("Face recognition failed."),
         "errorMsgImageCrop": MessageLookupByLibrary.simpleMessage(
             "An error occurred during image cropping."),
         "errorMsgImageLoading":

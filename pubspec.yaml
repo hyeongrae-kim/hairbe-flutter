@@ -85,6 +85,7 @@ dependencies:
   device_preview: ^1.1.0
   debounce_throttle: ^2.0.0
   photo_manager: ^2.8.0
+  flutter_svg: ^2.0.9
 
 dev_dependencies:
   flutter_test:
@@ -118,6 +119,7 @@ flutter:
     - asset/img/
     - asset/img/report_faceshape_img/
     - asset/img/report_faceshapedetail_img/
+    - asset/icons/
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

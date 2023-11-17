@@ -360,6 +360,16 @@ class S {
     );
   }
 
+  /// `Face recognition failed.`
+  String get errorMsgFace {
+    return Intl.message(
+      'Face recognition failed.',
+      name: 'errorMsgFace',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Please grant access\nto take photos.`
   String get cameraAccessRightsDesc {
     return Intl.message(
@@ -720,6 +730,16 @@ class S {
     );
   }
 
+  /// `A bald head is being created.\nYou cannot leave the page\nwhile it is being created.`
+  String get editorScreenBaldLoading {
+    return Intl.message(
+      'A bald head is being created.\nYou cannot leave the page\nwhile it is being created.',
+      name: 'editorScreenBaldLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Image loading may take about 15 seconds\nright after installing the app!`
   String get editorScreenFirstLoading {
     return Intl.message(
@@ -755,6 +775,16 @@ class S {
     return Intl.message(
       'Almost done!',
       name: 'imageSaveLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `BALD`
+  String get deleteHairButton {
+    return Intl.message(
+      'BALD',
+      name: 'deleteHairButton',
       desc: '',
       args: [],
     );

@@ -23,6 +23,8 @@ import '../component/image_generating_dialog.dart';
 import '../utills/check_editor_state.dart';
 
 class EditorSelectScreen extends ConsumerStatefulWidget {
+  static String get routeName => '/editor';
+
   const EditorSelectScreen({Key? key}) : super(key: key);
 
   @override
