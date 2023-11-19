@@ -730,6 +730,86 @@ class S {
     );
   }
 
+  /// `Dandy`
+  String get manTypeDandy {
+    return Intl.message(
+      'Dandy',
+      name: 'manTypeDandy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Drop`
+  String get manTypeDrop {
+    return Intl.message(
+      'Drop',
+      name: 'manTypeDrop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pomade`
+  String get manTypeFormad {
+    return Intl.message(
+      'Pomade',
+      name: 'manTypeFormad',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Guile`
+  String get manTypeGuile {
+    return Intl.message(
+      'Guile',
+      name: 'manTypeGuile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Leaf`
+  String get manTypeLeaf {
+    return Intl.message(
+      'Leaf',
+      name: 'manTypeLeaf',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Long`
+  String get manTypeLong {
+    return Intl.message(
+      'Long',
+      name: 'manTypeLong',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Swallow-Perm`
+  String get manTypeSwallowPerm {
+    return Intl.message(
+      'Swallow-Perm',
+      name: 'manTypeSwallowPerm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Others`
+  String get manTypeOther {
+    return Intl.message(
+      'Others',
+      name: 'manTypeOther',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `A bald head is being created.\nYou cannot leave the page\nwhile it is being created.`
   String get editorScreenBaldLoading {
     return Intl.message(

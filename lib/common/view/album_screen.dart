@@ -232,7 +232,7 @@ class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStat
           Icons.arrow_back_ios_outlined,
           color: Colors.black,
         ),
-        iconSize: 16.0,
+        iconSize: 24.0,
         onPressed: () {
           context.pop();
         },

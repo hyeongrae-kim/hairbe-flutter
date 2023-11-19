@@ -141,6 +141,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                       return;
                     }
                     ref.read(hairEditorPartTypeProvider.notifier).update((state) => MEN_EDITOR);
+                    ref.read(hairEditorGenderProvider.notifier).update((state) => Gender.man);
                     checkAlbumPermission(screenH);
                   }
                 }

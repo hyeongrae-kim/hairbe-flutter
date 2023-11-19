@@ -109,9 +109,11 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
         if(imgUrl==null){
           /// 서버 전송 에러
           ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR);
+          ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
           return;
         } else if(imgUrl==''){
           ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR_FACE_RECOG);
+          ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
           return;
         }
         bool saveImg = await downloadAndSaveImg(

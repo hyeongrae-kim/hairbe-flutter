@@ -6,5 +6,11 @@ enum HairEditorState {
   complete,
 }
 
+enum Gender{
+  man,
+  woman,
+}
+
 final hairEditorStateProvider = StateProvider<HairEditorState>((ref) => HairEditorState.init);
 final hairEditorPartTypeProvider = StateProvider<String?>((ref) => null);
+final hairEditorGenderProvider = StateProvider<Gender>((ref) => Gender.man);

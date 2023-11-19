@@ -139,6 +139,15 @@ class MessageLookup extends MessageLookupByLibrary {
             "Try a new style through the various Korean short haircut styles offered by HairBe!"),
         "manCreateButtonTitle":
             MessageLookupByLibrary.simpleMessage("AI Shortcuts Generator"),
+        "manTypeDandy": MessageLookupByLibrary.simpleMessage("Dandy"),
+        "manTypeDrop": MessageLookupByLibrary.simpleMessage("Drop"),
+        "manTypeFormad": MessageLookupByLibrary.simpleMessage("Pomade"),
+        "manTypeGuile": MessageLookupByLibrary.simpleMessage("Guile"),
+        "manTypeLeaf": MessageLookupByLibrary.simpleMessage("Leaf"),
+        "manTypeLong": MessageLookupByLibrary.simpleMessage("Long"),
+        "manTypeOther": MessageLookupByLibrary.simpleMessage("Others"),
+        "manTypeSwallowPerm":
+            MessageLookupByLibrary.simpleMessage("Swallow-Perm"),
         "marketingAgreementTitle": MessageLookupByLibrary.simpleMessage(
             "[Optional] Marketing Push Notification"),
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(

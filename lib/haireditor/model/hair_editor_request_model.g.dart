@@ -12,6 +12,7 @@ HairEditorRequestModel _$HairEditorRequestModelFromJson(
       imgName: json['imgName'] as String,
       userName: json['userName'] as String,
       token: json['token'] as String,
+      gender: json['gender'] as String,
     );
 
 Map<String, dynamic> _$HairEditorRequestModelToJson(
@@ -20,4 +21,5 @@ Map<String, dynamic> _$HairEditorRequestModelToJson(
       'imgName': instance.imgName,
       'userName': instance.userName,
       'token': instance.token,
+      'gender': instance.gender,
     };

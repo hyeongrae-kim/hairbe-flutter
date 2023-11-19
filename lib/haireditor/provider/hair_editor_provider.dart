@@ -37,13 +37,13 @@ final hairEditorProvider = StateNotifierProvider((ref) {
   final repository = ref.watch(hairEditorRepositoryProvider);
   final s3Repository = ref.watch(hairEditorS3RepositoryProvider);
   final imageEditorValues = ref.watch(imageEditProvider);
-  // final hairEditorRequestFiles = ref.watch(hairEditorRequestFilesProvider);
-  // final hairEditorId = ref.watch(hairEditorIdProvider);
+  final gender = ref.watch(hairEditorGenderProvider);
   final dio = ref.watch(dioProvider);
   final notifier = HairEditorStateNotifier(
     repository: repository,
     s3Repository: s3Repository,
     imageEditorValues: imageEditorValues,
+    gender: gender,
     dio: dio,
     ref: ref,
   );
@@ -55,6 +55,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   final HairEditorRepository repository;
   final HairEditorS3Repository s3Repository;
   final ImageEditModel? imageEditorValues;
+  final Gender gender;
   final Dio dio;
   final Ref ref;
 
@@ -62,6 +63,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     required this.repository,
     required this.s3Repository,
     required this.imageEditorValues,
+    required this.gender,
     required this.dio,
     required this.ref,
   }) : super(ModelLoading());
@@ -290,6 +292,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         imgName: id,
         userName: userName,
         token: token,
+        gender: gender.name.toUpperCase(),
       );
       Model<int?> resp;
       if (isBald == true) {
@@ -387,6 +390,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         imgName: id,
         userName: userName,
         token: token,
+        gender: gender.name.toUpperCase(),
       );
 
       Model<int?> rankResp;

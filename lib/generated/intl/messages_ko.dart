@@ -132,6 +132,14 @@ class MessageLookup extends MessageLookupByLibrary {
             "헤어비에서 제공하는 다양한 맨즈헤어 스타일들을 통해, 스타일 변화를 시도해보세요!"),
         "manCreateButtonTitle":
             MessageLookupByLibrary.simpleMessage("AI 남자머리 생성하기"),
+        "manTypeDandy": MessageLookupByLibrary.simpleMessage("댄디컷"),
+        "manTypeDrop": MessageLookupByLibrary.simpleMessage("드롭컷"),
+        "manTypeFormad": MessageLookupByLibrary.simpleMessage("포마드컷"),
+        "manTypeGuile": MessageLookupByLibrary.simpleMessage("가일컷"),
+        "manTypeLeaf": MessageLookupByLibrary.simpleMessage("리프컷"),
+        "manTypeLong": MessageLookupByLibrary.simpleMessage("장발"),
+        "manTypeOther": MessageLookupByLibrary.simpleMessage("기타"),
+        "manTypeSwallowPerm": MessageLookupByLibrary.simpleMessage("스왈로우펌"),
         "marketingAgreementTitle":
             MessageLookupByLibrary.simpleMessage("[선택] 마케팅 푸시알림 동의"),
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
