@@ -229,12 +229,12 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   Future<int?> requestBaldHair() async {
     final String errorMsg = Intl.message('errorMsgImageProcess');
     try {
-      state = ModelLoading();
+      // state = ModelLoading();
 
       final tempDir = await ref.read(tempDirProvider);
       final String? userImagePath = ref.read(cropImageFilePathProvider);
       if(userImagePath==null){
-        state = ModelError(message: errorMsg);
+        // state = ModelError(message: errorMsg);
         return null;
       }
       String imgPath = '${tempDir.path}/EditorBaldImages';
@@ -253,7 +253,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
 
       final resp = await repository.getSingleImgUploadAuthorization(imgName: id, part: BALD_EDITOR);
       if (resp.data == null || resp.error != null) {
-        state = ModelError(message: errorMsg);
+        // state = ModelError(message: errorMsg);
         return null;
       }
 
@@ -261,13 +261,13 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       final int? code = await uploadImageToS3(uploadUrl, File(baldImgPath));
 
       if (code == null || code != 200) {
-        state = ModelError(message: errorMsg);
+        // state = ModelError(message: errorMsg);
         return null;
       }
       int? rank = await getEditorWaitRank(id: id, isBald: true);
       return rank;
     } catch (e) {
-      state = ModelError(message: errorMsg);
+      // state = ModelError(message: errorMsg);
       return null;
     }
   }
@@ -284,7 +284,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       String? userName = pref.getString(USER_NAME_KEY);
       String? token = await FirebaseMessaging.instance.getToken();
       if (userName == null || token == null || partsType == null) {
-        state = ModelError(message: errorMsg);
+        // state = ModelError(message: errorMsg);
         return null;
       }
 
@@ -296,18 +296,16 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       );
       Model<int?> resp;
       if (isBald == true) {
-        /// Todo: dev에는 두번. prod때는 한번.
-        resp = await repository.requestBaldImgGeneration(hairEditorRequest: hairEditorRequest);
         resp = await repository.requestBaldImgGeneration(hairEditorRequest: hairEditorRequest);
       } else if (partsType == BANG_EDITOR) {
         resp = await repository.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
       } else {
-        state = ModelError(message: errorMsg);
+        // state = ModelError(message: errorMsg);
         return null;
       }
 
       if (!resp.success || resp.data == null) {
-        state = ModelError(message: errorMsg);
+        // state = ModelError(message: errorMsg);
         return null;
       } else {
         ref.read(hairEditorWaitRankProvider.notifier).update((state) => resp.data!);
@@ -315,7 +313,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         return resp.data;
       }
     } catch (e) {
-      state = ModelError(message: errorMsg);
+      // state = ModelError(message: errorMsg);
       return null;
     }
   }

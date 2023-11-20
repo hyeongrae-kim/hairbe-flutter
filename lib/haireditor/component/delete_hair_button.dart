@@ -25,7 +25,7 @@ class DeleteHairButton extends ConsumerWidget {
                   'asset/icons/ic_blackface.svg',
                   width: 36.0,
                   height: 36.0,
-                  colorFilter: const ColorFilter.mode(Colors.white, BlendMode.screen),
+                  colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
                 ),
                 Positioned(
                   top: 11.0,

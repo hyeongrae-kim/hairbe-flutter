@@ -78,6 +78,7 @@ class _EditorGuideDialogState extends State<EditorGuideDialog> {
                       children: [
                         CameraGuideFirstPage(language: widget.language),
                         CameraGuideSecondPage(language: widget.language),
+                        CameraGuideThirdPage(language: widget.language),
                       ],
                     ),
                   ),
@@ -102,12 +103,21 @@ class _EditorGuideDialogState extends State<EditorGuideDialog> {
                         width: 10.0,
                         height: 10.0,
                       ),
+                      const SizedBox(width: 10.0),
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: currentPage == 2 ? PRIMARY_BLUE : DARK_GREY,
+                        ),
+                        width: 10.0,
+                        height: 10.0,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 15.0),
                   GestureDetector(
                     onTap: () async {
-                      if (currentPage != 1) {
+                      if (currentPage != 2) {
                         pageController.nextPage(
                           duration: const Duration(milliseconds: 300),
                           curve: Curves.ease,
@@ -117,7 +127,7 @@ class _EditorGuideDialogState extends State<EditorGuideDialog> {
                           SharedPreferences? pref = await SharedPreferences.getInstance();
                           pref.setString(EDITOR_DIALOG_DATE_KEY, DateTime.now().toString());
                         }
-                        if(context.mounted) {
+                        if (context.mounted) {
                           context.pop();
                           context.push(AlbumScreen.routeName);
                         }
@@ -136,7 +146,7 @@ class _EditorGuideDialogState extends State<EditorGuideDialog> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            currentPage != 1 ? Intl.message('nextButton') : Intl.message('confirmButton'),
+                            currentPage != 2 ? Intl.message('nextButton') : Intl.message('confirmButton'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 17.0,
@@ -173,9 +183,9 @@ class _EditorGuideDialogState extends State<EditorGuideDialog> {
                       border: isQuitCheck
                           ? null
                           : Border.all(
-                        color: DARK_GREY,
-                        width: 1.0,
-                      ),
+                              color: DARK_GREY,
+                              width: 1.0,
+                            ),
                     ),
                     child: Icon(
                       Icons.check_rounded,
@@ -205,8 +215,6 @@ class _EditorGuideDialogState extends State<EditorGuideDialog> {
 }
 
 class CameraGuideFirstPage extends ConsumerWidget {
-  // 마스크와 안경을 벗고\n 정면을 바라봐주세요.
-  // Take off the mask and glasses\nand look straight ahead.
   final String language;
 
   const CameraGuideFirstPage({
@@ -216,11 +224,18 @@ class CameraGuideFirstPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     return Column(
       children: [
         const SizedBox(height: 24.0),
-        language == KOREAN ? koDialogMessage() : enDialogMessage(),
+        Text(
+          Intl.message('editorDialogFirst'),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: language == KOREAN ? 17.0 : 17.0,
+              color: Colors.black
+          ),
+        ),
         const SizedBox(height: 15.0),
         Expanded(
           child: Padding(
@@ -228,7 +243,7 @@ class CameraGuideFirstPage extends ConsumerWidget {
               horizontal: 16.0,
             ),
             child: Image.asset(
-              'asset/img/photo_guide1.png',
+              'asset/img/editor_dialog1.png',
               fit: BoxFit.fitWidth,
             ),
           ),
@@ -236,72 +251,9 @@ class CameraGuideFirstPage extends ConsumerWidget {
       ],
     );
   }
-
-  Widget enDialogMessage() {
-    return RichText(
-      textAlign: TextAlign.center,
-      text: const TextSpan(
-        style: TextStyle(
-          fontSize: 17.0,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'NotoSans',
-          color: Colors.black,
-        ),
-        children: [
-          TextSpan(text: 'Take off the '),
-          TextSpan(
-            text: 'mask ',
-            style: TextStyle(
-              color: Colors.red,
-            ),
-          ),
-          TextSpan(text: 'and '),
-          TextSpan(
-            text: 'glasses\n',
-            style: TextStyle(
-              color: Colors.red,
-            ),
-          ),
-          TextSpan(text: 'and look straight ahead'),
-        ],
-      ),
-    );
-  }
-
-  Widget koDialogMessage() {
-    return RichText(
-      textAlign: TextAlign.center,
-      text: const TextSpan(
-        style: TextStyle(
-          fontSize: 21.0,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'NotoSans',
-          color: Colors.black,
-        ),
-        children: [
-          TextSpan(
-            text: '마스크',
-            style: TextStyle(
-              color: Colors.red,
-            ),
-          ),
-          TextSpan(text: '와 '),
-          TextSpan(
-            text: '안경',
-            style: TextStyle(
-              color: Colors.red,
-            ),
-          ),
-          TextSpan(text: '을 벗고\n정면을 바라봐주세요.'),
-        ],
-      ),
-    );
-  }
 }
 
-class CameraGuideSecondPage extends StatelessWidget {
-  // 뒷머리는 어깨뒤로\n 넘겨주세요.
-  // Pull your hair back\nbehind your shoulders.
+class CameraGuideSecondPage extends ConsumerWidget {
   final String language;
 
   const CameraGuideSecondPage({
@@ -310,11 +262,19 @@ class CameraGuideSecondPage extends StatelessWidget {
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
         const SizedBox(height: 24.0),
-        language == KOREAN ? koDialogMessage() : enDialogMessage(),
+        Text(
+          Intl.message('editorDialogSecond'),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: language == KOREAN ? 17.0 : 17.0,
+              color: Colors.black
+          ),
+        ),
         const SizedBox(height: 15.0),
         Expanded(
           child: Padding(
@@ -322,7 +282,7 @@ class CameraGuideSecondPage extends StatelessWidget {
               horizontal: 16.0,
             ),
             child: Image.asset(
-              'asset/img/photo_guide2.png',
+              'asset/img/editor_dialog2.png',
               fit: BoxFit.fitWidth,
             ),
           ),
@@ -330,58 +290,43 @@ class CameraGuideSecondPage extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget enDialogMessage() {
-    return RichText(
-      textAlign: TextAlign.center,
-      text: const TextSpan(
-        style: TextStyle(
-          fontSize: 17.0,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'NotoSans',
-          color: Colors.black,
-        ),
-        children: [
-          TextSpan(text: 'Pull your hair back\n'),
-          TextSpan(
-            text: 'behind your shoulders.',
-            style: TextStyle(
-              color: Colors.red,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+class CameraGuideThirdPage extends ConsumerWidget {
+  final String language;
 
-  Widget koDialogMessage() {
-    return RichText(
-      textAlign: TextAlign.center,
-      text: const TextSpan(
-        style: TextStyle(
-          fontSize: 21.0,
-          fontWeight: FontWeight.w700,
-          fontFamily: 'NotoSans',
-          color: Colors.black,
+  const CameraGuideThirdPage({
+    required this.language,
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      children: [
+        const SizedBox(height: 24.0),
+        Text(
+          Intl.message('editorDialogThird'),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: language == KOREAN ? 17.0 : 17.0,
+              color: Colors.black
+          ),
         ),
-        children: [
-          TextSpan(
-            text: '뒷머리',
-            style: TextStyle(
-              color: Colors.red,
+        const SizedBox(height: 15.0),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+            ),
+            child: Image.asset(
+              'asset/img/editor_dialog3.png',
+              fit: BoxFit.fitWidth,
             ),
           ),
-          TextSpan(text: '는 '),
-          TextSpan(
-            text: '어깨뒤로\n',
-            style: TextStyle(
-              color: Colors.red,
-            ),
-          ),
-          TextSpan(text: '넘겨주세요.'),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
-

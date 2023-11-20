@@ -590,40 +590,40 @@ class S {
     );
   }
 
-  /// `AI Shortcuts Generator`
+  /// `AI Men's hair Generator`
   String get manCreateButtonTitle {
     return Intl.message(
-      'AI Shortcuts Generator',
+      'AI Men\'s hair Generator',
       name: 'manCreateButtonTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `Try a new style through the various Korean short haircut styles offered by HairBe!`
+  /// `Try a new style through the various Korean men's hair styles offered by HairBe!`
   String get manCreateButtonDesc {
     return Intl.message(
-      'Try a new style through the various Korean short haircut styles offered by HairBe!',
+      'Try a new style through the various Korean men\'s hair styles offered by HairBe!',
       name: 'manCreateButtonDesc',
       desc: '',
       args: [],
     );
   }
 
-  /// `AI Hair Length Slider`
+  /// `AI Women's hair Generator`
   String get lengthCreateButtonTitle {
     return Intl.message(
-      'AI Hair Length Slider',
+      'AI Women\'s hair Generator',
       name: 'lengthCreateButtonTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `Do I look good with short hair or long hair? Check out HairBe's AI styling!`
+  /// `Try a new style through the various Korean women's hair styles offered by HairBe!`
   String get lengthCreateButtonDesc {
     return Intl.message(
-      'Do I look good with short hair or long hair? Check out HairBe\'s AI styling!',
+      'Try a new style through the various Korean women\'s hair styles offered by HairBe!',
       name: 'lengthCreateButtonDesc',
       desc: '',
       args: [],
@@ -650,10 +650,10 @@ class S {
     );
   }
 
-  /// `Upcoming update\non November`
+  /// `Upcoming update\non December`
   String get editorSelectorCloseButton {
     return Intl.message(
-      'Upcoming update\non November',
+      'Upcoming update\non December',
       name: 'editorSelectorCloseButton',
       desc: '',
       args: [],
@@ -1115,6 +1115,36 @@ class S {
     return Intl.message(
       'Man\'s face shape report\nis still in preparation.\nShould we continue?',
       name: 'reportInitDialogTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You can remove existing hair\nthrough the button\non the left.`
+  String get editorDialogFirst {
+    return Intl.message(
+      'You can remove existing hair\nthrough the button\non the left.',
+      name: 'editorDialogFirst',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The cleaner the background,\nthe more neatly it will be removed.`
+  String get editorDialogSecond {
+    return Intl.message(
+      'The cleaner the background,\nthe more neatly it will be removed.',
+      name: 'editorDialogSecond',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hair coming down below the eyes\nmay not be erased.`
+  String get editorDialogThird {
+    return Intl.message(
+      'Hair coming down below the eyes\nmay not be erased.',
+      name: 'editorDialogThird',
       desc: '',
       args: [],
     );

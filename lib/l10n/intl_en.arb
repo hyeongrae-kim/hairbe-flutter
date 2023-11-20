@@ -53,13 +53,13 @@
     "getAIImageFromEditorSelect": "⚡️ Check out your recent styling records!",
     "bangCreateButtonTitle": "AI Bangs Generator",
     "bangCreateButtonDesc": "Full-bangs? Side-bangs? Check out HairBe's AI bangs styling to see which bangs will look good on me!",
-    "manCreateButtonTitle": "AI Shortcuts Generator",
-    "manCreateButtonDesc": "Try a new style through the various Korean short haircut styles offered by HairBe!",
-    "lengthCreateButtonTitle": "AI Hair Length Slider",
-    "lengthCreateButtonDesc": "Do I look good with short hair or long hair? Check out HairBe's AI styling!",
+    "manCreateButtonTitle": "AI Men's hair Generator",
+    "manCreateButtonDesc": "Try a new style through the various Korean men's hair styles offered by HairBe!",
+    "lengthCreateButtonTitle": "AI Women's hair Generator",
+    "lengthCreateButtonDesc": "Try a new style through the various Korean women's hair styles offered by HairBe!",
     "editorSelectScreenFooterTitle": "Coming Soon",
     "editorSelectScreenFooterDesc": "We are preparing for a variety of styling experiences, including layered, perms, and coloring!",
-    "editorSelectorCloseButton": "Upcoming update\non November",
+    "editorSelectorCloseButton": "Upcoming update\non December",
     "takePhotoButton": "Camera",
     "openAlbumButton": "Select a photo",
     "cropScreenTitle": "Crop",
@@ -105,5 +105,8 @@
     "reportStyleLayered": "LAYERED",
     "reportStylePerm": "PERM",
     "reportPhotoDialogTitle": "HairBe's result photo",
-    "reportInitDialogTitle": "Man's face shape report\nis still in preparation.\nShould we continue?"
+    "reportInitDialogTitle": "Man's face shape report\nis still in preparation.\nShould we continue?",
+    "editorDialogFirst": "You can remove existing hair\nthrough the button\non the left.",
+    "editorDialogSecond": "The cleaner the background,\nthe more neatly it will be removed.",
+    "editorDialogThird": "Hair coming down below the eyes\nmay not be erased."
 }

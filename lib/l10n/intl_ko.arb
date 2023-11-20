@@ -18,7 +18,7 @@
     "errorMsgKakaoTalk": "카카오톡 채널 이동 과정에\n에러가 발생했어요.",
     "errorMsgLogin": "유저 확인과정에서\n오류가 발생했습니다.",
     "errorMsgUser": "유저 정보에 오류가 있습니다.",
-    "errorMsgStorage": "저장 공간에 문제가 발생했습니다.",
+    "errorMsgStorage": "저장 공간접근에 문제가 발생했습니다.",
     "errorMsgImageLoading": "이미지 불러오기를 실패하였습니다.",
     "errorMsgImageProcess": "이미지 처리 중\n오류가 발생했습니다.",
     "errorMsgImageServer": "서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요.",
@@ -55,11 +55,11 @@
     "bangCreateButtonDesc": "풀뱅? 사이드뱅? 나에게는 어떤 앞머리가 어룰릴지 헤어비의 AI 앞머리 스타일링을 통해 확인해보세요!",
     "manCreateButtonTitle": "AI 남자머리 생성하기",
     "manCreateButtonDesc": "헤어비에서 제공하는 다양한 맨즈헤어 스타일들을 통해, 스타일 변화를 시도해보세요!",
-    "lengthCreateButtonTitle": "AI 기장 조절하기",
-    "lengthCreateButtonDesc": "나는 단발이 어을릴까, 장발이 어울릴까? 헤어비의 AI 스타일링을 통해 확인하세요!",
+    "lengthCreateButtonTitle": "AI 여자머리 생성하기",
+    "lengthCreateButtonDesc": "헤어비에서 제공하는 다양한 여자 헤어 스타일들을 통해, 스타일 변화를 시도해보세요!",
     "editorSelectScreenFooterTitle": "Coming Soon",
     "editorSelectScreenFooterDesc": "레이어드, 펌, 염색 등\n다양한 스타일 체험을 준비중에 있어요!",
-    "editorSelectorCloseButton": "11월 중 오픈",
+    "editorSelectorCloseButton": "12월 중 오픈",
     "takePhotoButton": "사진 촬영하러 가기",
     "openAlbumButton": "앨범에서 사진 가져오기",
     "cropScreenTitle": "자르기",
@@ -105,5 +105,8 @@
     "reportStyleLayered": "레이어드",
     "reportStylePerm": "펌",
     "reportPhotoDialogTitle": "HairBe의 분석결과",
-    "reportInitDialogTitle": "남자 얼굴형 분석은\n아직 준비중입니다.\n계속 진행하시겠습니까?"
+    "reportInitDialogTitle": "남자 얼굴형 분석은\n아직 준비중입니다.\n계속 진행하시겠습니까?",
+    "editorDialogFirst": "좌측의 버튼을 통해\n기존 헤어를 제거할 수 있어요.",
+    "editorDialogSecond": "배경이 단순할수록\n깔끔히 제거돼요.",
+    "editorDialogThird": "눈 밑으로 내려오는 머리는\n지워지지 않을 수 있어요."
 }

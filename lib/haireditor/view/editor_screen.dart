@@ -269,7 +269,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> with TickerProvider
                                 if (category.isEmpty) {
                                   return Container(
                                     decoration: BoxDecoration(
-                                      color: LIGHT_GREY,
+                                      color: MID_GREY,
                                       borderRadius: BorderRadius.circular(24.0),
                                     ),
                                     child: const Text(
@@ -467,7 +467,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> with TickerProvider
                                 resp as ModelError;
                                 if (context.mounted) showErrorDialog(context, resp.message);
                               } else {
-                                final String? tempDirPath = ref.read(tempDirPathProvider);
+                                final String? tempDirPath = await ref.read(tempDirPathProvider);
                                 final String? imgId = ref.read(hairEditorIdProvider);
                                 setState(() {
                                   isLoading = false;

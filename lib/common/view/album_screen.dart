@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
@@ -13,16 +15,16 @@ import 'package:photo_manager/photo_manager.dart';
 import '../component/permission_dialog.dart';
 import '../const/default_values.dart';
 
-class AlbumScreen extends StatefulWidget {
+class AlbumScreen extends ConsumerStatefulWidget {
   static String get routeName => '/album';
 
   const AlbumScreen({Key? key}) : super(key: key);
 
   @override
-  State<AlbumScreen> createState() => _AlbumScreenState();
+  ConsumerState<AlbumScreen> createState() => _AlbumScreenState();
 }
 
-class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStateMixin{
+class _AlbumScreenState extends ConsumerState<AlbumScreen> with SingleTickerProviderStateMixin{
   final List<AssetPathEntity> _paths = []; // 모든 파일 정보
   late List<AssetEntity> _images; // 앨범의 이미지 목록
   final List<AssetEntity> _previews = []; // 앨범별 미리보기 사진
@@ -282,15 +284,34 @@ class _AlbumScreenState extends State<AlbumScreen> with SingleTickerProviderStat
         setState(() {
           _selectedIdx = idx;
         });
-        File? imageFile = await e.file;
-        if(imageFile==null){
-          if(context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
-        } else{
-          if(context.mounted) context.push(Uri(path: ImageCropScreen.routeName, queryParameters: {'image_path': imageFile.path}).toString());
+        try {
+          File? imageFile = await e.file;
+          if(imageFile==null){
+            if(context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
+          } else{
+            // final tempDir = await ref.read(tempDirProvider);
+            // final String imgPath = '${tempDir.path}/$EDITOR_IMAGE_DIR_NAME/$EDITOR_CROP_IAMGE_NAME.jpeg';
+            // if(!Directory('${tempDir.path}/$EDITOR_IMAGE_DIR_NAME').existsSync()){
+            //   await Directory('${tempDir.path}/$EDITOR_IMAGE_DIR_NAME').create();
+            // }
+            // final cmd = img.Command()
+            //   ..decodeImageFile(imageFile.path)
+            //   ..bakeOrientation()
+            //   ..writeToFile(imgPath);
+            // imageCache.clear();
+            // await cmd.executeThread();
+
+            if(context.mounted) context.push(Uri(path: ImageCropScreen.routeName, queryParameters: {'image_path': imageFile.path}).toString());
+          }
+          setState(() {
+            _selectedIdx = -1;
+          });
+        } catch(e){
+          showErrorDialog(context, Intl.message('errorMsgStorage'),);
+          setState(() {
+            _selectedIdx = -1;
+          });
         }
-        setState(() {
-          _selectedIdx = -1;
-        });
       },
       child: Padding(
         padding: idx % 3 == 0

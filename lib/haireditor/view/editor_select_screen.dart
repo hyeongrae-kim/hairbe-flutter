@@ -12,11 +12,13 @@ import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/album_screen.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../common/component/custom_text_button.dart';
 import '../../common/const/colors.dart';
 import '../component/editor_dialog.dart';
 import '../component/image_generating_dialog.dart';
@@ -147,8 +149,8 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                 }
               },
               child: EditorAnimationCard(
-                beforeImgUrl: 'asset/img/home_editor2-1.png',
-                afterImgUrl: 'asset/img/home_editor2-2.png',
+                beforeImgUrl: 'asset/img/man_editor4-1.png',
+                afterImgUrl: 'asset/img/man_editor4-2.png',
                 title: Intl.message('manCreateButtonTitle'),
                 description: Intl.message('manCreateButtonDesc'),
               ),
@@ -270,123 +272,123 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
     }
   }
 
-  // void selectCameraPhoto(BuildContext context, double screenW) {
-  //   final ImagePicker picker = ImagePicker();
-  //
-  //   showModalBottomSheet(
-  //     context: context,
-  //     backgroundColor: Colors.transparent,
-  //     shape: RoundedRectangleBorder(
-  //       borderRadius: BorderRadius.circular(22.0),
-  //     ),
-  //     builder: (BuildContext context) {
-  //       return SizedBox(
-  //         height: 34 + 68 * 2,
-  //         child: Column(
-  //           mainAxisAlignment: MainAxisAlignment.center,
-  //           children: [
-  //             GestureDetector(
-  //               onTap: () async {
-  //                 var checkStatus = await Permission.camera.status;
-  //                 logButtonClick('EditorScreenCameraButton');
-  //
-  //                 if (checkStatus.isDenied) {
-  //                   await [Permission.camera].request();
-  //                   bool isCameraAccepted = await Permission.camera.isGranted;
-  //                   if (isCameraAccepted) {
-  //                     if (context.mounted) moveCameraPage(context);
-  //                   } else {
-  //                     if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
-  //                   }
-  //                 } else if (checkStatus.isPermanentlyDenied) {
-  //                   if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
-  //                 } else {
-  //                   if (context.mounted) moveCameraPage(context);
-  //                 }
-  //               },
-  //               child: CustomTextButton(
-  //                 buttonName: Intl.message('takePhotoButton'),
-  //                 buttonColor: PRIMARY_BLUE,
-  //                 fontSize: 17.0,
-  //                 width: screenW - 44,
-  //                 height: 68.0,
-  //                 fontColor: Colors.white,
-  //               ),
-  //             ),
-  //             const SizedBox(height: 10.0),
-  //             GestureDetector(
-  //               onTap: () async {
-  //                 /// 앨범접근권한 확인
-  //                 logButtonClick('EditorScreenPhotoButton');
-  //
-  //                 /// Android 13 이하에서는 권한 확인이 필요 없음. Android version check
-  //                 if (Platform.isAndroid) {
-  //                   final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-  //                   final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-  //                   String releaseVersion = androidInfo.version.release;
-  //                   final int dotIndex = releaseVersion.indexOf('.');
-  //                   int androidVersion = 13;
-  //
-  //                   if (dotIndex == -1) {
-  //                     androidVersion = int.parse(releaseVersion);
-  //                   } else {
-  //                     androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
-  //                   }
-  //                   if (androidVersion < 13) {
-  //                     moveCropPage(picker);
-  //                     return;
-  //                   }
-  //                 }
-  //
-  //                 var checkStatus = await Permission.photos.status;
-  //                 if (checkStatus.isDenied) {
-  //                   await [Permission.photos].request();
-  //                   bool isPhotoAccepted = await Permission.photos.isGranted;
-  //                   if (!isPhotoAccepted) {
-  //                     if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
-  //                   } else {
-  //                     moveCropPage(picker);
-  //                   }
-  //                 } else if (checkStatus.isPermanentlyDenied) {
-  //                   if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
-  //                 } else {
-  //                   moveCropPage(picker);
-  //                 }
-  //               },
-  //               child: CustomTextButton(
-  //                 buttonName: Intl.message('openAlbumButton'),
-  //                 buttonColor: LIGHT_GREY,
-  //                 fontSize: 17.0,
-  //                 width: screenW - 44,
-  //                 height: 68.0,
-  //                 fontColor: Colors.black,
-  //                 rightIconColor: Colors.black,
-  //               ),
-  //             ),
-  //             const SizedBox(height: 24.0),
-  //           ],
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
+  void selectCameraPhoto(BuildContext context, double screenW) {
+    final ImagePicker picker = ImagePicker();
 
-  // void moveCropPage(ImagePicker picker) async {
-  //   try {
-  //     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-  //     if (image != null && context.mounted) {
-  //       context.pop();
-  //       context.push(Uri(path: '/image_crop', queryParameters: {'image_path': image.path}).toString());
-  //     }
-  //   } catch (e) {
-  //     if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
-  //   }
-  // }
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22.0),
+      ),
+      builder: (BuildContext context) {
+        return SizedBox(
+          height: 34 + 68 * 2,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GestureDetector(
+                onTap: () async {
+                  var checkStatus = await Permission.camera.status;
+                  logButtonClick('EditorScreenCameraButton');
 
-  // void moveCameraPage(BuildContext context) {
-  //   context.pop();
-  //   context.push('/camera/$CAMERA_TYPE_EDITOR');
-  // }
+                  if (checkStatus.isDenied) {
+                    await [Permission.camera].request();
+                    bool isCameraAccepted = await Permission.camera.isGranted;
+                    if (isCameraAccepted) {
+                      if (context.mounted) moveCameraPage(context);
+                    } else {
+                      if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
+                    }
+                  } else if (checkStatus.isPermanentlyDenied) {
+                    if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
+                  } else {
+                    if (context.mounted) moveCameraPage(context);
+                  }
+                },
+                child: CustomTextButton(
+                  buttonName: Intl.message('takePhotoButton'),
+                  buttonColor: PRIMARY_BLUE,
+                  fontSize: 17.0,
+                  width: screenW - 44,
+                  height: 68.0,
+                  fontColor: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 10.0),
+              GestureDetector(
+                onTap: () async {
+                  /// 앨범접근권한 확인
+                  logButtonClick('EditorScreenPhotoButton');
+
+                  /// Android 13 이하에서는 권한 확인이 필요 없음. Android version check
+                  if (Platform.isAndroid) {
+                    final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+                    final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+                    String releaseVersion = androidInfo.version.release;
+                    final int dotIndex = releaseVersion.indexOf('.');
+                    int androidVersion = 13;
+
+                    if (dotIndex == -1) {
+                      androidVersion = int.parse(releaseVersion);
+                    } else {
+                      androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
+                    }
+                    if (androidVersion < 13) {
+                      moveCropPage(picker);
+                      return;
+                    }
+                  }
+
+                  var checkStatus = await Permission.photos.status;
+                  if (checkStatus.isDenied) {
+                    await [Permission.photos].request();
+                    bool isPhotoAccepted = await Permission.photos.isGranted;
+                    if (!isPhotoAccepted) {
+                      if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+                    } else {
+                      moveCropPage(picker);
+                    }
+                  } else if (checkStatus.isPermanentlyDenied) {
+                    if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+                  } else {
+                    moveCropPage(picker);
+                  }
+                },
+                child: CustomTextButton(
+                  buttonName: Intl.message('openAlbumButton'),
+                  buttonColor: LIGHT_GREY,
+                  fontSize: 17.0,
+                  width: screenW - 44,
+                  height: 68.0,
+                  fontColor: Colors.black,
+                  rightIconColor: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 24.0),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void moveCropPage(ImagePicker picker) async {
+    try {
+      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+      if (image != null && context.mounted) {
+        context.pop();
+        context.push(Uri(path: '/image_crop', queryParameters: {'image_path': image.path}).toString());
+      }
+    } catch (e) {
+      if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
+    }
+  }
+
+  void moveCameraPage(BuildContext context) {
+    context.pop();
+    context.push('/camera/$CAMERA_TYPE_EDITOR');
+  }
 }
 
 class EditorAnimationCard extends StatefulWidget {
