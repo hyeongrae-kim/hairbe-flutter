@@ -42,8 +42,8 @@ class RenderStyleOne extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              renderHairStyleDescription(screenW, 32.0, '01', hairPickDetails[0].styleName!,
-                  hairPickDetails[0].effectedBy!, hairPickDetails[0].hairStyleCode!, context),
+              renderHairStyleDescription(
+                  screenW, 32.0, '01', hairPickDetails[0].styleName!, hairPickDetails[0].effectedBy!, hairPickDetails[0].hairStyleCode!, context),
               const SizedBox(width: 10),
               renderHairStyleImage(
                 hairPickDetails[0].imgUrl,
@@ -487,8 +487,8 @@ class RenderAvoidStyleButtons extends StatelessWidget {
   }
 }
 
-Widget renderHairStyleDescription(double screenW, double paddingVal, String num, String style, String description,
-    String styleCode, BuildContext context) {
+Widget renderHairStyleDescription(
+    double screenW, double paddingVal, String num, String style, String description, String styleCode, BuildContext context) {
   return SizedBox(
     width: screenW / 2 - paddingVal - 5,
     child: Column(
@@ -563,6 +563,13 @@ Widget renderHairStyleImage(String? src, double screenW, double paddingVal) {
     child: Image.network(
       src,
       fit: BoxFit.fitHeight,
+      errorBuilder: (context, error, stackTrace) {
+        return Container(
+          width: screenW / 2 - paddingVal - 5,
+          height: 210,
+          color: DARK_GREY,
+        );
+      },
     ),
   );
 }

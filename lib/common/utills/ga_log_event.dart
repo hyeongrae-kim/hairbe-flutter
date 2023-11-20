@@ -1,8 +1,9 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hairbe_front/env/Env.dart';
 
 Future<void> gaEvent(String eventName, Map<String, dynamic>? eventParams) async {
-  if (Env.instance.getType() == BuildType.dev) {
+  if (Env.instance.getType() == BuildType.dev || kDebugMode) {
     return;
   }
   await FirebaseAnalytics.instance.logEvent(
@@ -12,7 +13,7 @@ Future<void> gaEvent(String eventName, Map<String, dynamic>? eventParams) async 
 }
 
 logScreenView(String screenName) {
-  if (Env.instance.getType() == BuildType.dev) {
+  if (Env.instance.getType() == BuildType.dev || kDebugMode) {
     return;
   }
 
@@ -20,7 +21,7 @@ logScreenView(String screenName) {
 }
 
 Future<void> logButtonClick(String buttonName) async {
-  if (Env.instance.getType() == BuildType.dev) {
+  if (Env.instance.getType() == BuildType.dev || kDebugMode) {
     return;
   }
 
@@ -30,7 +31,7 @@ Future<void> logButtonClick(String buttonName) async {
 }
 
 Future<void> logFirstUser(String eventName) async {
-  if (Env.instance.getType() == BuildType.dev) {
+  if (Env.instance.getType() == BuildType.dev || kDebugMode) {
     return;
   }
 

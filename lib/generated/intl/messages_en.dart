@@ -53,8 +53,17 @@ class MessageLookup extends MessageLookupByLibrary {
         "cropScreenDesc": MessageLookupByLibrary.simpleMessage(
             "Crop the photo\nin a 1:1 ratio!"),
         "cropScreenTitle": MessageLookupByLibrary.simpleMessage("Crop"),
+        "deleteHairButton": MessageLookupByLibrary.simpleMessage("BALD"),
         "editorAIImageButton":
             MessageLookupByLibrary.simpleMessage("Generate Hair with AI"),
+        "editorDialogFirst": MessageLookupByLibrary.simpleMessage(
+            "You can remove existing hair\nthrough the button\non the left."),
+        "editorDialogSecond": MessageLookupByLibrary.simpleMessage(
+            "The cleaner the background,\nthe more neatly it will be removed."),
+        "editorDialogThird": MessageLookupByLibrary.simpleMessage(
+            "Hair coming down below the eyes\nmay not be erased."),
+        "editorScreenBaldLoading": MessageLookupByLibrary.simpleMessage(
+            "A bald head is being created.\nYou cannot leave the page\nwhile it is being created."),
         "editorScreenFirstLoading": MessageLookupByLibrary.simpleMessage(
             "Image loading may take about 15 seconds\nright after installing the app!"),
         "editorScreenLastLoading": MessageLookupByLibrary.simpleMessage(
@@ -64,7 +73,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "editorSelectScreenFooterTitle":
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton": MessageLookupByLibrary.simpleMessage(
-            "Upcoming update\non November"),
+            "Upcoming update\non December"),
         "errorMsg":
             MessageLookupByLibrary.simpleMessage("an error has occurred"),
         "errorMsgCamera": MessageLookupByLibrary.simpleMessage(
@@ -73,6 +82,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "An error occurred while selecting cheek"),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "An issue occurred\nwhile fetching the editor image"),
+        "errorMsgFace":
+            MessageLookupByLibrary.simpleMessage("Face recognition failed."),
         "errorMsgImageCrop": MessageLookupByLibrary.simpleMessage(
             "An error occurred during image cropping."),
         "errorMsgImageLoading":
@@ -127,9 +138,22 @@ class MessageLookup extends MessageLookupByLibrary {
         "latestUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("New Version Available"),
         "lengthCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
-            "Do I look good with short hair or long hair? Check out HairBe\'s AI styling!"),
+            "Try a new style through the various Korean women\'s hair styles offered by HairBe!"),
         "lengthCreateButtonTitle":
-            MessageLookupByLibrary.simpleMessage("AI Hair Length Slider"),
+            MessageLookupByLibrary.simpleMessage("AI Women\'s hair Generator"),
+        "manCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
+            "Try a new style through the various Korean men\'s hair styles offered by HairBe!"),
+        "manCreateButtonTitle":
+            MessageLookupByLibrary.simpleMessage("AI Men\'s hair Generator"),
+        "manTypeDandy": MessageLookupByLibrary.simpleMessage("Dandy"),
+        "manTypeDrop": MessageLookupByLibrary.simpleMessage("Drop"),
+        "manTypeFormad": MessageLookupByLibrary.simpleMessage("Pomade"),
+        "manTypeGuile": MessageLookupByLibrary.simpleMessage("Guile"),
+        "manTypeLeaf": MessageLookupByLibrary.simpleMessage("Leaf"),
+        "manTypeLong": MessageLookupByLibrary.simpleMessage("Long"),
+        "manTypeOther": MessageLookupByLibrary.simpleMessage("Others"),
+        "manTypeSwallowPerm":
+            MessageLookupByLibrary.simpleMessage("Swallow-Perm"),
         "marketingAgreementTitle": MessageLookupByLibrary.simpleMessage(
             "[Optional] Marketing Push Notification"),
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(

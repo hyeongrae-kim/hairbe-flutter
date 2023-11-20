@@ -35,8 +35,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await pref.reload();
 
   String? type = data['type'];
+  String? key = data['key'];
   String? title = message.notification?.title;
   if (type == 'editor') {
+    if(key=='Bald_msg'){
+      return;
+    }
     String? imgUrl = data['img_url'];
     if (title != null) {
       return;
@@ -87,9 +91,18 @@ void initializeNotification() async {
       ),
     );
 
-    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-    AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-    int androidVersion = int.parse(androidInfo.version.release);
+    final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+    final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+    String releaseVersion = androidInfo.version.release;
+    final int dotIndex = releaseVersion.indexOf('.');
+    int androidVersion = 13;
+
+    if(dotIndex==-1){
+      androidVersion = int.parse(releaseVersion);
+    } else {
+      androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
+    }
+
     if (androidVersion >= 13) {
       /// 안드로이드 버전이 13 이상일 경우 알림 허가를 받아야함.
       NotificationSettings settings = await messaging.requestPermission(

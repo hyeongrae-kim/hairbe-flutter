@@ -13,11 +13,13 @@ import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
+import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/repository/hair_editor_repository.dart';
 import 'package:hairbe_front/haireditor/repository/hair_editor_s3_repository.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -35,13 +37,13 @@ final hairEditorProvider = StateNotifierProvider((ref) {
   final repository = ref.watch(hairEditorRepositoryProvider);
   final s3Repository = ref.watch(hairEditorS3RepositoryProvider);
   final imageEditorValues = ref.watch(imageEditProvider);
-  // final hairEditorRequestFiles = ref.watch(hairEditorRequestFilesProvider);
-  // final hairEditorId = ref.watch(hairEditorIdProvider);
+  final gender = ref.watch(hairEditorGenderProvider);
   final dio = ref.watch(dioProvider);
   final notifier = HairEditorStateNotifier(
     repository: repository,
     s3Repository: s3Repository,
     imageEditorValues: imageEditorValues,
+    gender: gender,
     dio: dio,
     ref: ref,
   );
@@ -53,6 +55,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   final HairEditorRepository repository;
   final HairEditorS3Repository s3Repository;
   final ImageEditModel? imageEditorValues;
+  final Gender gender;
   final Dio dio;
   final Ref ref;
 
@@ -60,6 +63,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     required this.repository,
     required this.s3Repository,
     required this.imageEditorValues,
+    required this.gender,
     required this.dio,
     required this.ref,
   }) : super(ModelLoading());
@@ -98,18 +102,6 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     }
     // print('이미지 디코딩: ${stopwatch.elapsed}');
 
-    // /// Bang Image Rotate
-    // double degree = bangImgAngle * (180 / pi);
-    // img.Image bangRotateImageMemory = img.copyRotate(bangImageMemory, angle: degree);
-    //
-    // /// image를 rotate를 하고 나면 width, height에 오차가 발생함. 이를 해결하기 위해 만듬.
-    // double ratio = userImageMemory.width / imgViewSize;
-    // double bangRotateImagePosX = bangImgWidth - bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth);
-    // double bangRotateImagePosY = bangImgHeight - bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight);
-    // double bangRotateImageWidth = (bangRotateImageMemory.width * (bangImgWidth / bangImgOriginWidth) - 4) * ratio;
-    // double bangRotateImageHeight = (bangRotateImageMemory.height * (bangImgHeight / bangImgOriginHeight) - 4) * ratio;
-
-
     (originalImgRawData, cannyImgRawData, maskImgRawData) = convertAiImages(
       bangImageMemory: bangImageMemory,
       userImageMemory: userImageMemory,
@@ -134,7 +126,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   }
 
   Future<void> processImage() async {
-    const String errorMsg = '이미지 처리 중\n에러가 발생했습니다.';
+    final String errorMsg = Intl.message('errorMsgImageProcess');
     try {
       state = ModelLoading();
       if (imageEditorValues == null) {
@@ -149,8 +141,8 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       final completer = Completer<void>();
 
       /// 생성할 이미지 저장 파일 세팅
-      final tempDir = await getTemporaryDirectory();
-      String imgPath = '${tempDir.path}/EditorImages';
+      final tempDir = await ref.read(tempDirProvider);
+      String imgPath = '${tempDir.path}/$EDITOR_IMAGE_DIR_NAME';
       String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
       String id = const Uuid().v4();
       String imgName = '${id}_$now';
@@ -158,11 +150,13 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       String cannyImgPath = '$imgPath/${imgName}_cannyImg.png';
       String maskImgPath = '$imgPath/${imgName}_maskImg.png';
 
-      ref.read(hairEditorRequestFilesProvider.notifier).update((state) => HairEditorRequestFilesModel(
-            originalImg: File(originImgPath),
-            cannyImg: File(cannyImgPath),
-            maskImg: File(maskImgPath),
-          ));
+      ref.read(hairEditorRequestFilesProvider.notifier).update(
+            (state) => HairEditorRequestFilesModel(
+              originalImg: File(originImgPath),
+              cannyImg: File(cannyImgPath),
+              maskImg: File(maskImgPath),
+            ),
+          );
 
       ref.read(hairEditorIdProvider.notifier).update((state) => imgName);
 
@@ -190,9 +184,9 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       Isolate? isolate;
       receivePort.listen((message) async {
         if (message == true) {
-          final Stopwatch stopwatch = Stopwatch()..start();
+          // final Stopwatch stopwatch = Stopwatch()..start();
           // print('대기열 받기 시작 ${stopwatch.elapsed}');
-          await getEditorWaitingRank(
+          await getBangEditorWaitingRank(
             id: id,
             imgPath: imgPath,
             originalImg: File(originImgPath),
@@ -232,7 +226,99 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     }
   }
 
-  Future<void> getEditorWaitingRank({
+  Future<int?> requestBaldHair() async {
+    final String errorMsg = Intl.message('errorMsgImageProcess');
+    try {
+      // state = ModelLoading();
+
+      final tempDir = await ref.read(tempDirProvider);
+      final String? userImagePath = ref.read(cropImageFilePathProvider);
+      if(userImagePath==null){
+        // state = ModelError(message: errorMsg);
+        return null;
+      }
+      String imgPath = '${tempDir.path}/EditorBaldImages';
+      Uint8List? cropImgRawData = File(userImagePath).readAsBytesSync();
+
+      // cropImgRawData = await ImageResize.resizeImage(cropImgRawData, 512, 512);
+
+      if (!Directory(imgPath).existsSync()) {
+        await Directory(imgPath).create();
+      }
+      final String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
+      final String id = const Uuid().v4();
+      final String imgName = '${id}_$now';
+      final String baldImgPath = '$imgPath/${imgName}_baldImgBefore.png';
+      await File(baldImgPath).writeAsBytes(cropImgRawData);
+
+      final resp = await repository.getSingleImgUploadAuthorization(imgName: id, part: BALD_EDITOR);
+      if (resp.data == null || resp.error != null) {
+        // state = ModelError(message: errorMsg);
+        return null;
+      }
+
+      final String uploadUrl = resp.data!.presignedUrl;
+      final int? code = await uploadImageToS3(uploadUrl, File(baldImgPath));
+
+      if (code == null || code != 200) {
+        // state = ModelError(message: errorMsg);
+        return null;
+      }
+      int? rank = await getEditorWaitRank(id: id, isBald: true);
+      return rank;
+    } catch (e) {
+      // state = ModelError(message: errorMsg);
+      return null;
+    }
+  }
+
+  Future<int?> getEditorWaitRank({
+    required String id,
+    bool? isBald,
+  }) async {
+    final String errorMsg = Intl.message('errorMsgImageProcess');
+    try {
+      final String? partsType = ref.read(hairEditorPartTypeProvider);
+      SharedPreferences pref = await ref.read(prefProvider);
+      await pref.reload();
+      String? userName = pref.getString(USER_NAME_KEY);
+      String? token = await FirebaseMessaging.instance.getToken();
+      if (userName == null || token == null || partsType == null) {
+        // state = ModelError(message: errorMsg);
+        return null;
+      }
+
+      HairEditorRequestModel hairEditorRequest = HairEditorRequestModel(
+        imgName: id,
+        userName: userName,
+        token: token,
+        gender: gender.name.toUpperCase(),
+      );
+      Model<int?> resp;
+      if (isBald == true) {
+        resp = await repository.requestBaldImgGeneration(hairEditorRequest: hairEditorRequest);
+      } else if (partsType == BANG_EDITOR) {
+        resp = await repository.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
+      } else {
+        // state = ModelError(message: errorMsg);
+        return null;
+      }
+
+      if (!resp.success || resp.data == null) {
+        // state = ModelError(message: errorMsg);
+        return null;
+      } else {
+        ref.read(hairEditorWaitRankProvider.notifier).update((state) => resp.data!);
+        state = resp;
+        return resp.data;
+      }
+    } catch (e) {
+      // state = ModelError(message: errorMsg);
+      return null;
+    }
+  }
+
+  Future<void> getBangEditorWaitingRank({
     required String id,
     required String imgPath,
     required File originalImg,
@@ -242,13 +328,19 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     const String errorMsg = '이미지 생성에 실패했습니다.';
     try {
       final SharedPreferences pref = await ref.read(prefProvider);
+      final String? parts = ref.read(hairEditorPartTypeProvider);
       await pref.reload();
       await pref.setString(EDITOR_IMAGE_NAME_KEY, id);
-      await pref.setString(EDITOR_PART_KEY, 'BANG');
       await pref.setBool(EDITOR_UPDATE_KEY, false);
 
+      if (parts == null) {
+        state = ModelError(message: errorMsg);
+        return;
+      }
+      await pref.setString(EDITOR_PART_KEY, parts);
+
       /// s3 upload url 주소 불러오기
-      final resp = await repository.getImgUploadAuthorization(imgName: id, part: 'BANG');
+      final resp = await repository.getImgUploadAuthorization(imgName: id, part: parts);
       if (resp.data == null || resp.error != null) {
         state = ModelError(message: errorMsg);
         return;
@@ -273,7 +365,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
 
       /// s3에 image 업로드
       final List<int?> uploadResultCodes = await Future.wait([
-        uploadImageToS3(originUrl, originalImg),
+        uploadImageToS3(originUrl, parts==MEN_EDITOR ? cannyImg : originalImg),
         uploadImageToS3(cannyUrl, cannyImg),
         uploadImageToS3(maskUrl, maskImg),
       ]);
@@ -296,15 +388,31 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         imgName: id,
         userName: userName,
         token: token,
+        gender: gender.name.toUpperCase(),
       );
-      final hairEditorResp = await repository.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
-      if (!hairEditorResp.success || hairEditorResp.data == null) {
+
+      Model<int?> rankResp;
+      if (parts == BANG_EDITOR) {
+        final hairEditorResp = await repository.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
+        if (!hairEditorResp.success || hairEditorResp.data == null) {
+          state = ModelError(message: errorMsg);
+          return;
+        }
+        rankResp = hairEditorResp;
+      } else if (parts == MEN_EDITOR) {
+        final hairEditorResp = await repository.requestFullHairImgGeneration(hairEditorRequest: hairEditorRequest);
+        if (!hairEditorResp.success || hairEditorResp.data == null) {
+          state = ModelError(message: errorMsg);
+          return;
+        }
+        rankResp = hairEditorResp;
+      } else {
+        /// parts error
         state = ModelError(message: errorMsg);
         return;
-      } else {
-        ref.read(hairEditorWaitRankProvider.notifier).update((state) => hairEditorResp.data!);
-        state = hairEditorResp;
       }
+      ref.read(hairEditorWaitRankProvider.notifier).update((state) => rankResp.data!);
+      state = rankResp;
     } catch (e) {
       state = ModelError(message: errorMsg);
     }

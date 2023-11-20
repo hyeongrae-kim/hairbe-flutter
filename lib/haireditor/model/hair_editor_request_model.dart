@@ -7,11 +7,13 @@ class HairEditorRequestModel {
   final String imgName;
   final String userName;
   final String token;
+  final String gender;
 
   const HairEditorRequestModel({
     required this.imgName,
     required this.userName,
     required this.token,
+    required this.gender,
   });
 
   factory HairEditorRequestModel.fromJson(Map<String, dynamic> json)

@@ -228,6 +228,8 @@ class _EditorNavigateButtonState extends State<EditorNavigateButton> with Ticker
   final List<String> _imagePaths = [
     'asset/img/home_editor1-1.png',
     'asset/img/home_editor1-2.png',
+    'asset/img/man_editor4-1.png',
+    'asset/img/man_editor4-2.png',
     'asset/img/home_editor2-1.png',
     'asset/img/home_editor2-2.png',
   ];

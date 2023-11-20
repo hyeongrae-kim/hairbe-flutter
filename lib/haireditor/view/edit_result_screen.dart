@@ -254,7 +254,7 @@ class _CustomLoadingIndicatorState extends ConsumerState<_CustomLoadingIndicator
       return;
     }
 
-    final int time = 4 + 4 * waitRank;
+    final int time = (waitRank+1)*EDITOR_TIME;
     final intervalTime = time * 1000 / 100;
 
     if (percentage != 100) {
@@ -306,25 +306,30 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   void checkFCMErrorState() async {
     /// 완료받아서 들어올 시 검사안함
     SharedPreferences? pref = await ref.read(prefProvider);
-    int? seconds = ref.read(hairEditorWaitRankProvider);
-    if (pref == null || seconds == null) {
+    int? waitRank = ref.read(hairEditorWaitRankProvider);
+    if (pref == null || waitRank == null) {
       return;
     }
 
-    await Future.delayed(Duration(seconds: (seconds + 1) * 4 * 2)).then((value) async {
-      await pref.reload();
-      bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
-
-      if (updated == null || updated == true) {
-        return;
-      } else {
-        await checkEditorState(ref);
+    await Future.delayed(Duration(seconds: (waitRank + 1) * EDITOR_TIME * 2)).then((value) async {
+      if(mounted){
         await pref.reload();
-        bool? updated = pref.getBool('image_updated');
-        if (updated == false) {
-          editorPrefsClear();
-          if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
+        bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
+
+        if (updated == null || updated == true) {
+          return;
+        } else {
+          await checkEditorState(ref);
+          await pref.reload();
+          bool? updated = pref.getBool('image_updated');
+          if (updated == false) {
+            editorPrefsClear();
+            if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
+            // ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
+          }
         }
+      } else {
+        return;
       }
     });
   }

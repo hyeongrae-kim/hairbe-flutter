@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
@@ -11,6 +10,7 @@ import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/common/view/album_screen.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -18,11 +18,15 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../common/component/custom_text_button.dart';
 import '../../common/const/colors.dart';
+import '../component/editor_dialog.dart';
 import '../component/image_generating_dialog.dart';
 import '../utills/check_editor_state.dart';
 
 class EditorSelectScreen extends ConsumerStatefulWidget {
+  static String get routeName => '/editor';
+
   const EditorSelectScreen({Key? key}) : super(key: key);
 
   @override
@@ -55,6 +59,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
   @override
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
+    final double screenH = MediaQuery.of(context).size.height;
     final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
     final String? tempDirPath = ref.watch(tempDirPathProvider);
     final String? appDirPath = ref.watch(appDirPathProvider);
@@ -77,7 +82,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                       final SharedPreferences pref = await ref.read(prefProvider);
                       logButtonClick('CheckResultImageButton');
                       if (tempDirPath == null || appDirPath == null) {
-                        if(context.mounted) showErrorDialog(context, Intl.message('storageRightsDesc'));
+                        if (context.mounted) showErrorDialog(context, Intl.message('storageRightsDesc'));
                       } else {
                         String? imgName = pref.getString(EDITOR_IMAGE_NAME_KEY);
                         bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
@@ -112,7 +117,9 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                       showImageGeneratingDialog(context);
                       return;
                     }
-                    selectCameraPhoto(context, screenW);
+                    ref.read(hairEditorPartTypeProvider.notifier).update((state) => BANG_EDITOR);
+                    checkAlbumPermission(screenH);
+                    // selectCameraPhoto(context, screenW);
                   }
                 }
               },
@@ -121,6 +128,31 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                 afterImgUrl: 'asset/img/home_editor1-2.png',
                 title: Intl.message('bangCreateButtonTitle'),
                 description: Intl.message('bangCreateButtonDesc'),
+              ),
+            ),
+            const SizedBox(height: 24.0),
+            GestureDetector(
+              onTap: () async {
+                logButtonClick('MenEditorButton');
+                if (tempDirPath == null || appDirPath == null) {
+                  showErrorDialog(context, Intl.message('storageRightsDesc'));
+                } else {
+                  if (context.mounted) {
+                    if (hairEditorState == HairEditorState.loading) {
+                      showImageGeneratingDialog(context);
+                      return;
+                    }
+                    ref.read(hairEditorPartTypeProvider.notifier).update((state) => MEN_EDITOR);
+                    ref.read(hairEditorGenderProvider.notifier).update((state) => Gender.man);
+                    checkAlbumPermission(screenH);
+                  }
+                }
+              },
+              child: EditorAnimationCard(
+                beforeImgUrl: 'asset/img/man_editor4-1.png',
+                afterImgUrl: 'asset/img/man_editor4-2.png',
+                title: Intl.message('manCreateButtonTitle'),
+                description: Intl.message('manCreateButtonDesc'),
               ),
             ),
             const SizedBox(height: 24.0),
@@ -161,6 +193,83 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
         ),
       ),
     );
+  }
+
+  void checkAlbumPermission(double screenH) async {
+    /// Android 13 이하에서는 권한 확인이 필요 없음. Android version check
+    if (Platform.isAndroid) {
+      final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+      final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      String releaseVersion = androidInfo.version.release;
+      final int dotIndex = releaseVersion.indexOf('.');
+      int androidVersion = 13;
+
+      if (dotIndex == -1) {
+        androidVersion = int.parse(releaseVersion);
+      } else {
+        androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
+      }
+      if (androidVersion < 13) {
+        routeAlbumScreen(screenH);
+        return;
+      }
+    }
+
+    var checkStatus = await Permission.photos.status;
+    final String? editorType = ref.read(hairEditorPartTypeProvider);
+    if (checkStatus.isDenied) {
+      await [Permission.photos].request();
+      bool isPhotoAccepted = await Permission.photos.isGranted;
+      if (!isPhotoAccepted) {
+        if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+        return;
+      }
+    } else if (checkStatus.isPermanentlyDenied) {
+      if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+      return;
+    }
+    if(editorType==BANG_EDITOR){
+      if(context.mounted) context.push(AlbumScreen.routeName);
+    } else if(editorType==MEN_EDITOR){
+      routeAlbumScreen(screenH);
+    }
+  }
+
+  void routeAlbumScreen(double screenH) async {
+    SharedPreferences pref = await ref.read(prefProvider);
+    await pref.reload();
+
+    final String? date = pref.getString(EDITOR_DIALOG_DATE_KEY);
+    final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
+
+    final tmpHeight = screenH * 0.55;
+    final dialogHeight = GUIDE_DIALOG_MAX_HEIGHT < tmpHeight ? GUIDE_DIALOG_MAX_HEIGHT : tmpHeight;
+
+    if (date == null) {
+      if (context.mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return EditorGuideDialog(height: dialogHeight, language: language);
+          },
+        );
+      }
+    } else {
+      DateTime now = DateTime.now();
+      DateTime saved = DateTime.parse(date);
+      if (now.difference(saved).inDays > 7 && context.mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return EditorGuideDialog(height: dialogHeight, language: language);
+          },
+        );
+      } else {
+        context.push(AlbumScreen.routeName);
+      }
+    }
   }
 
   void selectCameraPhoto(BuildContext context, double screenW) {
@@ -212,11 +321,19 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                   /// 앨범접근권한 확인
                   logButtonClick('EditorScreenPhotoButton');
 
-                  /// Android 13 이하에서는 권한 확인이 필요 없음.
+                  /// Android 13 이하에서는 권한 확인이 필요 없음. Android version check
                   if (Platform.isAndroid) {
-                    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-                    AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-                    int androidVersion = int.parse(androidInfo.version.release);
+                    final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+                    final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+                    String releaseVersion = androidInfo.version.release;
+                    final int dotIndex = releaseVersion.indexOf('.');
+                    int androidVersion = 13;
+
+                    if (dotIndex == -1) {
+                      androidVersion = int.parse(releaseVersion);
+                    } else {
+                      androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
+                    }
                     if (androidVersion < 13) {
                       moveCropPage(picker);
                       return;

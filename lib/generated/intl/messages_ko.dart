@@ -51,8 +51,17 @@ class MessageLookup extends MessageLookupByLibrary {
         "cropScreenDesc":
             MessageLookupByLibrary.simpleMessage("1:1 비율로\n사진을 잘라주세요!"),
         "cropScreenTitle": MessageLookupByLibrary.simpleMessage("자르기"),
+        "deleteHairButton": MessageLookupByLibrary.simpleMessage("헤어 제거"),
         "editorAIImageButton":
             MessageLookupByLibrary.simpleMessage("AI로 헤어 생성하기"),
+        "editorDialogFirst": MessageLookupByLibrary.simpleMessage(
+            "좌측의 버튼을 통해\n기존 헤어를 제거할 수 있어요."),
+        "editorDialogSecond":
+            MessageLookupByLibrary.simpleMessage("배경이 단순할수록\n깔끔히 제거돼요."),
+        "editorDialogThird": MessageLookupByLibrary.simpleMessage(
+            "눈 밑으로 내려오는 머리는\n지워지지 않을 수 있어요."),
+        "editorScreenBaldLoading": MessageLookupByLibrary.simpleMessage(
+            "기존 헤어를 제거중이에요.\n생성 중에는 페이지를 나갈 수 없어요."),
         "editorScreenFirstLoading": MessageLookupByLibrary.simpleMessage(
             "앱 설치 직후 이미지 로딩은\n15초 가량 걸릴 수 있어요!"),
         "editorScreenLastLoading":
@@ -62,7 +71,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "editorSelectScreenFooterTitle":
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
-            MessageLookupByLibrary.simpleMessage("11월 중 오픈"),
+            MessageLookupByLibrary.simpleMessage("12월 중 오픈"),
         "errorMsg": MessageLookupByLibrary.simpleMessage("에러가 발생하였습니다."),
         "errorMsgCamera":
             MessageLookupByLibrary.simpleMessage("촬영 가능한 카메라가\n존재하지 않습니다."),
@@ -70,6 +79,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("광대 선택과정에서\n문제가 생겼습니다."),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "에디터 이미지를 가져오던 중\n문제가 발생하였습니다."),
+        "errorMsgFace":
+            MessageLookupByLibrary.simpleMessage("얼굴을 인식에 실패하였습니다."),
         "errorMsgImageCrop":
             MessageLookupByLibrary.simpleMessage("이미지 자르기를 실패하였습니다."),
         "errorMsgImageLoading":
@@ -91,7 +102,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "errorMsgServerDefault":
             MessageLookupByLibrary.simpleMessage("서버에 문제가 발생했습니다."),
         "errorMsgStorage":
-            MessageLookupByLibrary.simpleMessage("저장 공간에 문제가 발생했습니다."),
+            MessageLookupByLibrary.simpleMessage("저장 공간접근에 문제가 발생했습니다."),
         "errorMsgTakePhoto":
             MessageLookupByLibrary.simpleMessage("카메라 촬영중에 오류가 발생했습니다."),
         "errorMsgUser":
@@ -120,9 +131,21 @@ class MessageLookup extends MessageLookupByLibrary {
         "latestUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("새로운 버전 출시"),
         "lengthCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
-            "나는 단발이 어을릴까, 장발이 어울릴까? 헤어비의 AI 스타일링을 통해 확인하세요!"),
+            "헤어비에서 제공하는 다양한 여자 헤어 스타일들을 통해, 스타일 변화를 시도해보세요!"),
         "lengthCreateButtonTitle":
-            MessageLookupByLibrary.simpleMessage("AI 기장 조절하기"),
+            MessageLookupByLibrary.simpleMessage("AI 여자머리 생성하기"),
+        "manCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
+            "헤어비에서 제공하는 다양한 맨즈헤어 스타일들을 통해, 스타일 변화를 시도해보세요!"),
+        "manCreateButtonTitle":
+            MessageLookupByLibrary.simpleMessage("AI 남자머리 생성하기"),
+        "manTypeDandy": MessageLookupByLibrary.simpleMessage("댄디컷"),
+        "manTypeDrop": MessageLookupByLibrary.simpleMessage("드롭컷"),
+        "manTypeFormad": MessageLookupByLibrary.simpleMessage("포마드컷"),
+        "manTypeGuile": MessageLookupByLibrary.simpleMessage("가일컷"),
+        "manTypeLeaf": MessageLookupByLibrary.simpleMessage("리프컷"),
+        "manTypeLong": MessageLookupByLibrary.simpleMessage("장발"),
+        "manTypeOther": MessageLookupByLibrary.simpleMessage("기타"),
+        "manTypeSwallowPerm": MessageLookupByLibrary.simpleMessage("스왈로우펌"),
         "marketingAgreementTitle":
             MessageLookupByLibrary.simpleMessage("[선택] 마케팅 푸시알림 동의"),
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(

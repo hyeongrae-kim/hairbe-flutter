@@ -44,23 +44,28 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   // 1 -> front camera, 0 -> rear camera
   int currentCameraIndex = 1;
 
+  Future<void> disposeCamera() async {
+    if (controller != null) {
+      await controller!.dispose();
+    }
+  }
+
   @override
   void initState() {
     /// GA log screen
     logScreenView('CameraScreen');
 
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     initCamera();
 
     /// initState중에 dialog를 실행하면, widget이 전부 render되지않았는데 실행되어 에러를 일으킬 수 있음.
     /// 이를 막기위해 render 끝나자마자 호출하도록 설정.
     if (widget.type == CAMERA_TYPE_REPORT) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        SharedPreferences? pref = await ref.read(prefProvider);
-        if(pref==null){
-          return;
-        }
+        SharedPreferences pref = await ref.read(prefProvider);
         await pref.reload();
+
         final String? date = pref.getString(CAMERA_DIALOG_DATE_KEY);
         final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
 
@@ -79,10 +84,30 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
 
   @override
   void dispose() {
-    if (controller != null) {
-      controller!.dispose();
-    }
+    disposeCamera();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final CameraController? cameraController = controller;
+
+    // App state changed before we got the chance to initialize.
+    if (cameraController == null || !cameraController.value.isInitialized) {
+      return;
+    }
+
+    /// app background 작동 시 카메라 dispose
+    if (state == AppLifecycleState.inactive) {
+      setState(() {
+        loading = true;
+      });
+      disposeCamera();
+    } else if (state == AppLifecycleState.resumed) {
+      initCamera();
+    }
+    super.didChangeAppLifecycleState(state);
   }
 
   Future initCamera() async {
@@ -137,14 +162,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
         controller = CameraController(
           cameras![0],
           ResolutionPreset.high,
-          imageFormatGroup: ImageFormatGroup.jpeg,
+          imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.yuv420,
           enableAudio: false,
         );
       } else {
         controller = CameraController(
           cameras![currentCameraIndex],
           ResolutionPreset.high,
-          imageFormatGroup: ImageFormatGroup.jpeg,
+          imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.yuv420,
           enableAudio: false,
         );
       }
@@ -154,10 +179,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
             loading = false;
           });
         }
+      }).catchError((Object e) {
+        setState(() {
+          _errorState = Intl.message('errorMsgCamera');
+        });
       });
     } on CameraException catch (e) {
       setState(() {
-        _errorState = e.code;
+        _errorState = Intl.message('errorMsgCamera');
       });
     }
   }
@@ -209,12 +238,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   }) {
     if (photo != null) {
       return Positioned(
-          top: 0,
-          child: Image.file(
-            photo!,
-            width: screenW,
-            fit: BoxFit.fitWidth,
-          ));
+        top: 0,
+        child: Image.file(
+          photo!,
+          width: screenW,
+          fit: BoxFit.fitWidth,
+        ),
+      );
     }
     return Stack(
       children: [
@@ -293,7 +323,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                 loading = true;
               });
 
-              if(widget.type==CAMERA_TYPE_REPORT) {
+              if (widget.type == CAMERA_TYPE_REPORT) {
                 final bool randBool = math.Random().nextBool();
                 Chin randChin = Chin.SQUARE;
                 if (randBool) {
@@ -393,10 +423,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
             onTap: () async {
               if (widget.type == CAMERA_TYPE_REPORT) {
                 if (cropping) return;
-                String? tempDirPath = ref.read(tempDirPathProvider);
+                final tempDir = await ref.read(tempDirProvider);
+                String tempDirPath = tempDir.path;
+
                 Uint8List imageBytes = await photo!.readAsBytes();
                 img.Image? image = img.decodeImage(imageBytes);
-                if (tempDirPath == null || image == null) {
+                if (image == null) {
                   return;
                 }
                 setState(() {
@@ -443,17 +475,17 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                   setState(() {
                     cropping = false;
                   });
-                  if (context.mounted) context.push('/cheekbone');
+                  if (context.mounted) context.pushReplacement('/cheekbone');
                 } catch (e) {
                   setState(() {
                     cropping = false;
                   });
                   if (context.mounted) {
-                    context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgImageProcess')}).toString());
+                    context.pushReplacement(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgImageProcess')}).toString());
                   }
                 }
               } else {
-                context.push(Uri(path: '/image_crop', queryParameters: {'image_path': photo!.path}).toString());
+                context.pushReplacement(Uri(path: '/image_crop', queryParameters: {'image_path': photo!.path}).toString());
               }
             },
             child: Text(

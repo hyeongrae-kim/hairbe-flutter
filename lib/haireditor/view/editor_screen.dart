@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -16,9 +17,10 @@ import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
+import 'package:hairbe_front/haireditor/model/hair_editor_parts_list_model.dart';
 import 'package:hairbe_front/haireditor/model/image_edit_model.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_bald_state_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
@@ -28,7 +30,7 @@ import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 
 import '../../common/const/default_values.dart';
-import '../../env/Env.dart';
+import '../component/delete_hair_button.dart';
 import '../provider/hair_editor_state_provider.dart';
 import '../provider/image_process_text_provider.dart';
 
@@ -41,41 +43,42 @@ import '../provider/image_process_text_provider.dart';
 // var bottomRightPosY = radius*sin(bangImgAngle+initialAngle+pi) + bangImgCenter.dy+space;
 // var bottomRightPosX = radius*cos(bangImgAngle+initialAngle+pi) + bangImgCenter.dx+space;
 
-class BangEditScreen extends ConsumerStatefulWidget {
-  const BangEditScreen({
+class EditorScreen extends ConsumerStatefulWidget {
+  static String get routeName => '/hair_editor';
+
+  const EditorScreen({
     Key? key,
   }) : super(key: key);
 
   @override
-  ConsumerState<BangEditScreen> createState() => _BangEditScreenState();
+  ConsumerState<EditorScreen> createState() => _EditorScreenState();
 }
 
-class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProviderStateMixin {
+class _EditorScreenState extends ConsumerState<EditorScreen> with TickerProviderStateMixin {
   List<List<img.Point>>? eyes;
-  final List<String> bangType = ['ALL', Intl.message('bangTypeFull'), Intl.message('bangTypeSeeThrough'), Intl.message('bangTypeSide')];
 
-  /// Bang Image Edit 조작 변수
-  Offset bangImgPosition = Offset.zero;
-  late double bangImgOriginWidth;
-  late double bangImgOriginHeight;
-  late double bangImgWidth;
-  late double bangImgHeight;
-  late double bangImgRatio;
-  Offset bangImgCenter = Offset.zero;
-  late Offset bangImgPastOffset;
-  double bangImgAngle = 0;
+  /// Parts Image Edit 조작 변수
+  Offset partsImgPosition = Offset.zero;
+  late double partsImgOriginWidth;
+  late double partsImgOriginHeight;
+  late double partsImgWidth;
+  late double partsImgHeight;
+  late double partsImgRatio;
+  Offset partsImgCenter = Offset.zero;
+  late Offset partsImgPastOffset;
+  double partsImgAngle = 0;
 
   /// 선택된 img file path
-  String? bangImgPath;
+  String? partsImgPath;
 
-  /// 선택중인 bang type idx
+  /// 선택중인 parts type idx
   int selectTypeIdx = 0;
 
-  /// 선택중인 bang img idx
+  /// 선택중인 parts img idx
   int selectImgIdx = -1;
 
-  /// bang img를 선택해서 size, rotate를 편집중인 상태
-  bool toggleBangImg = false;
+  /// parts img를 선택해서 size, rotate를 편집중인 상태
+  bool togglePartsImg = false;
 
   /// 로딩중
   bool isLoading = false;
@@ -83,11 +86,57 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
   /// 로딩 로그 남겼는지 체크
   bool logging = false;
 
+  Timer? _timer;
+  int percentage = 0;
+
   /// 사진의 눈 위치를 찍어서 좌표 저장
-  setEyes(Uint8List cropImgRawData) async {
+  void setEyes(Uint8List cropImgRawData) async {
     final tmp = await getEyePoints(cropImgRawData);
     setState(() {
       eyes = tmp;
+    });
+  }
+
+  void showErrorDialogWhenBuildEnd(String errorMsg) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+      showErrorDialog(context, errorMsg);
+    });
+  }
+
+  void setBaldTimer() {
+    final int time = ref.read(hairEditorBaldRankProvider)! * EDITOR_TIME;
+    final intervalTime = time * 1000 / 100;
+    _timer = Timer.periodic(
+      Duration(milliseconds: intervalTime.toInt()),
+      (timer) {
+        setState(() {
+          if (ref.read(hairEditorBaldRankProvider) == null) {
+            timer.cancel();
+            percentage = 0;
+          } else if (percentage != 99) {
+            percentage += 1;
+          }
+        });
+      },
+    );
+  }
+
+  void setBaldFcmTimer() async {
+    final int time = ref.read(hairEditorBaldRankProvider)! * EDITOR_TIME;
+    await Future.delayed(Duration(seconds: time * 2)).then((value) {
+      if (mounted) {
+        final String state = ref.read(hairEditorBaldStateProvider);
+        if (state == BALD_STATE_INIT || !baldStates.contains(state)) {
+          return;
+        }
+        ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+        ref.read(hairEditorBaldViewProvider.notifier).update((state) => false);
+        ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
+        showErrorDialog(context, Intl.message('errorMsgImageServer'));
+      } else {
+        return;
+      }
     });
   }
 
@@ -95,80 +144,92 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
   void initState() {
     super.initState();
     logScreenView('HairEditorScreen');
-    ref.read(hairEditorPartsProvider.notifier).getHairParts('BANG');
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final cropImgRawData = ref.read(cropImageProvider);
-      if (cropImgRawData == null) {
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      String? imgPath = ref.read(cropImageFilePathProvider);
+      if (imgPath == null) {
         return;
       }
+      final cropImgRawData = File(imgPath).readAsBytesSync();
       setEyes(cropImgRawData);
     });
   }
 
   @override
+  void dispose() {
+    if (_timer != null) {
+      _timer?.cancel();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final String baldState = ref.watch(hairEditorBaldStateProvider);
+    final bool baldView = ref.watch(hairEditorBaldViewProvider);
+    final String? cropImgPath = ref.read(cropImageFilePathProvider);
     final parts = ref.watch(hairEditorPartsProvider);
-    final appDirPath = ref.watch(appDirPathProvider);
-    final cropImgRawData = ref.read(cropImageProvider);
+    final partsType = ref.watch(hairEditorPartTypeProvider);
 
     final screenW = MediaQuery.of(context).size.width;
     final screenH = MediaQuery.of(context).size.height;
     final topSpace = AppBar().preferredSize.height + MediaQuery.of(context).padding.top;
     const double horizontalPad = 16.0;
 
+    if (partsType == null || cropImgPath == null) {
+      return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
+    }
+    final File userImage = baldView ? File(baldState) : File(cropImgPath);
+
+    if (baldState == BALD_STATE_ERROR) {
+      showErrorDialogWhenBuildEnd(Intl.message('errorMsgImageServer'));
+    } else if (baldState == BALD_STATE_ERROR_FACE_RECOG) {
+      showErrorDialogWhenBuildEnd(Intl.message('errorMsgFace'));
+    }
+
     /// 특정 기기들에서 높이가 맞지않음. 이를 해결하기 위해 imgViewSize 재조정
     double imgViewSize = screenW;
-    final double bottomHeight = 264+MediaQuery.of(context).padding.bottom;
+    final double bottomHeight = 264 + MediaQuery.of(context).padding.bottom;
     if (bottomHeight > screenH - topSpace - screenW) {
       imgViewSize = screenH - topSpace - bottomHeight;
     }
 
     /// set Bang Type, Image keys for animation
     List<GlobalKey> typeGlobalKeys;
-    List<GlobalKey> bangsGlobalKeys;
-
-    /// Images Paths
-    List<String> thumbnailImgPaths = [];
-    List<String> partImgPaths = [];
-
-    if (appDirPath == null || cropImgRawData == null) {
-      return ErrorScreen(errorText: Intl.message('storageRightsDesc'));
-    }
-
+    List<GlobalKey> partsGlobalKeys;
+    List<HairEditorPartsImageModel> thumbnailPathList = [];
+    List<HairEditorPartsImageModel> partsPathList = [];
+    List<String> category = [];
     if (parts is ModelError) {
       return ErrorScreen(errorText: parts.message);
-    } else if(parts is Model<List<String>?>){
-      if (Env.instance.getType() == BuildType.prod && !logging) {
+    } else if (parts is Model<HairEditorPartsListModel>) {
+      if (!logging) {
         logScreenView('HairEditorLoadingCompleteScreen');
         setState(() {
           logging = true;
         });
       }
+      HairEditorPartsListModel hairEditorPartsList = parts.data!;
       typeGlobalKeys = List<GlobalKey>.generate(parts.data!.length, (index) => GlobalKey());
-      bangsGlobalKeys = List<GlobalKey>.generate(parts.data!.length, (index) => GlobalKey());
-
-      if(parts.data!=null){
-        for (final part in parts.data!){
-          final String name = part;
-          if (!name.contains('choppy')) {
-            /// choppy Bangs 제외
-            thumbnailImgPaths.add('$appDirPath/BANG/thumbnail/$name');
-            partImgPaths.add('$appDirPath/BANG/parts/$name');
-          }
-        }
-      } else{
-        return ErrorScreen(errorText: Intl.message('errorMsgServerDefault'));
+      partsGlobalKeys = List<GlobalKey>.generate(parts.data!.length, (index) => GlobalKey());
+      category = hairEditorPartsList.category;
+      if (selectTypeIdx == 0) {
+        thumbnailPathList = hairEditorPartsList.thumbnailPaths;
+        partsPathList = hairEditorPartsList.partsPaths;
+      } else {
+        thumbnailPathList = hairEditorPartsList.thumbnailPaths.where((e) => e.category == hairEditorPartsList.category[selectTypeIdx]).toList();
+        partsPathList = hairEditorPartsList.partsPaths.where((e) => e.category == hairEditorPartsList.category[selectTypeIdx]).toList();
       }
-    } else{
-      /// parts is ModelLoading
+    } else {
+      /// loading
       typeGlobalKeys = List<GlobalKey>.generate(8, (index) => GlobalKey());
-      bangsGlobalKeys = List<GlobalKey>.generate(8, (index) => GlobalKey());
+      partsGlobalKeys = List<GlobalKey>.generate(8, (index) => GlobalKey());
     }
 
     return WillPopScope(
       onWillPop: () async {
         // 이미지 처리 중 뒤로이동 방지
-        if (isLoading) {
+        if (isLoading || baldState == BALD_STATE_LOADING) {
           return false;
         } else {
           return true;
@@ -188,7 +249,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                   defaultAppBar(
                     context: context,
                   ),
-                  renderMainImage(imgViewSize, topSpace, cropImgRawData),
+                  renderMainImage(imgViewSize, topSpace, userImage, partsType, baldView),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: horizontalPad),
@@ -197,14 +258,29 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                         children: [
                           const SizedBox(height: 15.0),
 
-                          /// Bang Type Select 영역
+                          /// category
                           SizedBox(
                             height: 35.0,
                             child: ListView.separated(
                               shrinkWrap: true,
                               scrollDirection: Axis.horizontal,
-                              itemCount: bangType.length,
+                              itemCount: category.isEmpty ? 4 : category.length,
                               itemBuilder: (BuildContext context, int index) {
+                                if (category.isEmpty) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      color: MID_GREY,
+                                      borderRadius: BorderRadius.circular(24.0),
+                                    ),
+                                    child: const Text(
+                                      '',
+                                      style: TextStyle(
+                                        fontSize: 15.0,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  );
+                                }
                                 return GestureDetector(
                                   onTap: () {
                                     if (isLoading) {
@@ -213,7 +289,10 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                     Scrollable.ensureVisible(typeGlobalKeys[index].currentContext!,
                                         alignment: 0.5, duration: const Duration(milliseconds: 350));
                                     setState(() {
+                                      partsImgPath = null;
+                                      selectImgIdx = -1;
                                       selectTypeIdx = index;
+                                      togglePartsImg = false;
                                     });
                                   },
                                   child: Container(
@@ -226,7 +305,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 15.0),
                                         child: Text(
-                                          bangType[index],
+                                          category[index],
                                           style: TextStyle(
                                             fontSize: 15.0,
                                             fontWeight: FontWeight.w500,
@@ -245,41 +324,28 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                           ),
                           const SizedBox(height: 15.0),
 
-                          /// Bang Image Card List
+                          /// Parts Image Card List
                           SizedBox(
                             height: 120.0,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemBuilder: (BuildContext context, int index) {
-                                if (thumbnailImgPaths.isEmpty || partImgPaths.isEmpty) {
+                                if (parts is ModelLoading || parts is ModelError) {
                                   return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
                                 }
-                                if (parts is ModelLoading) {
-                                  return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
-                                } else if (parts is ModelError) {
-                                  return const SkeletonWidget(width: 90.0, height: 120.0, radius: 4.0);
-                                }
-                                parts as Model<List<String>?>;
-                                // final resp = parts.data!;
-                                // String imgName = resp[index].name;
-                                // String category = resp[index].stickerCategory;
-                                if (selectTypeIdx == 1 && !thumbnailImgPaths[index].contains('full')) {
-                                  return Container();
-                                } else if (selectTypeIdx == 2 && !thumbnailImgPaths[index].contains('see_through')) {
-                                  return Container();
-                                } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
-                                  return Container();
-                                }
-
                                 return GestureDetector(
                                   onTap: () async {
                                     if (isLoading) {
                                       return;
                                     }
-                                    Scrollable.ensureVisible(bangsGlobalKeys[index].currentContext!,
+                                    Scrollable.ensureVisible(partsGlobalKeys[index].currentContext!,
                                         alignment: 0.5, duration: const Duration(milliseconds: 350));
 
-                                    File partImgFile = File(partImgPaths[index]);
+                                    File partImgFile = File(partsPathList[index].path);
+                                    if (!partImgFile.existsSync()) {
+                                      if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
+                                      return;
+                                    }
                                     Uint8List partImgBytes = await partImgFile.readAsBytes();
                                     img.Image? partImg = img.decodeImage(partImgBytes);
                                     if (partImg == null) {
@@ -291,27 +357,27 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                     double originBangImgHeight = partImg.height.toDouble();
 
                                     setState(() {
-                                      bangImgOriginWidth = originBangImgWidth;
-                                      bangImgOriginHeight = originBangImgHeight;
-                                      bangImgWidth = screenW / 3;
-                                      bangImgRatio = (screenW / 3) / originBangImgWidth;
-                                      bangImgHeight = originBangImgHeight * bangImgRatio;
-                                      bangImgAngle = 0;
-                                      if (originBangImgHeight * bangImgRatio > screenW) {
-                                        bangImgHeight = screenW / 3;
-                                        bangImgRatio = (screenW / 3) / originBangImgHeight;
-                                        bangImgWidth = originBangImgWidth * bangImgRatio;
+                                      partsImgOriginWidth = originBangImgWidth;
+                                      partsImgOriginHeight = originBangImgHeight;
+                                      partsImgWidth = screenW / 3;
+                                      partsImgRatio = (screenW / 3) / originBangImgWidth;
+                                      partsImgHeight = originBangImgHeight * partsImgRatio;
+                                      partsImgAngle = 0;
+                                      if (originBangImgHeight * partsImgRatio > screenW) {
+                                        partsImgHeight = screenW / 3;
+                                        partsImgRatio = (screenW / 3) / originBangImgHeight;
+                                        partsImgWidth = originBangImgWidth * partsImgRatio;
                                       }
                                       selectImgIdx = index;
-                                      bangImgPath = partImgPaths[index];
-                                      bangImgPosition = Offset(screenW / 3, screenW / 3);
-                                      toggleBangImg = true;
+                                      partsImgPath = partsPathList[index].path;
+                                      partsImgPosition = Offset(screenW / 3, screenW / 3);
+                                      togglePartsImg = true;
                                     });
                                   },
                                   child: Container(
                                     width: 90.0,
                                     height: 120.0,
-                                    key: bangsGlobalKeys[index],
+                                    key: partsGlobalKeys[index],
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(4.0),
                                     ),
@@ -320,7 +386,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(4.0),
                                           child: Image.file(
-                                            File(thumbnailImgPaths[index]),
+                                            File(thumbnailPathList[index].path),
                                             fit: BoxFit.fitHeight,
                                           ),
                                         ),
@@ -344,23 +410,16 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                 );
                               },
                               separatorBuilder: (BuildContext context, int index) {
-                                if (selectTypeIdx == 1 && !thumbnailImgPaths[index].contains('full')) {
-                                  return Container();
-                                } else if (selectTypeIdx == 2 && !thumbnailImgPaths[index].contains('see_through')) {
-                                  return Container();
-                                } else if (selectTypeIdx == 3 && !thumbnailImgPaths[index].contains('side')) {
-                                  return Container();
-                                }
                                 return const SizedBox(width: 10.0);
                               },
-                              itemCount: thumbnailImgPaths.isNotEmpty ? thumbnailImgPaths.length : 8,
+                              itemCount: thumbnailPathList.isNotEmpty ? thumbnailPathList.length : 8,
                             ),
                           ),
                           const SizedBox(height: 5.0),
                           Expanded(child: Container()),
                           GestureDetector(
                             onTap: () async {
-                              if (bangImgPath == null || isLoading || eyes == null) {
+                              if (partsImgPath == null || isLoading || eyes == null) {
                                 return;
                               }
                               setState(() {
@@ -371,13 +430,13 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
                               /// 이미지 압축
                               // print('이미지 압축 시작 ${stopwatch.elapsed}');
-                              img.Image? originImg = img.decodeImage(cropImgRawData);
+                              img.Image? originImg = img.decodeImage(userImage.readAsBytesSync());
                               if (originImg == null) {
                                 return;
                               }
                               final int originUserImgWidth = originImg.width;
                               final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
-                                cropImgRawData,
+                                userImage.readAsBytesSync(),
                                 minHeight: IMG_RESIZE_SIZE,
                                 minWidth: IMG_RESIZE_SIZE,
                                 quality: 100,
@@ -386,16 +445,16 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
                               ref.read(imageEditProvider.notifier).update((state) => ImageEditModel(
                                     userImgCompressData: userImgCompressData,
-                                    bangImgPath: bangImgPath!,
+                                    bangImgPath: partsImgPath!,
                                     imgViewSize: imgViewSize,
                                     imgOriginWidth: originUserImgWidth,
-                                    hairImgAngle: bangImgAngle,
-                                    hairImgWidth: bangImgWidth,
-                                    hairImgHeight: bangImgHeight,
-                                    hairImgOriginWidth: bangImgOriginWidth,
-                                    hairImgOriginHeight: bangImgOriginHeight,
-                                    hairImgPositionDx: bangImgPosition.dx,
-                                    hairImgPositionDy: bangImgPosition.dy,
+                                    hairImgAngle: partsImgAngle,
+                                    hairImgWidth: partsImgWidth,
+                                    hairImgHeight: partsImgHeight,
+                                    hairImgOriginWidth: partsImgOriginWidth,
+                                    hairImgOriginHeight: partsImgOriginHeight,
+                                    hairImgPositionDx: partsImgPosition.dx,
+                                    hairImgPositionDy: partsImgPosition.dy,
                                     eyesList: eyes!,
                                   ));
 
@@ -408,7 +467,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                                 resp as ModelError;
                                 if (context.mounted) showErrorDialog(context, resp.message);
                               } else {
-                                final String? tempDirPath = ref.read(tempDirPathProvider);
+                                final String? tempDirPath = await ref.read(tempDirPathProvider);
                                 final String? imgId = ref.read(hairEditorIdProvider);
                                 setState(() {
                                   isLoading = false;
@@ -430,8 +489,8 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                             child: Container(
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(24.0),
-                                color: bangImgPath != null ? null : MID_GREY,
-                                gradient: bangImgPath != null
+                                color: partsImgPath != null ? null : MID_GREY,
+                                gradient: partsImgPath != null
                                     ? const LinearGradient(
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
@@ -457,128 +516,6 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                               ),
                             ),
                           ),
-                          // Row(
-                          //   children: [
-                          //     TextButton(
-                          //       onPressed: () async {
-                          //         if (isLoading) {
-                          //           return;
-                          //         }
-                          //         logButtonClick('ChoosePhotoAgainButton');
-                          //         try {
-                          //           final ImagePicker picker = ImagePicker();
-                          //           final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-                          //           if (image != null) {
-                          //             if (context.mounted) {
-                          //               final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
-                          //               for (var i = length; i > 0; i--) {
-                          //                 if (GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation != '/editor') {
-                          //                   context.pop();
-                          //                 } else {
-                          //                   break;
-                          //                 }
-                          //               }
-                          //               context.push(Uri(path: '/image_crop', queryParameters: {
-                          //                 'image_path': image.path,
-                          //               }).toString());
-                          //             }
-                          //           }
-                          //         } catch (e) {
-                          //           showErrorDialog(context, '사진 선택 중\n에러가 발생했습니다.');
-                          //         }
-                          //       },
-                          //       child: const Text(
-                          //         '앨범',
-                          //         style: TextStyle(
-                          //           color: Colors.black,
-                          //           fontSize: 17.0,
-                          //           fontWeight: FontWeight.w400,
-                          //         ),
-                          //       ),
-                          //     ),
-                          //     Expanded(
-                          //       child: Container(),
-                          //     ),
-                          //     TextButton(
-                          //       onPressed: () async {
-                          //         if (bangImgPath == null || isLoading || eyes == null) {
-                          //           return;
-                          //         }
-                          //         setState(() {
-                          //           isLoading = true;
-                          //         });
-                          //         logButtonClick('GeneratePhotoButton');
-                          //         // final Stopwatch stopwatch = Stopwatch();
-                          //
-                          //         /// 이미지 압축
-                          //         // print('이미지 압축 시작 ${stopwatch.elapsed}');
-                          //         img.Image? originImg = img.decodeImage(cropImgRawData);
-                          //         if (originImg == null) {
-                          //           return;
-                          //         }
-                          //         final int originUserImgWidth = originImg.width;
-                          //         final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
-                          //           cropImgRawData,
-                          //           minHeight: IMG_RESIZE_SIZE,
-                          //           minWidth: IMG_RESIZE_SIZE,
-                          //           quality: 100,
-                          //         );
-                          //         // print('이미지 압축 종료 ${stopwatch.elapsed}');
-                          //
-                          //         ref.read(imageEditProvider.notifier).update((state) => ImageEditModel(
-                          //               userImgCompressData: userImgCompressData,
-                          //               bangImgPath: bangImgPath!,
-                          //               imgViewSize: imgViewSize,
-                          //               imgOriginWidth: originUserImgWidth,
-                          //               hairImgAngle: bangImgAngle,
-                          //               hairImgWidth: bangImgWidth,
-                          //               hairImgHeight: bangImgHeight,
-                          //               hairImgOriginWidth: bangImgOriginWidth,
-                          //               hairImgOriginHeight: bangImgOriginHeight,
-                          //               hairImgPositionDx: bangImgPosition.dx,
-                          //               hairImgPositionDy: bangImgPosition.dy,
-                          //               eyesList: eyes!,
-                          //             ));
-                          //
-                          //         await ref.read(hairEditorProvider.notifier).processImage();
-                          //         if (ref.read(hairEditorProvider) is ModelError) {
-                          //           setState(() {
-                          //             isLoading = false;
-                          //           });
-                          //           final resp = ref.read(hairEditorProvider);
-                          //           resp as ModelError;
-                          //           if (context.mounted) showErrorDialog(context, resp.message);
-                          //         } else {
-                          //           final String? tempDirPath = ref.read(tempDirPathProvider);
-                          //           final String? imgId = ref.read(hairEditorIdProvider);
-                          //           setState(() {
-                          //             isLoading = false;
-                          //           });
-                          //           if (tempDirPath == null || imgId == null) {
-                          //             if (context.mounted) showErrorDialog(context, '이미지 처리 중\n에러가 발생했습니다.');
-                          //             return;
-                          //           } else {
-                          //             /// Editor State 변경
-                          //             ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
-                          //             String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
-                          //             if (context.mounted) {
-                          //               ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
-                          //               context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
-                          //             }
-                          //           }
-                          //         }
-                          //       },
-                          //       child: const Text(
-                          //         '생성',
-                          //         style: TextStyle(
-                          //           color: Colors.black,
-                          //           fontSize: 17.0,
-                          //           fontWeight: FontWeight.w400,
-                          //         ),
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
                         ],
                       ),
                     ),
@@ -610,7 +547,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                 ),
               ),
             // if (thumbnailImgPaths.isEmpty)
-            if(parts is ModelLoading)
+            if (parts is ModelLoading || baldState == BALD_STATE_LOADING)
               Container(
                 color: Colors.black.withOpacity(0.5),
                 child: Center(
@@ -619,7 +556,7 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                     children: [
                       Flexible(
                         child: Text(
-                          Intl.message('editorScreenFirstLoading'),
+                          baldState == BALD_STATE_LOADING ? Intl.message('editorScreenBaldLoading') : Intl.message('editorScreenFirstLoading'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 15.0,
@@ -632,6 +569,16 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                       const CircularProgressIndicator(
                         color: Colors.white,
                       ),
+                      if (baldState == BALD_STATE_LOADING) const SizedBox(height: 32.0),
+                      if (baldState == BALD_STATE_LOADING)
+                        Text(
+                          '$percentage %',
+                          style: const TextStyle(
+                            fontSize: 15.0,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -642,12 +589,14 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     );
   }
 
-  Widget renderMainImage(double imgViewSize, double topSpace, Uint8List cropImgRawData) {
+  Widget renderMainImage(double imgViewSize, double topSpace, File userImage, String partsType, bool baldView) {
     return GestureDetector(
       onTap: () {
-        setState(() {
-          toggleBangImg = false;
-        });
+        if (togglePartsImg) {
+          setState(() {
+            togglePartsImg = false;
+          });
+        }
       },
       child: SizedBox(
         width: imgViewSize,
@@ -656,19 +605,59 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
           children: [
             SizedBox(
               width: imgViewSize,
-              child: Image.memory(
-                cropImgRawData,
+              child: Image.file(
+                userImage,
                 fit: BoxFit.fitWidth,
               ),
             ),
-            if (bangImgPath != null) bangImgWidget(bangImgPath!, bangImgWidth, bangImgHeight, topSpace),
+            if (partsImgPath != null) partsImgWidget(partsImgPath!, partsImgWidth, partsImgHeight, topSpace),
+            if (partsType != BANG_EDITOR)
+              Positioned(
+                bottom: 15.0,
+                left: 15.0,
+                child: GestureDetector(
+                  onTap: () async {
+                    if (baldView) {
+                      /// 머리제거 유저 이미지 화면
+                      ref.read(hairEditorBaldViewProvider.notifier).update((state) => false);
+                    } else {
+                      String baldState = ref.read(hairEditorBaldStateProvider);
+
+                      if (!baldStates.contains(baldState)) {
+                        /// 기본 유저 이미지 화면(대머리 생성 완료)
+                        ref.read(hairEditorBaldViewProvider.notifier).update((state) => true);
+                        return;
+                      } else if (baldState != BALD_STATE_INIT) {
+                        /// 로딩중
+                        return;
+                      }
+
+                      /// 기본 유저 이미지 화면(대머리 생성 전)
+                      ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_LOADING);
+
+                      int? result = await ref.read(hairEditorProvider.notifier).requestBaldHair();
+
+                      /// 대기순위 받기 실패 에러
+                      if (result == null) {
+                        ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+                        if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
+                        return;
+                      }
+                      ref.read(hairEditorBaldRankProvider.notifier).update((state) => result + 1);
+                      setBaldTimer();
+                      setBaldFcmTimer();
+                    }
+                  },
+                  child: const DeleteHairButton(),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
 
-  Widget bangImgWidget(String selectImage, double imgWidth, double imgHeight, double topSpace) {
+  Widget partsImgWidget(String selectImage, double imgWidth, double imgHeight, double topSpace) {
     /// margin size -> position에 영향미침
     /// border -> bang image size에 영향미침
     const editButtonSize = 30.0;
@@ -679,34 +668,34 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
     const borderWidth = 2.0;
 
     return Positioned(
-      left: bangImgPosition.dx,
-      top: bangImgPosition.dy,
+      left: partsImgPosition.dx,
+      top: partsImgPosition.dy,
       child: Transform(
         alignment: Alignment.center,
-        transform: Matrix4.identity()..rotateZ(bangImgAngle),
+        transform: Matrix4.identity()..rotateZ(partsImgAngle),
         child: GestureDetector(
           onTap: () {
             setState(() {
-              toggleBangImg = true;
+              togglePartsImg = true;
             });
           },
           onScaleStart: (details) {
             setState(() {
-              if (!toggleBangImg) toggleBangImg = true;
-              bangImgPastOffset = details.focalPoint;
-              bangImgCenter =
-                  Offset(bangImgPosition.dx + bangImgWidth / 2 + elementMarginSize, bangImgPosition.dy + bangImgHeight / 2 + elementMarginSize);
+              if (!togglePartsImg) togglePartsImg = true;
+              partsImgPastOffset = details.focalPoint;
+              partsImgCenter =
+                  Offset(partsImgPosition.dx + partsImgWidth / 2 + elementMarginSize, partsImgPosition.dy + partsImgHeight / 2 + elementMarginSize);
             });
           },
           onScaleUpdate: (details) {
-            final dx = details.focalPoint.dx - bangImgPastOffset.dx;
-            final dy = details.focalPoint.dy - bangImgPastOffset.dy;
+            final dx = details.focalPoint.dx - partsImgPastOffset.dx;
+            final dy = details.focalPoint.dy - partsImgPastOffset.dy;
             setState(() {
-              if (!toggleBangImg) toggleBangImg = true;
-              bangImgCenter = Offset(
-                  bangImgPosition.dx + dx + bangImgWidth / 2 + elementMarginSize, bangImgPosition.dy + dy + bangImgHeight / 2 + elementMarginSize);
-              bangImgPosition = Offset(bangImgPosition.dx + dx, bangImgPosition.dy + dy);
-              bangImgPastOffset = details.focalPoint;
+              if (!togglePartsImg) togglePartsImg = true;
+              partsImgCenter = Offset(partsImgPosition.dx + dx + partsImgWidth / 2 + elementMarginSize,
+                  partsImgPosition.dy + dy + partsImgHeight / 2 + elementMarginSize);
+              partsImgPosition = Offset(partsImgPosition.dx + dx, partsImgPosition.dy + dy);
+              partsImgPastOffset = details.focalPoint;
             });
           },
           child: Stack(
@@ -714,18 +703,18 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
               /// Hair Image
               Container(
                 margin: const EdgeInsets.all(elementMarginSize),
-                width: bangImgWidth,
-                height: bangImgHeight,
+                width: partsImgWidth,
+                height: partsImgHeight,
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: toggleBangImg ? Colors.white : Colors.transparent,
+                    color: togglePartsImg ? Colors.white : Colors.transparent,
                     width: borderWidth,
                   ),
                 ),
                 child: Image.file(
-                  File(bangImgPath!),
-                  width: bangImgWidth,
-                  height: bangImgHeight,
+                  File(partsImgPath!),
+                  width: partsImgWidth,
+                  height: partsImgHeight,
                   fit: BoxFit.fill,
                 ),
               ),
@@ -734,13 +723,13 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
               Positioned(
                 left: 0,
                 child: Offstage(
-                  offstage: !toggleBangImg,
+                  offstage: !togglePartsImg,
                   child: GestureDetector(
                     onTap: () {
                       setState(() {
-                        bangImgPath = null;
+                        partsImgPath = null;
                         selectImgIdx = -1;
-                        toggleBangImg = false;
+                        togglePartsImg = false;
                       });
                     },
                     child: Container(
@@ -767,31 +756,31 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
                 right: 0,
                 bottom: 0,
                 child: Offstage(
-                  offstage: !toggleBangImg,
+                  offstage: !togglePartsImg,
                   child: GestureDetector(
                     onPanStart: (details) {
                       setState(() {
-                        bangImgCenter = Offset(
-                            bangImgPosition.dx + bangImgWidth / 2 + elementMarginSize, bangImgPosition.dy + bangImgHeight / 2 + elementMarginSize);
-                        bangImgPastOffset = Offset(details.globalPosition.dx, details.globalPosition.dy - topSpace);
+                        partsImgCenter = Offset(partsImgPosition.dx + partsImgWidth / 2 + elementMarginSize,
+                            partsImgPosition.dy + partsImgHeight / 2 + elementMarginSize);
+                        partsImgPastOffset = Offset(details.globalPosition.dx, details.globalPosition.dy - topSpace);
                       });
                     },
                     onPanUpdate: (details) {
                       /// Resize
                       Offset bangImgNewOffset = Offset(details.globalPosition.dx, details.globalPosition.dy - topSpace);
-                      double pastDist = (bangImgCenter - bangImgPastOffset).distance;
-                      double newDist = (bangImgCenter - bangImgNewOffset).distance;
+                      double pastDist = (partsImgCenter - partsImgPastOffset).distance;
+                      double newDist = (partsImgCenter - bangImgNewOffset).distance;
 
-                      double newWidth = bangImgWidth * (newDist / pastDist);
-                      double newHeight = bangImgHeight * (newDist / pastDist);
+                      double newWidth = partsImgWidth * (newDist / pastDist);
+                      double newHeight = partsImgHeight * (newDist / pastDist);
 
-                      double newPositionX = bangImgPosition.dx - (newWidth - bangImgWidth) / 2;
-                      double newPositionY = bangImgPosition.dy - (newHeight - bangImgHeight) / 2;
+                      double newPositionX = partsImgPosition.dx - (newWidth - partsImgWidth) / 2;
+                      double newPositionY = partsImgPosition.dy - (newHeight - partsImgHeight) / 2;
 
                       /// Rotate
                       // Calculate vectors relative to a
-                      final vectorB = Offset(bangImgNewOffset.dx - bangImgCenter.dx, bangImgNewOffset.dy - bangImgCenter.dy);
-                      final vectorC = Offset(bangImgPastOffset.dx - bangImgCenter.dx, bangImgPastOffset.dy - bangImgCenter.dy);
+                      final vectorB = Offset(bangImgNewOffset.dx - partsImgCenter.dx, bangImgNewOffset.dy - partsImgCenter.dy);
+                      final vectorC = Offset(partsImgPastOffset.dx - partsImgCenter.dx, partsImgPastOffset.dy - partsImgCenter.dy);
 
                       // Calculate angles of vectors relative to a
                       final angleB = atan2(vectorB.dy, vectorB.dx);
@@ -810,12 +799,12 @@ class _BangEditScreenState extends ConsumerState<BangEditScreen> with TickerProv
 
                       /// Update position, size, angle
                       setState(() {
-                        bangImgPosition = Offset(newPositionX, newPositionY);
-                        bangImgWidth = newWidth;
-                        bangImgHeight = newHeight;
-                        bangImgPastOffset = bangImgNewOffset;
-                        bangImgAngle -= newAngle;
-                        bangImgCenter = Offset(newPositionX + newWidth / 2 + elementMarginSize, newPositionY + newHeight / 2 + elementMarginSize);
+                        partsImgPosition = Offset(newPositionX, newPositionY);
+                        partsImgWidth = newWidth;
+                        partsImgHeight = newHeight;
+                        partsImgPastOffset = bangImgNewOffset;
+                        partsImgAngle -= newAngle;
+                        partsImgCenter = Offset(newPositionX + newWidth / 2 + elementMarginSize, newPositionY + newHeight / 2 + elementMarginSize);
                       });
                     },
                     child: Container(

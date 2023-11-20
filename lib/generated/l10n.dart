@@ -360,6 +360,16 @@ class S {
     );
   }
 
+  /// `Face recognition failed.`
+  String get errorMsgFace {
+    return Intl.message(
+      'Face recognition failed.',
+      name: 'errorMsgFace',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Please grant access\nto take photos.`
   String get cameraAccessRightsDesc {
     return Intl.message(
@@ -580,20 +590,40 @@ class S {
     );
   }
 
-  /// `AI Hair Length Slider`
+  /// `AI Men's hair Generator`
+  String get manCreateButtonTitle {
+    return Intl.message(
+      'AI Men\'s hair Generator',
+      name: 'manCreateButtonTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try a new style through the various Korean men's hair styles offered by HairBe!`
+  String get manCreateButtonDesc {
+    return Intl.message(
+      'Try a new style through the various Korean men\'s hair styles offered by HairBe!',
+      name: 'manCreateButtonDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `AI Women's hair Generator`
   String get lengthCreateButtonTitle {
     return Intl.message(
-      'AI Hair Length Slider',
+      'AI Women\'s hair Generator',
       name: 'lengthCreateButtonTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `Do I look good with short hair or long hair? Check out HairBe's AI styling!`
+  /// `Try a new style through the various Korean women's hair styles offered by HairBe!`
   String get lengthCreateButtonDesc {
     return Intl.message(
-      'Do I look good with short hair or long hair? Check out HairBe\'s AI styling!',
+      'Try a new style through the various Korean women\'s hair styles offered by HairBe!',
       name: 'lengthCreateButtonDesc',
       desc: '',
       args: [],
@@ -620,10 +650,10 @@ class S {
     );
   }
 
-  /// `Upcoming update\non November`
+  /// `Upcoming update\non December`
   String get editorSelectorCloseButton {
     return Intl.message(
-      'Upcoming update\non November',
+      'Upcoming update\non December',
       name: 'editorSelectorCloseButton',
       desc: '',
       args: [],
@@ -700,6 +730,96 @@ class S {
     );
   }
 
+  /// `Dandy`
+  String get manTypeDandy {
+    return Intl.message(
+      'Dandy',
+      name: 'manTypeDandy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Drop`
+  String get manTypeDrop {
+    return Intl.message(
+      'Drop',
+      name: 'manTypeDrop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pomade`
+  String get manTypeFormad {
+    return Intl.message(
+      'Pomade',
+      name: 'manTypeFormad',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Guile`
+  String get manTypeGuile {
+    return Intl.message(
+      'Guile',
+      name: 'manTypeGuile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Leaf`
+  String get manTypeLeaf {
+    return Intl.message(
+      'Leaf',
+      name: 'manTypeLeaf',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Long`
+  String get manTypeLong {
+    return Intl.message(
+      'Long',
+      name: 'manTypeLong',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Swallow-Perm`
+  String get manTypeSwallowPerm {
+    return Intl.message(
+      'Swallow-Perm',
+      name: 'manTypeSwallowPerm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Others`
+  String get manTypeOther {
+    return Intl.message(
+      'Others',
+      name: 'manTypeOther',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A bald head is being created.\nYou cannot leave the page\nwhile it is being created.`
+  String get editorScreenBaldLoading {
+    return Intl.message(
+      'A bald head is being created.\nYou cannot leave the page\nwhile it is being created.',
+      name: 'editorScreenBaldLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Image loading may take about 15 seconds\nright after installing the app!`
   String get editorScreenFirstLoading {
     return Intl.message(
@@ -735,6 +855,16 @@ class S {
     return Intl.message(
       'Almost done!',
       name: 'imageSaveLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `BALD`
+  String get deleteHairButton {
+    return Intl.message(
+      'BALD',
+      name: 'deleteHairButton',
       desc: '',
       args: [],
     );
@@ -985,6 +1115,36 @@ class S {
     return Intl.message(
       'Man\'s face shape report\nis still in preparation.\nShould we continue?',
       name: 'reportInitDialogTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You can remove existing hair\nthrough the button\non the left.`
+  String get editorDialogFirst {
+    return Intl.message(
+      'You can remove existing hair\nthrough the button\non the left.',
+      name: 'editorDialogFirst',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The cleaner the background,\nthe more neatly it will be removed.`
+  String get editorDialogSecond {
+    return Intl.message(
+      'The cleaner the background,\nthe more neatly it will be removed.',
+      name: 'editorDialogSecond',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hair coming down below the eyes\nmay not be erased.`
+  String get editorDialogThird {
+    return Intl.message(
+      'Hair coming down below the eyes\nmay not be erased.',
+      name: 'editorDialogThird',
       desc: '',
       args: [],
     );

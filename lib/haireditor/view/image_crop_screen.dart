@@ -3,19 +3,28 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_exif_rotation/flutter_exif_rotation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
+import 'package:hairbe_front/haireditor/view/editor_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:native_image_cropper/native_image_cropper.dart';
-import 'package:image/image.dart' as img;
+import 'package:uuid/uuid.dart';
 
+import '../../common/storages/storages.dart';
 import '../component/image_crop_grid_painter.dart';
+import '../provider/hair_editor_bald_state_provider.dart';
 
 class ImageCropScreen extends ConsumerStatefulWidget {
+  static String get routeName => '/image_crop';
+
   final String imgFilePath;
 
   const ImageCropScreen({
@@ -107,7 +116,6 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
     double newWidth = screenW - 48;
     double ratio = newWidth / originImgWidth;
     double newHeight = originImgHeight * (ratio);
-
 
     if (newHeight > maxHeight - 20) {
       newHeight = maxHeight - 20;
@@ -212,26 +220,48 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                 loading = true;
                               });
                               try {
-                                /// 이미지 타입 에러 방지
-                                final cmd = img.Command()
-                                  ..decodeImageFile(widget.imgFilePath)
-                                  ..encodeJpg()
-                                  ..writeToFile(widget.imgFilePath);
-                                await cmd.executeThread();
-                                Uint8List bytes = File(widget.imgFilePath).readAsBytesSync();
+                                final tempDir = await ref.read(tempDirProvider);
+                                final String imgDirPath = '${tempDir.path}/$EDITOR_IMAGE_DIR_NAME';
+                                final String imgPath = '$imgDirPath/${EDITOR_CROP_IAMGE_NAME}_${const Uuid().v4()}.jpeg';
+                                if (!Directory(imgDirPath).existsSync()) {
+                                  await Directory(imgDirPath).create();
+                                }
 
-                                /// 이미지 크롭
-                                final cropImgRawData = await NativeImageCropper.cropRect(
-                                  bytes: bytes,
-                                  x: cropPosX ~/ imgRatio,
-                                  y: cropPosY ~/ imgRatio,
-                                  width: cropSize ~/ imgRatio,
-                                  height: cropSize ~/ imgRatio,
-                                );
-                                ref.read(cropImageProvider.notifier).update((state) => cropImgRawData);
+                                if(Platform.isAndroid){
+                                  /// 안드로이드 이미지 회전 문제 해결
+                                  File(imgPath).writeAsBytesSync(File(widget.imgFilePath).readAsBytesSync());
+                                  final File rotatedImage = await FlutterExifRotation.rotateImage(path: imgPath);
+
+                                  final cropImgRawData = await NativeImageCropper.cropRect(
+                                    bytes: rotatedImage.readAsBytesSync(),
+                                    x: cropPosX ~/ imgRatio,
+                                    y: cropPosY ~/ imgRatio,
+                                    width: cropSize ~/ imgRatio,
+                                    height: cropSize ~/ imgRatio,
+                                  );
+                                  imageCache.clear();
+                                  File(imgPath).writeAsBytesSync(cropImgRawData);
+                                } else{
+                                  final Uint8List bytes = File(widget.imgFilePath).readAsBytesSync();
+                                  final cropImgRawData = await NativeImageCropper.cropRect(
+                                    bytes: bytes,
+                                    x: cropPosX ~/ imgRatio,
+                                    y: cropPosY ~/ imgRatio,
+                                    width: cropSize ~/ imgRatio,
+                                    height: cropSize ~/ imgRatio,
+                                  );
+                                  imageCache.clear();
+                                  File(imgPath).writeAsBytesSync(cropImgRawData);
+                                }
+
+                                ref.read(cropImageFilePathProvider.notifier).update((state) => imgPath);
+                                ref.read(hairEditorPartsProvider.notifier).getHairParts();
+                                ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+                                ref.read(hairEditorBaldViewProvider.notifier).update((state) => false);
+                                ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
 
                                 if (context.mounted) {
-                                  context.push('/hair_editor');
+                                  context.push(EditorScreen.routeName);
                                 }
                                 setState(() {
                                   loading = false;
@@ -262,7 +292,9 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
               Container(
                 color: Colors.black.withOpacity(0.5),
                 child: const Center(
-                  child: CircularProgressIndicator(color: Colors.white,),
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                  ),
                 ),
               ),
           ],
