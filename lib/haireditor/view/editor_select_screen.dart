@@ -196,13 +196,14 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
   }
 
   void checkAlbumPermission(double screenH) async {
-    /// Android 13 이하에서는 권한 확인이 필요 없음. Android version check
+    PermissionStatus checkStatus;
+    int androidVersion = 13;
+    /// 안드로이드 13버전 미만과 이상은 permission check 할 것이 다름.
     if (Platform.isAndroid) {
       final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
       final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
       String releaseVersion = androidInfo.version.release;
       final int dotIndex = releaseVersion.indexOf('.');
-      int androidVersion = 13;
 
       if (dotIndex == -1) {
         androidVersion = int.parse(releaseVersion);
@@ -210,16 +211,22 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
         androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
       }
       if (androidVersion < 13) {
-        routeAlbumScreen(screenH);
-        return;
+        checkStatus = await Permission.storage.status;
+      } else{
+        checkStatus = await Permission.photos.status;
       }
+    } else{
+      checkStatus = await Permission.photos.status;
     }
 
-    var checkStatus = await Permission.photos.status;
     final String? editorType = ref.read(hairEditorPartTypeProvider);
     if (checkStatus.isDenied) {
-      await [Permission.photos].request();
-      bool isPhotoAccepted = await Permission.photos.isGranted;
+      if(androidVersion<13){
+        await [Permission.storage].request();
+      } else{
+        await [Permission.photos].request();
+      }
+      bool isPhotoAccepted = androidVersion<13 ? await Permission.storage.isGranted : await Permission.photos.isGranted;
       if (!isPhotoAccepted) {
         if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
         return;

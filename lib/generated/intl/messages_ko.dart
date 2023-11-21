@@ -127,7 +127,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("이미지 생성 중입니다."),
         "imageSaveLoading": MessageLookupByLibrary.simpleMessage("거의 다 됐어요!"),
         "latestUpdateDialogDesc":
-            MessageLookupByLibrary.simpleMessage("업데이트를 하고 새로운 기능을 만나보세요."),
+            MessageLookupByLibrary.simpleMessage("업데이트를 하고\n새로운 기능을 만나보세요."),
         "latestUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("새로운 버전 출시"),
         "lengthCreateButtonDesc": MessageLookupByLibrary.simpleMessage(
@@ -149,7 +149,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "marketingAgreementTitle":
             MessageLookupByLibrary.simpleMessage("[선택] 마케팅 푸시알림 동의"),
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
-            "중요한 변경으로 인해 업데이트를 해야만 앱을 이용할 수 있어요."),
+            "중요한 변경으로 인해\n업데이트를 해야만\n앱을 이용할 수 있어요."),
         "minUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("업데이트가 필요"),
         "nextButton": MessageLookupByLibrary.simpleMessage("다음"),

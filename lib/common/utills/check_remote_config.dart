@@ -46,7 +46,7 @@ Future<(bool?, String)> checkRemoteConfig() async {
 
   final majorLatest = int.parse(latestAppVersion[0]);
   final minorLatest = int.parse(latestAppVersion[2]);
-  // final thirdLatest = int.parse(latestAppVersion[4]);
+  final patchLatest = int.parse(latestAppVersion[4]);
 
   String currentVersion = '';
   try {
@@ -66,12 +66,12 @@ Future<(bool?, String)> checkRemoteConfig() async {
   final patchCur = int.parse(currentVersion[4]);
 
   /// Force Update 알고리즘
-  /// minAppVersion보다 낮으면 무조건 force Update
-  /// latestsAppVersion은 x.y.z에서 y부터 다르면 업데이트 알림창 띄우기. z가 달라지는 것은 알림창 띄우지 않음.
+  /// minAppVersion보다 낮으면 force update
+  /// latestsAppVersion보다 낮으면 optional update
   if (majorMin > majorCur || (majorMin >= majorCur && minorMin > minorCur) || (majorMin >= majorCur && minorMin >= minorCur && patchMin > patchCur)) {
     /// Force Update
     return (true, SERVER_SAFE_MSG);
-  } else if (majorLatest > majorCur || (majorLatest >= majorCur && minorLatest > minorCur)) {
+  } else if (majorLatest > majorCur || (majorLatest >= majorCur && minorLatest > minorCur|| (majorLatest >= majorCur && minorLatest >= minorCur && patchLatest > patchCur))) {
     /// Update
     return (false, SERVER_SAFE_MSG);
   }
