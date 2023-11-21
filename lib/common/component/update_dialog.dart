@@ -13,69 +13,73 @@ void showUpdateDialog(BuildContext context, bool isForce) {
 
   showDialog(
     context: context,
+    barrierDismissible: false,
     builder: (BuildContext context) {
-      return Consumer(builder: (context, ref, _) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0),
-          ),
-          child: SizedBox(
-            width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
-            child: IntrinsicHeight(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 48.0, bottom: 24.0, left: 24.0, right: 24.0),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            isForce ? Intl.message('minUpdateDialogDesc') : Intl.message('latestUpdateDialogDesc'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 17.0,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
+      return WillPopScope(
+        onWillPop: () async => false,
+        child: Consumer(builder: (context, ref, _) {
+          return Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+            child: SizedBox(
+              width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
+              child: IntrinsicHeight(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 48.0, bottom: 10.0, left: 12.0, right: 12.0),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              isForce ? Intl.message('minUpdateDialogDesc') : Intl.message('latestUpdateDialogDesc'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 15.0,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 48.0),
-                    GestureDetector(
-                      onTap: () {
-                        StoreRedirect.redirect(
-                          androidAppId: 'com.atowner.hairbe',
-                          iOSAppId: '6452395655',
-                        );
-                      },
-                      child: CustomTextButton(
-                        buttonName: Intl.message('getUpdateButton'),
-                        buttonColor: PRIMARY_BLUE,
-                        fontSize: 17.0,
-                        width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
-                        height: 58.0,
-                        fontColor: Colors.white,
+                        ],
                       ),
-                    ),
-                    if(!isForce)
-                      const SizedBox(height: 24.0),
-                    if (!isForce)
-                      TextButton(
-                        onPressed: () {
-                          context.pop();
-                          ref.read(remoteConfigProvider.notifier).setUpdateState(null);
+                      const SizedBox(height: 48.0),
+                      GestureDetector(
+                        onTap: () {
+                          StoreRedirect.redirect(
+                            androidAppId: 'com.atowner.hairbe',
+                            iOSAppId: '6452395655',
+                          );
                         },
-                        child: Text(Intl.message('updateLaterButton')),
+                        child: CustomTextButton(
+                          buttonName: Intl.message('getUpdateButton'),
+                          buttonColor: PRIMARY_BLUE,
+                          fontSize: 15.0,
+                          width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
+                          height: 58.0,
+                          fontColor: Colors.white,
+                        ),
                       ),
-                  ],
+                      if (!isForce)
+                        TextButton(
+                          onPressed: () {
+                            context.pop();
+                            ref.read(remoteConfigProvider.notifier).setUpdateState(null);
+                          },
+                          child: Text(Intl.message('updateLaterButton')),
+                        ),
+                      if(isForce)
+                        const SizedBox(height: 14.0),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      });
+          );
+        }),
+      );
     },
   );
 }
