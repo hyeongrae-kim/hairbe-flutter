@@ -17,12 +17,16 @@ import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
+import 'package:hairbe_front/faceshape/provider/report_init_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_bald_state_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:math' as math;
 
+import '../../faceshape/model/face_from_user_model.dart';
+import '../../faceshape/provider/face_from_user_provider.dart';
 import '../../haireditor/provider/hair_editor_state_provider.dart';
 import '../../haireditor/utills/check_editor_state.dart';
 
@@ -189,10 +193,25 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       ref.read(tempDirPathProvider.notifier).update((state) => tmpDir.path);
       ref.read(appDirPathProvider.notifier).update((state) => appDir.path);
       checkEditorState(ref);
+      reportInit();
     } catch (e) {
       ref.read(tempDirPathProvider.notifier).update((state) => null);
       ref.read(appDirPathProvider.notifier).update((state) => null);
     }
+  }
+
+  void reportInit() {
+    final bool randBool = math.Random().nextBool();
+    Chin randChin = Chin.SQUARE;
+    if (randBool) {
+      final int index = math.Random().nextInt(3) + 2;
+      randChin = Chin.values[index];
+    } else {
+      final int index = math.Random().nextInt(4);
+      randChin = Chin.values[index];
+    }
+    ref.read(initChin.notifier).update((state) => randChin);
+    ref.read(initCheek.notifier).update((state) => randBool);
   }
 
   void tabListener() {

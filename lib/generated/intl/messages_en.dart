@@ -82,8 +82,7 @@ class MessageLookup extends MessageLookupByLibrary {
             "An error occurred while selecting cheek"),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "An issue occurred\nwhile fetching the editor image"),
-        "errorMsgFace":
-            MessageLookupByLibrary.simpleMessage("Face recognition failed."),
+        "errorMsgFace": MessageLookupByLibrary.simpleMessage("Invalid image."),
         "errorMsgImageCrop": MessageLookupByLibrary.simpleMessage(
             "An error occurred during image cropping."),
         "errorMsgImageLoading":

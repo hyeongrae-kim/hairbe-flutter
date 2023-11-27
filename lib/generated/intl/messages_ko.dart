@@ -79,8 +79,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("광대 선택과정에서\n문제가 생겼습니다."),
         "errorMsgEditorServer": MessageLookupByLibrary.simpleMessage(
             "에디터 이미지를 가져오던 중\n문제가 발생하였습니다."),
-        "errorMsgFace":
-            MessageLookupByLibrary.simpleMessage("얼굴을 인식에 실패하였습니다."),
+        "errorMsgFace": MessageLookupByLibrary.simpleMessage("잘못된 이미지입니다."),
         "errorMsgImageCrop":
             MessageLookupByLibrary.simpleMessage("이미지 자르기를 실패하였습니다."),
         "errorMsgImageLoading":
@@ -144,7 +143,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "manTypeGuile": MessageLookupByLibrary.simpleMessage("가일컷"),
         "manTypeLeaf": MessageLookupByLibrary.simpleMessage("리프컷"),
         "manTypeLong": MessageLookupByLibrary.simpleMessage("장발"),
-        "manTypeOther": MessageLookupByLibrary.simpleMessage("기타"),
+        "manTypeOther": MessageLookupByLibrary.simpleMessage("염색헤어"),
         "manTypeSwallowPerm": MessageLookupByLibrary.simpleMessage("스왈로우펌"),
         "marketingAgreementTitle":
             MessageLookupByLibrary.simpleMessage("[선택] 마케팅 푸시알림 동의"),

@@ -360,10 +360,10 @@ class S {
     );
   }
 
-  /// `Face recognition failed.`
+  /// `Invalid image.`
   String get errorMsgFace {
     return Intl.message(
-      'Face recognition failed.',
+      'Invalid image.',
       name: 'errorMsgFace',
       desc: '',
       args: [],

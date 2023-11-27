@@ -18,6 +18,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../faceshape/provider/face_from_user_provider.dart';
+import '../../faceshape/provider/report_init_provider.dart';
 import '../storages/storages.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {
@@ -324,17 +325,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
               });
 
               if (widget.type == CAMERA_TYPE_REPORT) {
-                final bool randBool = math.Random().nextBool();
-                Chin randChin = Chin.SQUARE;
-                if (randBool) {
-                  final int index = math.Random().nextInt(3) + 2;
-                  randChin = Chin.values[index];
-                } else {
-                  final int index = math.Random().nextInt(4);
-                  randChin = Chin.values[index];
-                }
-                ref.read(faceFromUserProvider.notifier).changeChin(randChin);
-                ref.read(faceFromUserProvider.notifier).changeCheek(randBool);
+                ref.read(faceFromUserProvider.notifier).changeChin(ref.read(initChin));
+                ref.read(faceFromUserProvider.notifier).changeCheek(ref.read(initCheek));
               }
               await takePicture(screenW, screenH);
             },
