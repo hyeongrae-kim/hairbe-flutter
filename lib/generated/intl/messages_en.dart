@@ -72,8 +72,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "We are preparing for a variety of styling experiences, including layered, perms, and coloring!"),
         "editorSelectScreenFooterTitle":
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
-        "editorSelectorCloseButton": MessageLookupByLibrary.simpleMessage(
-            "Upcoming update\non December"),
+        "editorSelectorCloseButton":
+            MessageLookupByLibrary.simpleMessage("Release scheduled"),
         "errorMsg":
             MessageLookupByLibrary.simpleMessage("an error has occurred"),
         "errorMsgCamera": MessageLookupByLibrary.simpleMessage(

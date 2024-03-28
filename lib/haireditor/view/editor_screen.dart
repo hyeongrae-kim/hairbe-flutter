@@ -226,15 +226,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> with TickerProvider
       partsGlobalKeys = List<GlobalKey>.generate(8, (index) => GlobalKey());
     }
 
-    return WillPopScope(
-      onWillPop: () async {
-        // 이미지 처리 중 뒤로이동 방지
-        if (isLoading || baldState == BALD_STATE_LOADING) {
-          return false;
-        } else {
-          return true;
-        }
-      },
+    return PopScope(
+      canPop: baldState==BALD_STATE_LOADING ? false : true,
       child: DefaultLayout(
         backgroundColor: Colors.white,
         child: Stack(
@@ -467,12 +460,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> with TickerProvider
                                 resp as ModelError;
                                 if (context.mounted) showErrorDialog(context, resp.message);
                               } else {
-                                final String? tempDirPath = await ref.read(tempDirPathProvider);
+                                final String tempDirPath = ref.read(tempDirProvider).requireValue.path;
                                 final String? imgId = ref.read(hairEditorIdProvider);
                                 setState(() {
                                   isLoading = false;
                                 });
-                                if (tempDirPath == null || imgId == null) {
+                                if (imgId == null) {
                                   if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageProcess'));
                                   return;
                                 } else {

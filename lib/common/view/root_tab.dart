@@ -7,26 +7,21 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/component/init_agree_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
-import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
 import 'package:hairbe_front/faceshape/provider/report_init_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_bald_state_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
-import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
 
 import '../../faceshape/model/face_from_user_model.dart';
-import '../../faceshape/provider/face_from_user_provider.dart';
 import '../../haireditor/provider/hair_editor_state_provider.dart';
 import '../../haireditor/utills/check_editor_state.dart';
 
@@ -106,7 +101,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
         if(baldState==BALD_STATE_INIT){
           return;
         }
-        final Directory dir = await ref.read(tempDirProvider);
+        final Directory dir = ref.read(tempDirProvider).requireValue;
         String? imgUrl = data['img_url'];
         String dirPath = '${dir.path}/EditorBaldImages';
         String imgPath = '$dirPath/baldImage.png';
@@ -150,7 +145,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
           /// data 전송
           ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_SECOND_TEXT);
           final Directory dir = await getApplicationDocumentsDirectory();
-          final SharedPreferences pref = await ref.read(prefProvider);
+          final SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
           await pref.reload();
           String? imgUrl = data['img_url'];
           String dirPath = '${dir.path}/ResultImages';
@@ -185,20 +180,6 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     }
   }
 
-  void storageInit() async {
-    try {
-      final tmpDir = await getTemporaryDirectory();
-      final appDir = await getApplicationDocumentsDirectory();
-
-      ref.read(tempDirPathProvider.notifier).update((state) => tmpDir.path);
-      ref.read(appDirPathProvider.notifier).update((state) => appDir.path);
-      checkEditorState(ref);
-      reportInit();
-    } catch (e) {
-      ref.read(tempDirPathProvider.notifier).update((state) => null);
-      ref.read(appDirPathProvider.notifier).update((state) => null);
-    }
-  }
 
   void reportInit() {
     final bool randBool = math.Random().nextBool();
@@ -225,11 +206,15 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     super.initState();
     logScreenView('HomeScreen');
 
-    /// Storage Provider Init
-    storageInit();
+    /// AI 사진 생성된거 못받은거 있는지 확인
+    checkEditorState(ref);
 
-    /// FCM Message control 초기화
-    firstBuildCompleter.future.then((_) => setupInteractedMessage());
+    firstBuildCompleter.future.then((_) {
+      // 소마 발표용 report 값 자동 설정
+      reportInit();
+      // FCM Message control 초기화
+      setupInteractedMessage();
+    });
     // setupInteractedMessage();
 
     /// Tab bar 컨트롤러 초기화
@@ -249,38 +234,22 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     if (!firstBuildCompleter.isCompleted) firstBuildCompleter.complete();
-    final resp = ref.watch(userProvider);
 
-    if (resp is ModelLoading) {
-      return const DefaultLayout(
-        backgroundColor: PRIMARY_BLUE,
-        child: Center(
-          child: CircularProgressIndicator(color: Colors.white),
-        ),
-      );
-    } else if (resp is ModelError) {
-      if (resp.message == 'First Login') {
-        return const InitAgreeDialog();
-      } else {
-        return ErrorScreen(
-          errorText: resp.message,
-          offPageMove: true,
-        );
-      }
-    }
-
-    return DefaultLayout(
-      appbar: renderAppBar(),
-      // bottomNavigationBar:
-      backgroundColor: const Color(0xFFF3F3F3),
-      child: SafeArea(
-        top: false,
-        child: TabBarView(
-          physics: const NeverScrollableScrollPhysics(),
-          controller: controller,
-          children: const [
-            HomeScreen(),
-          ],
+    return PopScope(
+      canPop: false,
+      child: DefaultLayout(
+        appbar: renderAppBar(),
+        // bottomNavigationBar:
+        backgroundColor: const Color(0xFFF3F3F3),
+        child: SafeArea(
+          top: false,
+          child: TabBarView(
+            physics: const NeverScrollableScrollPhysics(),
+            controller: controller,
+            children: const [
+              HomeScreen(),
+            ],
+          ),
         ),
       ),
     );
@@ -288,6 +257,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
 
   AppBar renderAppBar() {
     return AppBar(
+      automaticallyImplyLeading: false,
       backgroundColor: const Color(0xFFF3F3F3),
       centerTitle: false,
       elevation: 0,

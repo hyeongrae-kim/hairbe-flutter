@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/hair/datasource/hairbook_remote_data_source.dart';
 import 'package:hairbe_front/hair/model/hairbook_params_model.dart';
-import 'package:hairbe_front/hair/repository/hairbook_repository.dart';
 
 final hairBookParamsProvider = StateProvider<HairBookParamsModel>((ref) => HairBookParamsModel());
 
 final hairBookProvider = StateNotifierProvider((ref) {
-  final repository = ref.watch(hairBookRepositoryProvider);
+  final remoteDataSource = ref.watch(hairBookRemoteDataSourceProvider);
   final hairBookParams = ref.watch(hairBookParamsProvider);
   final notifier = HairBookStateNotifier(
-    repository: repository,
+    remoteDataSource: remoteDataSource,
     hairBookParams: hairBookParams,
   );
 
@@ -17,11 +17,11 @@ final hairBookProvider = StateNotifierProvider((ref) {
 });
 
 class HairBookStateNotifier extends StateNotifier<ModelBase> {
-  final HairBookRepository repository;
+  final HairBookRemoteDataSource remoteDataSource;
   final HairBookParamsModel hairBookParams;
 
   HairBookStateNotifier({
-    required this.repository,
+    required this.remoteDataSource,
     required this.hairBookParams,
   }) : super(ModelLoading()) {
     getHairBook();
@@ -31,7 +31,7 @@ class HairBookStateNotifier extends StateNotifier<ModelBase> {
     try {
       state = ModelLoading();
 
-      final resp = await repository.getHairBook(
+      final resp = await remoteDataSource.getHairBook(
         hairBookParams.hairLength,
         hairBookParams.layered,
         hairBookParams.perm,

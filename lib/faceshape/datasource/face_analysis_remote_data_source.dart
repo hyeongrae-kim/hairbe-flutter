@@ -10,21 +10,21 @@ import 'package:retrofit/retrofit.dart';
 import 'package:dio/dio.dart' hide Headers;
 import 'package:riverpod/riverpod.dart';
 
-part 'face_analysis_repository.g.dart';
+part 'face_analysis_remote_data_source.g.dart';
 
-final faceAnalysisRepositoryProvider = Provider((ref) {
+final faceAnalysisRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final repository = FaceAnalysisRepository(
+  final remoteDataSource = FaceAnalysisRemoteDataSource(
     dio,
     baseUrl: 'http://${Env.instance.getHost()}/face',
   );
 
-  return repository;
+  return remoteDataSource;
 });
 
 @RestApi()
-abstract class FaceAnalysisRepository {
-  factory FaceAnalysisRepository(Dio dio, {String baseUrl}) = _FaceAnalysisRepository;
+abstract class FaceAnalysisRemoteDataSource {
+  factory FaceAnalysisRemoteDataSource(Dio dio, {String baseUrl}) = _FaceAnalysisRemoteDataSource;
 
   @POST('/analysis')
   @MultiPart()

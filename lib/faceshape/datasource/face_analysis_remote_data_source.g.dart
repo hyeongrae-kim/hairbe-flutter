@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'face_analysis_repository.dart';
+part of 'face_analysis_remote_data_source.dart';
 
 // **************************************************************************
 // RetrofitGenerator
@@ -8,8 +8,8 @@ part of 'face_analysis_repository.dart';
 
 // ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers
 
-class _FaceAnalysisRepository implements FaceAnalysisRepository {
-  _FaceAnalysisRepository(
+class _FaceAnalysisRemoteDataSource implements FaceAnalysisRemoteDataSource {
+  _FaceAnalysisRemoteDataSource(
     this._dio, {
     this.baseUrl,
   });

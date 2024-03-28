@@ -1,7 +1,13 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/init_agree_dialog.dart';
+import 'package:hairbe_front/common/component/update_dialog.dart';
+import 'package:hairbe_front/common/model/splash_state.dart';
+import 'package:hairbe_front/common/model/user_state.dart';
+import 'package:hairbe_front/common/provider/splash_provider.dart';
 import 'package:hairbe_front/common/view/album_screen.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
@@ -16,30 +22,59 @@ import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/test/imagetset.dart';
-import 'package:hairbe_front/user/view/user_face_history_screen.dart';
+import 'package:hairbe_front/faceshape/view/face_shape_report_history_screen.dart';
+import 'package:hairbe_front/user/provider/user_provider.dart';
 
 import '../../env/Env.dart';
-import '../../user/provider/auth_provider.dart';
 import '../utills/string_to_boolean.dart';
 import '../view/root_tab.dart';
+import '../provider/app_startup_provider.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
   final bool debugMode = Env.instance.getType() == BuildType.dev || kDebugMode;
   final List<FirebaseAnalyticsObserver> observers = debugMode ? [] : [FirebaseAnalyticsObserver(analytics: analytics)];
-  final provider = ref.read(authProvider);
+  final appStartupState = ref.watch(appStartupProvider);
 
   return GoRouter(
     observers: observers,
     initialLocation: '/splash',
     // refreshListenable: 여기에 들어가는 상태값이 변경될 때 마다도 Redirect 실행
-    refreshListenable: provider,
+    // refreshListenable: provider,
     // redirect: 네비게이션을 할 때 마다 실행되는 것
-    redirect: provider.redirectLogic,
+    redirect: (BuildContext context, GoRouterState state) {
+      if (state.fullPath.toString() == SplashScreen.routeName) {
+        if (appStartupState.isLoading) {
+          return null;
+        } else if (appStartupState.hasValue) {
+          final splashState = ref.read(splashNotifierProvider).value;
+          final userState = ref.read(userNotifierProvider).value;
+          if (splashState == null || userState == null) {
+            return Uri(path: ErrorScreen.routeName, queryParameters: {'error_text': 'errorFromStartupProvider'}).toString();
+          }
+          switch (splashState) {
+            case ServerRepair():
+              return Uri(path: ServerRepairScreen.routeName, queryParameters: {'message': splashState.repairMsg}).toString();
+            case HaveNewVersion():
+              return UpdateDialog.routeName;
+            case SplashComplete():
+              switch (userState) {
+                case UserInit():
+                  return InitAgreeDialog.routeName;
+                case UserExist():
+                  return '/';
+              }
+          }
+        } else {
+          return Uri(path: ErrorScreen.routeName, queryParameters: {'error_text': 'errorFromStartupProvider'}).toString();
+        }
+      }
+      return null;
+    },
     routes: [
       /// Initial Route
       GoRoute(
-        path: '/splash',
+        path: SplashScreen.routeName,
         pageBuilder: (context, state) => const NoTransitionPage(child: SplashScreen()),
       ),
 
@@ -49,8 +84,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => const NoTransitionPage(child: RootTab()),
       ),
       GoRoute(
-        path: '/server_repair',
+        path: ServerRepairScreen.routeName,
         builder: (context, state) => ServerRepairScreen(serverMessage: state.uri.queryParameters['message']!),
+      ),
+      GoRoute(
+        path: InitAgreeDialog.routeName,
+        pageBuilder: (context, state) => const NoTransitionPage(child: InitAgreeDialog()),
+      ),
+      GoRoute(
+        path: UpdateDialog.routeName,
+        builder: (context, state) => const UpdateDialog(),
       ),
 
       /// Camera Pages
@@ -109,7 +152,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/report_history',
-        builder: (context, state) => const UserFaceHistoryScreen(),
+        builder: (context, state) => const FaceShapeReportHistoryScreen(),
       ),
 
       /// Etc Page Routes
@@ -122,7 +165,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       //   builder: (context, state) => const PrivateAgreementScreen(),
       // ),
       GoRoute(
-        path: '/error',
+        path: ErrorScreen.routeName,
         builder: (context, state) => ErrorScreen(errorText: state.uri.queryParameters['error_text']),
       ),
       GoRoute(

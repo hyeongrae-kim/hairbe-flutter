@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
-import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,6 +12,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../const/default_values.dart';
 
 class InitAgreeDialog extends ConsumerStatefulWidget {
+  static String get routeName => '/init_dialog';
+
   const InitAgreeDialog({Key? key}) : super(key: key);
 
   @override
@@ -26,7 +27,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final double screenW = MediaQuery.of(context).size.width;
+    final double screenW = MediaQuery.sizeOf(context).width;
 
     if (!essentialCheck || !selectCheck) {
       setState(() {
@@ -37,91 +38,74 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
       backgroundColor: PRIMARY_BLUE.withOpacity(0.5),
       body: Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22.0),
+          borderRadius: BorderRadius.circular(12.0),
         ),
-        child: SizedBox(
-          width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
-          height: 285.0,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 26.0),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22.0),
-                  child: Column(
-                    children: [
-                      totalCheck(),
-                      const SizedBox(height: 10.0),
-                      const Divider(
-                        color: DARK_GREY,
-                        height: 1.0,
+        child: IntrinsicHeight(
+          child: SizedBox(
+            width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0,),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        totalCheck(),
+                        const SizedBox(height: 10.0),
+                        const Divider(
+                          color: DARK_GREY,
+                          height: 1.0,
+                        ),
+                        const SizedBox(height: 10.0),
+                        secondCheck(),
+                        const SizedBox(height: 10.0),
+                        thirdCheck(),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 72.0),
+                  GestureDetector(
+                    onTap: () async {
+                      if (!essentialCheck) return;
+
+                      if (essentialCheck) GACustomEvents.logFirstUser(GACustomEvents.initUserEssentialCheck);
+                      if (selectCheck) GACustomEvents.logFirstUser(GACustomEvents.initUserSelectCheck);
+                      GACustomEvents.logFirstUser(GACustomEvents.initUserEnterService);
+
+                      try {
+                        await ref
+                            .read(userNotifierProvider.notifier)
+                            .registerNewUser(privacyPolicyConsent: essentialCheck, advertisementConsent: selectCheck);
+                        if(context.mounted) context.push('/');
+                      } catch (e) {
+                        if(context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': 'errorFromInitDialog'}).toString());
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12.0,
                       ),
-                      const SizedBox(height: 10.0),
-                      secondCheck(),
-                      const SizedBox(height: 10.0),
-                      thirdCheck(),
-                    ],
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: () async {
-                  if (!essentialCheck) {
-                    return;
-                  }
-                  SharedPreferences? pref = await ref.read(prefProvider);
-                  if (pref == null) {
-                    /// todo shared pref error state
-                    return;
-                  }
-                  final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
-
-                  PrivacyPolicyAgreementRequestModel policy = PrivacyPolicyAgreementRequestModel(
-                    advertisementConsent: selectCheck,
-                    privacyPolicyConsent: essentialCheck,
-                  );
-                  UserCreateModel userCreateParams = UserCreateModel(
-                    deviceInfoRequest: DeviceInfoRequestModel(
-                      registrationToken: '',
-                    ),
-                    privacyPolicyAgreementRequest: policy,
-                    language: language.toUpperCase(),
-                  );
-
-                  ref.read(userCreateParamsProvider.notifier).update((state) => userCreateParams);
-                  await ref.read(userProvider.notifier).getUserName();
-                  if (essentialCheck) {
-                    logFirstUser('InitUserEssentialCheck');
-                  }
-                  if (selectCheck) {
-                    logFirstUser('InitUserSelectCheck');
-                  }
-                  logFirstUser('InitUserEnterService');
-                },
-                child: Container(
-                  height: 54,
-                  decoration: BoxDecoration(
-                    color: essentialCheck ? PRIMARY_BLUE : LIGHT_GREY,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(22.0),
-                      bottomRight: Radius.circular(22.0),
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      Intl.message('confirmButton'),
-                      style: TextStyle(
-                        fontSize: 17.0,
-                        fontWeight: FontWeight.w400,
-                        color: essentialCheck ? Colors.white : Colors.black,
+                      decoration: BoxDecoration(
+                        color: essentialCheck ? PRIMARY_BLUE : LIGHT_GREY,
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: Center(
+                        child: Text(
+                          Intl.message('confirmButton'),
+                          style: TextStyle(
+                            fontSize: 15.0,
+                            fontWeight: FontWeight.w700,
+                            color: essentialCheck ? Colors.white : Colors.black,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -186,11 +170,9 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
         GestureDetector(
           onTap: () async {
             try {
-              SharedPreferences? pref = await ref.read(prefProvider);
-              if (pref == null) {
-                /// todo shared pref error state
-                return;
-              }
+              SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
+              await pref.reload();
+
               final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
               final Uri url = language == KOREAN
                   ? Uri.parse('https://hairbe-privacyagreement.oopy.io/')

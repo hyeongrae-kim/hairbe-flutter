@@ -3,6 +3,8 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:intl/intl.dart';
 
 class ServerRepairScreen extends StatelessWidget {
+  static String get routeName => '/server_repair';
+
   final String serverMessage;
 
   const ServerRepairScreen({

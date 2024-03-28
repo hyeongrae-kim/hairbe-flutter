@@ -650,10 +650,10 @@ class S {
     );
   }
 
-  /// `Upcoming update\non December`
+  /// `Release scheduled`
   String get editorSelectorCloseButton {
     return Intl.message(
-      'Upcoming update\non December',
+      'Release scheduled',
       name: 'editorSelectorCloseButton',
       desc: '',
       args: [],

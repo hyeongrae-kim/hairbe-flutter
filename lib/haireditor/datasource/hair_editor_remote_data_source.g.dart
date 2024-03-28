@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'hair_editor_repository.dart';
+part of 'hair_editor_remote_data_source.dart';
 
 // **************************************************************************
 // RetrofitGenerator
@@ -8,8 +8,8 @@ part of 'hair_editor_repository.dart';
 
 // ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers
 
-class _HairEditorRepository implements HairEditorRepository {
-  _HairEditorRepository(
+class _HairEditorRemoteDataSource implements HairEditorRemoteDataSource {
+  _HairEditorRemoteDataSource(
     this._dio, {
     this.baseUrl,
   });

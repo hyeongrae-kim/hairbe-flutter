@@ -11,6 +11,7 @@ import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
+import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
 import '../component/permission_dialog.dart';
 import '../const/default_values.dart';

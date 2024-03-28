@@ -7,18 +7,18 @@ import 'package:riverpod/riverpod.dart';
 
 import '../model/hairbook_model.dart';
 
-part 'hairbook_repository.g.dart';
+part 'hairbook_remote_data_source.g.dart';
 
-final hairBookRepositoryProvider = Provider((ref) {
+final hairBookRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final repository = HairBookRepository(dio, baseUrl: 'http://${Env.instance.getHost()}/hairBook');
+  final remoteDataSource = HairBookRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}/hairBook');
 
-  return repository;
+  return remoteDataSource;
 });
 
 @RestApi()
-abstract class HairBookRepository {
-  factory HairBookRepository(Dio dio, {String baseUrl}) = _HairBookRepository;
+abstract class HairBookRemoteDataSource {
+  factory HairBookRemoteDataSource(Dio dio, {String baseUrl}) = _HairBookRemoteDataSource;
 
   @GET('')
   Future<Model<List<HairBookModel>>> getHairBook(

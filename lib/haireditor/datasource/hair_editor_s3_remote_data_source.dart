@@ -8,18 +8,18 @@ import 'package:dio/dio.dart' hide Headers;
 
 import '../../common/dio/dio.dart';
 
-part 'hair_editor_s3_repository.g.dart';
+part 'hair_editor_s3_remote_data_source.g.dart';
 
-final hairEditorS3RepositoryProvider = Provider((ref) {
+final hairEditorS3RemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final repository = HairEditorS3Repository(dio);
+  final remoteDataSource = HairEditorS3RemoteDataSource(dio);
 
-  return repository;
+  return remoteDataSource;
 });
 
 @RestApi()
-abstract class HairEditorS3Repository {
-  factory HairEditorS3Repository(Dio dio) = _HairEditorS3Repository;
+abstract class HairEditorS3RemoteDataSource {
+  factory HairEditorS3RemoteDataSource(Dio dio) = _HairEditorS3RemoteDataSource;
 
   @PUT('{s3Url}')
   @MultiPart()

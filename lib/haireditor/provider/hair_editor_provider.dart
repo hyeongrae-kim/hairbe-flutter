@@ -11,14 +11,14 @@ import 'package:hairbe_front/common/dio/dio.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
+import 'package:hairbe_front/haireditor/datasource/hair_editor_remote_data_source.dart';
+import 'package:hairbe_front/haireditor/datasource/hair_editor_s3_remote_data_source.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_files_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
-import 'package:hairbe_front/haireditor/repository/hair_editor_repository.dart';
-import 'package:hairbe_front/haireditor/repository/hair_editor_s3_repository.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,14 +34,14 @@ import 'hair_editor_state_provider.dart';
 final hairEditorRequestFilesProvider = StateProvider<HairEditorRequestFilesModel?>((ref) => null);
 
 final hairEditorProvider = StateNotifierProvider((ref) {
-  final repository = ref.watch(hairEditorRepositoryProvider);
-  final s3Repository = ref.watch(hairEditorS3RepositoryProvider);
+  final service = ref.watch(hairEditorRemoteDataSourceProvider);
+  final s3Service = ref.watch(hairEditorS3RemoteDataSourceProvider);
   final imageEditorValues = ref.watch(imageEditProvider);
   final gender = ref.watch(hairEditorGenderProvider);
   final dio = ref.watch(dioProvider);
   final notifier = HairEditorStateNotifier(
-    repository: repository,
-    s3Repository: s3Repository,
+    service: service,
+    s3Service: s3Service,
     imageEditorValues: imageEditorValues,
     gender: gender,
     dio: dio,
@@ -52,16 +52,16 @@ final hairEditorProvider = StateNotifierProvider((ref) {
 });
 
 class HairEditorStateNotifier extends StateNotifier<ModelBase> {
-  final HairEditorRepository repository;
-  final HairEditorS3Repository s3Repository;
+  final HairEditorRemoteDataSource service;
+  final HairEditorS3RemoteDataSource s3Service;
   final ImageEditModel? imageEditorValues;
   final Gender gender;
   final Dio dio;
   final Ref ref;
 
   HairEditorStateNotifier({
-    required this.repository,
-    required this.s3Repository,
+    required this.service,
+    required this.s3Service,
     required this.imageEditorValues,
     required this.gender,
     required this.dio,
@@ -141,7 +141,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       final completer = Completer<void>();
 
       /// 생성할 이미지 저장 파일 세팅
-      final tempDir = await ref.read(tempDirProvider);
+      final tempDir = ref.read(tempDirProvider).requireValue;
       String imgPath = '${tempDir.path}/$EDITOR_IMAGE_DIR_NAME';
       String now = DateTime.now().year.toString() + DateTime.now().month.toString() + DateTime.now().day.toString();
       String id = const Uuid().v4();
@@ -231,7 +231,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     try {
       // state = ModelLoading();
 
-      final tempDir = await ref.read(tempDirProvider);
+      final tempDir = ref.read(tempDirProvider).requireValue;
       final String? userImagePath = ref.read(cropImageFilePathProvider);
       if(userImagePath==null){
         // state = ModelError(message: errorMsg);
@@ -251,7 +251,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       final String baldImgPath = '$imgPath/${imgName}_baldImgBefore.png';
       await File(baldImgPath).writeAsBytes(cropImgRawData);
 
-      final resp = await repository.getSingleImgUploadAuthorization(imgName: id, part: BALD_EDITOR);
+      final resp = await service.getSingleImgUploadAuthorization(imgName: id, part: BALD_EDITOR);
       if (resp.data == null || resp.error != null) {
         // state = ModelError(message: errorMsg);
         return null;
@@ -279,7 +279,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     final String errorMsg = Intl.message('errorMsgImageProcess');
     try {
       final String? partsType = ref.read(hairEditorPartTypeProvider);
-      SharedPreferences pref = await ref.read(prefProvider);
+      SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
       await pref.reload();
       String? userName = pref.getString(USER_NAME_KEY);
       String? token = await FirebaseMessaging.instance.getToken();
@@ -296,9 +296,9 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       );
       Model<int?> resp;
       if (isBald == true) {
-        resp = await repository.requestBaldImgGeneration(hairEditorRequest: hairEditorRequest);
+        resp = await service.requestBaldImgGeneration(hairEditorRequest: hairEditorRequest);
       } else if (partsType == BANG_EDITOR) {
-        resp = await repository.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
+        resp = await service.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
       } else {
         // state = ModelError(message: errorMsg);
         return null;
@@ -327,9 +327,9 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   }) async {
     const String errorMsg = '이미지 생성에 실패했습니다.';
     try {
-      final SharedPreferences pref = await ref.read(prefProvider);
-      final String? parts = ref.read(hairEditorPartTypeProvider);
+      final SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
       await pref.reload();
+      final String? parts = ref.read(hairEditorPartTypeProvider);
       await pref.setString(EDITOR_IMAGE_NAME_KEY, id);
       await pref.setBool(EDITOR_UPDATE_KEY, false);
 
@@ -340,7 +340,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
       await pref.setString(EDITOR_PART_KEY, parts);
 
       /// s3 upload url 주소 불러오기
-      final resp = await repository.getImgUploadAuthorization(imgName: id, part: parts);
+      final resp = await service.getImgUploadAuthorization(imgName: id, part: parts);
       if (resp.data == null || resp.error != null) {
         state = ModelError(message: errorMsg);
         return;
@@ -393,14 +393,14 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
 
       Model<int?> rankResp;
       if (parts == BANG_EDITOR) {
-        final hairEditorResp = await repository.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
+        final hairEditorResp = await service.requestBangImgGeneration(hairEditorRequest: hairEditorRequest);
         if (!hairEditorResp.success || hairEditorResp.data == null) {
           state = ModelError(message: errorMsg);
           return;
         }
         rankResp = hairEditorResp;
       } else if (parts == MEN_EDITOR) {
-        final hairEditorResp = await repository.requestFullHairImgGeneration(hairEditorRequest: hairEditorRequest);
+        final hairEditorResp = await service.requestFullHairImgGeneration(hairEditorRequest: hairEditorRequest);
         if (!hairEditorResp.success || hairEditorResp.data == null) {
           state = ModelError(message: errorMsg);
           return;
@@ -438,7 +438,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
     required String part,
   }) async {
     try {
-      final resp = await repository.getResultImgExist(
+      final resp = await service.getResultImgExist(
         imgName: imgName,
         part: part,
       );
@@ -454,7 +454,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
   Future<bool> saveResultImgFromServer(String imgName, String part) async {
     const String errorMsg = '';
     try {
-      final resp = await repository.getResultImg(imgName: imgName, part: part);
+      final resp = await service.getResultImg(imgName: imgName, part: part);
       if (!resp.success || resp.data == null) {
         return false;
       }

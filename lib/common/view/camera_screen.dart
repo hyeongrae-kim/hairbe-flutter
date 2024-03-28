@@ -64,7 +64,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
     /// 이를 막기위해 render 끝나자마자 호출하도록 설정.
     if (widget.type == CAMERA_TYPE_REPORT) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        SharedPreferences pref = await ref.read(prefProvider);
+        SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
         await pref.reload();
 
         final String? date = pref.getString(CAMERA_DIALOG_DATE_KEY);
@@ -415,7 +415,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
             onTap: () async {
               if (widget.type == CAMERA_TYPE_REPORT) {
                 if (cropping) return;
-                final tempDir = await ref.read(tempDirProvider);
+                final tempDir = ref.read(tempDirProvider).requireValue;
                 String tempDirPath = tempDir.path;
 
                 Uint8List imageBytes = await photo!.readAsBytes();

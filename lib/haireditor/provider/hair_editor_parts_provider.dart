@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
+import 'package:hairbe_front/haireditor/datasource/hair_editor_remote_data_source.dart';
+import 'package:hairbe_front/haireditor/datasource/hair_editor_s3_remote_data_source.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_parts_list_model.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
@@ -13,16 +15,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../common/dio/dio.dart';
 import '../../common/model/base_model.dart';
-import '../repository/hair_editor_repository.dart';
-import '../repository/hair_editor_s3_repository.dart';
 
 final hairEditorPartsProvider = StateNotifierProvider((ref) {
-  final repository = ref.watch(hairEditorRepositoryProvider);
-  final s3Repository = ref.watch(hairEditorS3RepositoryProvider);
+  final remoteDataSource = ref.watch(hairEditorRemoteDataSourceProvider);
+  final s3RemoteDataSource = ref.watch(hairEditorS3RemoteDataSourceProvider);
   final dio = ref.watch(dioProvider);
   final notifier = HairEditorPartsStateNotifier(
-    repository: repository,
-    s3Repository: s3Repository,
+    remoteDataSource: remoteDataSource,
+    s3RemoteDataSource: s3RemoteDataSource,
     dio: dio,
     ref: ref,
   );
@@ -31,14 +31,14 @@ final hairEditorPartsProvider = StateNotifierProvider((ref) {
 });
 
 class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
-  final HairEditorRepository repository;
-  final HairEditorS3Repository s3Repository;
+  final HairEditorRemoteDataSource remoteDataSource;
+  final HairEditorS3RemoteDataSource s3RemoteDataSource;
   final Dio dio;
   final Ref ref;
 
   HairEditorPartsStateNotifier({
-    required this.repository,
-    required this.s3Repository,
+    required this.remoteDataSource,
+    required this.s3RemoteDataSource,
     required this.dio,
     required this.ref,
   }) : super(ModelLoading());
@@ -53,12 +53,12 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
       return;
     }
     try {
-      final appDir = await ref.read(appDirProvider);
-      final SharedPreferences prefs = await ref.read(prefProvider);
+      final appDir = ref.read(appDirProvider).requireValue;
+      final SharedPreferences prefs = ref.read(sharedPreferencesProvider).requireValue;
       await prefs.reload();
 
       /// 서버로부터 이미지 리스트 항목 불러오기
-      final imageNamesResp = await repository.getHairEditorImagesList(part: partsType);
+      final imageNamesResp = await remoteDataSource.getHairEditorImagesList(part: partsType);
       if (imageNamesResp is ModelError) {
         state = ModelError(message: errorMsg);
         return;
@@ -83,7 +83,7 @@ class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
 
         /// 썸네일, 파츠 이미지 서버요청 및 정렬, 에러처리
         final String language = prefs.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
-        final imageListResp = await repository.getHairEditorImages(
+        final imageListResp = await remoteDataSource.getHairEditorImages(
           part: partsType,
           language: language.toUpperCase(),
         );

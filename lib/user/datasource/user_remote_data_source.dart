@@ -10,21 +10,21 @@ import 'package:retrofit/retrofit.dart';
 
 import '../../common/model/base_model.dart';
 
-part 'user_repository.g.dart';
+part 'user_remote_data_source.g.dart';
 
-final userRepositoryProvider = Provider((ref) {
+final userRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final repository = UserRepository(
+  final remoteDataSource = UserRemoteDataSource(
     dio,
     baseUrl: 'http://${Env.instance.getHost()}/user',
   );
 
-  return repository;
+  return remoteDataSource;
 });
 
 @RestApi()
-abstract class UserRepository {
-  factory UserRepository(Dio dio, {String baseUrl}) = _UserRepository;
+abstract class UserRemoteDataSource {
+  factory UserRemoteDataSource(Dio dio, {String baseUrl}) = _UserRemoteDataSource;
 
   @POST('/create/anonymous')
   Future<Model<String>> getNewUserId(

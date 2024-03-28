@@ -5,21 +5,21 @@ import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/faceshape/model/face_report_data_model.dart';
 import 'package:hairbe_front/faceshape/model/report_create_request_model.dart';
-import 'package:hairbe_front/user/model/user_face_history_model.dart';
+import 'package:hairbe_front/faceshape/model/face_shape_report_history_model.dart';
 import 'package:retrofit/retrofit.dart';
 
-part 'report_repository.g.dart';
+part 'report_remote_data_source.g.dart';
 
-final reportRepositoryProvider = Provider((ref) {
+final reportRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final repository = ReportRepository(dio, baseUrl: 'http://${Env.instance.getHost()}/report');
+  final remoteDataSource = ReportRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}/report');
 
-  return repository;
+  return remoteDataSource;
 });
 
 @RestApi()
-abstract class ReportRepository {
-  factory ReportRepository(Dio dio, {String baseUrl}) = _ReportRepository;
+abstract class ReportRemoteDataSource {
+  factory ReportRemoteDataSource(Dio dio, {String baseUrl}) = _ReportRemoteDataSource;
 
   @POST('/create')
   Future<Model<FaceReportDataModel?>> createReport({
@@ -33,7 +33,7 @@ abstract class ReportRepository {
   });
 
   @GET('/{username}')
-  Future<Model<List<UserFaceHistoryModel>?>> getUserFaceHistory({
+  Future<Model<List<FaceShapeReportHistoryModel>?>> getUserFaceHistory({
     @Path() required String username,
   });
 }

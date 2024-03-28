@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.0.7+11
+version: 2.0.9+13
 
 environment:
   sdk: '>=3.0.3 <4.0.0'
@@ -43,8 +43,7 @@ dependencies:
   #      url: https://github.com/flutter/plugins
   #      path: packages/camera/camera
   #      ref: 9e46048ad2e1f085c1e8f6c77391fa52025e681f
-  native_image_cropper: ^0.3.1
-  image: ^4.0.17
+
   dio: ^5.2.1+1
   flutter_riverpod: ^2.3.6
   http_parser: ^4.0.2
@@ -58,12 +57,7 @@ dependencies:
   json_annotation: ^4.8.1
   flutter_native_splash: ^2.3.1
   share_plus: ^7.0.2
-  firebase_core: ^2.15.0
-  firebase_analytics: ^10.4.4
-  firebase_crashlytics: ^3.3.4
-  firebase_messaging: ^14.6.5
-  flutter_local_notifications: ^15.1.0+1
-  firebase_remote_config: ^4.2.4
+
   yaml: ^3.1.2
   store_redirect: ^2.0.1
   url_launcher: ^6.1.12
@@ -74,7 +68,7 @@ dependencies:
   uuid: ^3.0.7
   shared_preferences: ^2.2.1
   shimmer: ^3.0.0
-  image_gallery_saver: ^2.0.3
+
   device_info_plus: ^9.0.3
   go_router: ^11.1.2
   crypto: ^3.0.3
@@ -84,7 +78,19 @@ dependencies:
     sdk: flutter
   device_preview: ^1.1.0
   debounce_throttle: ^2.0.0
-  photo_manager: ^2.8.0
+  # Analytics and Notification Packages
+  firebase_core: ^2.15.0
+  firebase_analytics: ^10.4.4
+  firebase_crashlytics: ^3.3.4
+  firebase_messaging: ^14.6.5
+  flutter_local_notifications: ^15.1.0+1
+  firebase_remote_config: ^4.2.4
+  # Image Packages
+  native_image_cropper: ^0.3.1
+  image: ^4.0.17
+  photo_manager: ^3.0.0
+  photo_manager_image_provider: ^2.1.1
+  image_gallery_saver: ^2.0.3
   flutter_svg: ^2.0.9
   flutter_exif_rotation: ^0.5.1
 

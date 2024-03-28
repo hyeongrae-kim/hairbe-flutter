@@ -8,7 +8,7 @@ const CAMERA_TYPE_REPORT = 'report';
 const CAMERA_TYPE_EDITOR = 'editor';
 
 /// Server State is safe
-const SERVER_SAFE_MSG = 'none';
+const REMOTE_CONFIG_SAFE_MSG = 'none';
 
 /// have force update version state
 const FORCE_UPDATE = 'force_update';

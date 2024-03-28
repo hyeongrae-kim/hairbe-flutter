@@ -7,6 +7,8 @@ import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:intl/intl.dart';
 
 class ErrorScreen extends StatelessWidget {
+  static String get routeName => '/error';
+
   final String? errorText;
   final bool? offPageMove;
   final bool? goHomeScreen;

@@ -97,7 +97,7 @@ class AnalysisReportScreen extends ConsumerWidget {
     // final stylesToAvoid = dummyReport.stylesToAvoidDto;
     // final faceAnalysisId = dummyReport.faceAnalysisId;
 
-    final String webLink = 'https://hairbe.netlify.app/?faceShape=${faceShapeReport.faceLengthType}-${faceShapeReport.faceShapeType}';
+    final String webLink = 'https://hairbe.pages.dev/?faceShape=${faceShapeReport.faceLengthType}-${faceShapeReport.faceShapeType}';
 
     /// recommended Style: effectedBy 없는경우 걸러내기
     List<SelectedStyleModel> recommendedStylesList = [];

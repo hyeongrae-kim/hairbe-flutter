@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
-import 'package:hairbe_front/user/provider/user_history_provider.dart';
+import 'package:hairbe_front/faceshape/provider/face_shape_report_history_provider.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -61,10 +61,7 @@ class HomeScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 18.0),
         GestureDetector(
-          onTap: () {
-            ref.read(userHistoryProvider.notifier).getUserFaceHistory();
-            context.push('/report_history');
-          },
+          onTap: () => context.push('/report_history'),
           child: menuButton(
             screenW,
             Intl.message('faceReportHistoryButton'),
@@ -144,6 +141,11 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 32),
       ],
     );
+  }
+
+  void moveFaceHistoryViewAndFetchData(WidgetRef ref, BuildContext context){
+
+    context.push('/report_history');
   }
 
   void moveReportCameraPage(WidgetRef ref, BuildContext context) {

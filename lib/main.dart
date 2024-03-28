@@ -14,12 +14,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
-import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'common/provider/route_provider.dart';
+import 'common/router/route_provider.dart';
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
 import 'generated/l10n.dart';
@@ -154,7 +153,7 @@ void main() async {
 
   /// Firebase Init. option file 세팅
   FirebaseOptions currentPlatform = await _initializeFirebaseOption();
-  await Firebase.initializeApp(options: currentPlatform);
+  await Firebase.initializeApp(name: Env.instance==BuildType.dev ? "hairbe_dev" : "hairbe_prod",options: currentPlatform,);
 
   /// Fcm init
   initializeNotification();
@@ -169,51 +168,25 @@ void main() async {
     };
   }
 
-  /// Check language code from SharedPreference and initialize
-  SharedPreferences pref = await SharedPreferences.getInstance();
-  String? prefLnCode = pref.getString(LANGUAGE_CODE_KEY);
-  String deviceLnCode = Platform.localeName.split('_')[0];
-  String languageCode = ENGLISH;
-  if (prefLnCode == null) {
-    if (deviceLnCode == KOREAN) {
-      await pref.setString(LANGUAGE_CODE_KEY, deviceLnCode);
-      languageCode = deviceLnCode;
-    } else {
-      await pref.setString(LANGUAGE_CODE_KEY, ENGLISH);
-      languageCode = ENGLISH;
-    }
-  } else {
-    languageCode = prefLnCode;
-  }
-
   runApp(
-    DevicePreview(
-      enabled: false,
-      builder: (context) => ProviderScope(
-        child: _App(
-          languageCode: languageCode,
-        ),
-      ),
+    const ProviderScope(
+      child: _App(),
     ),
   );
 }
 
 class _App extends ConsumerWidget {
-  final String languageCode;
 
   const _App({
-    required this.languageCode,
     Key? key,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-    ref.read(userProvider.notifier).checkUserState();
+    String deviceLnCode = Platform.localeName.split('_')[0];
 
     return MaterialApp.router(
-      // locale: DevicePreview.locale(context),
-      // builder: DevicePreview.appBuilder,
       title: 'HairBe',
       theme: ThemeData(
         fontFamily: 'NotoSans',
@@ -229,7 +202,7 @@ class _App extends ConsumerWidget {
       supportedLocales: S.delegate.supportedLocales,
       localeResolutionCallback: (deviceLocale, supportedLocales) {
         return Locale(
-          languageCode,
+          deviceLnCode,
         );
       },
     );

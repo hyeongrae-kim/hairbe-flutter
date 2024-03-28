@@ -39,25 +39,25 @@ class EditResultScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final screenW = MediaQuery.of(context).size.width;
-    final screenH = MediaQuery.of(context).size.height;
-    final spaces = MediaQuery.of(context).padding.top + MediaQuery.of(context).padding.bottom + AppBar().preferredSize.height;
+    final size = MediaQuery.sizeOf(context);
+    final screenW = size.width;
+    final screenH = size.height;
+    final padding = MediaQuery.paddingOf(context);
+    final spaces = padding.vertical + AppBar().preferredSize.height;
     final bottomH = screenH - (screenW + spaces);
 
-    final appDirPath = ref.read(appDirPathProvider);
-    final resultImgPath = '${appDirPath!}/ResultImages/resultImg.png';
+    final appDirPath = ref.read(appDirProvider).requireValue.path;
+    final resultImgPath = '$appDirPath/ResultImages/resultImg.png';
 
     final waitRank = ref.read(hairEditorWaitRankProvider);
     final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
 
-    return WillPopScope(
-      onWillPop: () async {
-        if (hairEditorState == HairEditorState.loading) {
-          return false;
-        } else {
+    return PopScope(
+      canPop: hairEditorState == HairEditorState.loading ? false : true,
+      onPopInvoked: (didPop){
+        if(hairEditorState != HairEditorState.loading){
           ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
           editorPrefsClear();
-          return true;
         }
       },
       child: DefaultLayout(
@@ -305,9 +305,10 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
 
   void checkFCMErrorState() async {
     /// 완료받아서 들어올 시 검사안함
-    SharedPreferences? pref = await ref.read(prefProvider);
+    SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
+    await pref.reload();
     int? waitRank = ref.read(hairEditorWaitRankProvider);
-    if (pref == null || waitRank == null) {
+    if (waitRank == null) {
       return;
     }
 
@@ -354,8 +355,8 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   Widget build(BuildContext context) {
     final screenW = MediaQuery.of(context).size.width;
     final hairEditorState = ref.watch(hairEditorStateProvider);
-    final appDirPath = ref.read(appDirPathProvider);
-    final resultImgPath = '${appDirPath!}/ResultImages/resultImg.png';
+    final appDirPath = ref.read(appDirProvider).requireValue.path;
+    final resultImgPath = '$appDirPath/ResultImages/resultImg.png';
 
     if (hairEditorState == HairEditorState.complete) {
       logScreenView('EditorGetResultScreen');
@@ -441,7 +442,7 @@ class _ButtonsState extends ConsumerState<_Buttons> {
       children: [
         GestureDetector(
           onTap: () {
-            String? appDirPath = ref.read(appDirPathProvider);
+            String appDirPath = ref.read(appDirProvider).requireValue.path;
             logButtonClick('AIImageShareButton');
             XFile file = XFile('$appDirPath/ResultImages/resultImg.png');
             Share.shareXFiles([file]);
@@ -465,13 +466,8 @@ class _ButtonsState extends ConsumerState<_Buttons> {
               clickSave = true;
             });
             logButtonClick('AIImageSaveButton');
-            String? appDirPath = ref.read(appDirPathProvider);
-            if (appDirPath == null) {
-              setState(() {
-                clickSave = false;
-              });
-              return;
-            }
+            String appDirPath = ref.read(appDirProvider).requireValue.path;
+
             if (Platform.isAndroid) {
               DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
               AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;

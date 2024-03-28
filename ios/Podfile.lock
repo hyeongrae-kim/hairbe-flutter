@@ -403,7 +403,7 @@ SPEC CHECKSUMS:
   FirebaseMessaging: bb2c4f6422a753038fe137d90ae7c1af57251316
   FirebaseRemoteConfig: bc7f260e6596956fafbb532443c19bd3c30f5258
   FirebaseSessions: a4ee211eeb31a2224cd8d9d4e30a0fccde9aa00c
-  Flutter: f04841e97a9d0b0a8025694d0796dd46242b2854
+  Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
   flutter_exif_rotation: de6b54e8bd54a687f28d6397d1a890391de41111
   flutter_image_compress_common: ec1d45c362c9d30a3f6a0426c297f47c52007e3e
   flutter_local_notifications: 0c0b1ae97e741e1521e4c1629a459d04b9aec743
@@ -444,4 +444,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 04beb6bae481d94093b14011a0334b619aff1028
 
-COCOAPODS: 1.12.1
+COCOAPODS: 1.15.2

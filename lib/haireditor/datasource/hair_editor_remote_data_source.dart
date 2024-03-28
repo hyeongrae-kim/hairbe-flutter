@@ -11,18 +11,18 @@ import '../../common/dio/dio.dart';
 import '../../common/model/base_model.dart';
 import '../model/hair_editor_images_model.dart';
 
-part 'hair_editor_repository.g.dart';
+part 'hair_editor_remote_data_source.g.dart';
 
-final hairEditorRepositoryProvider = Provider((ref) {
+final hairEditorRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final repository = HairEditorRepository(dio, baseUrl: 'http://${Env.instance.getHost()}');
+  final remoteDataSource = HairEditorRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}');
 
-  return repository;
+  return remoteDataSource;
 });
 
 @RestApi()
-abstract class HairEditorRepository {
-  factory HairEditorRepository(Dio dio, {String baseUrl}) = _HairEditorRepository;
+abstract class HairEditorRemoteDataSource {
+  factory HairEditorRemoteDataSource(Dio dio, {String baseUrl}) = _HairEditorRemoteDataSource;
 
   @GET('/api/v1/HairEditTool/presignUploadUrls')
   Future<Model<List<HairEditorUploadUrlModel>?>> getImgUploadAuthorization({

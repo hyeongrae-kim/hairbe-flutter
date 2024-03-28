@@ -71,7 +71,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "editorSelectScreenFooterTitle":
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
-            MessageLookupByLibrary.simpleMessage("12월 중 오픈"),
+            MessageLookupByLibrary.simpleMessage("추후 업데이트 예정"),
         "errorMsg": MessageLookupByLibrary.simpleMessage("에러가 발생하였습니다."),
         "errorMsgCamera":
             MessageLookupByLibrary.simpleMessage("촬영 가능한 카메라가\n존재하지 않습니다."),
@@ -118,7 +118,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "getAIImageFromEditorSelect":
             MessageLookupByLibrary.simpleMessage("⚡️ 도착한 헤어 스타일 체험 기록이 있어요!"),
         "getReportButton": MessageLookupByLibrary.simpleMessage("결과 보러가기"),
-        "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트"),
+        "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트 하러가기"),
         "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
             "이미지 생성중에는\n다른 이미지를 생성할 수 없습니다."),
         "homeButton": MessageLookupByLibrary.simpleMessage("홈화면으로 가기"),
@@ -191,7 +191,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "takePhotoButton": MessageLookupByLibrary.simpleMessage("사진 촬영하러 가기"),
         "termsButton": MessageLookupByLibrary.simpleMessage("이용약관"),
         "title": MessageLookupByLibrary.simpleMessage("헤어비"),
-        "updateLaterButton": MessageLookupByLibrary.simpleMessage("나중에"),
+        "updateLaterButton": MessageLookupByLibrary.simpleMessage("나중에 하기"),
         "weekNoShowMsg": MessageLookupByLibrary.simpleMessage("일주일 동안 보지 않기"),
         "yesButton": MessageLookupByLibrary.simpleMessage("예")
       };

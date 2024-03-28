@@ -150,10 +150,8 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.of(context).size.width;
 
-    return WillPopScope(
-      onWillPop: () async {
-        return false;
-      },
+    return PopScope(
+      canPop: false,
       child: DefaultLayout(
         backgroundColor: Colors.black,
         child: Stack(
@@ -220,7 +218,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                 loading = true;
                               });
                               try {
-                                final tempDir = await ref.read(tempDirProvider);
+                                final tempDir = ref.read(tempDirProvider).requireValue;
                                 final String imgDirPath = '${tempDir.path}/$EDITOR_IMAGE_DIR_NAME';
                                 final String imgPath = '$imgDirPath/${EDITOR_CROP_IAMGE_NAME}_${const Uuid().v4()}.jpeg';
                                 if (!Directory(imgDirPath).existsSync()) {
@@ -267,6 +265,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   loading = false;
                                 });
                               } catch (e) {
+                                print(e);
                                 showErrorDialog(context, Intl.message('errorMsgImageCrop'));
                                 setState(() {
                                   loading = false;

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'report_repository.dart';
+part of 'report_remote_data_source.dart';
 
 // **************************************************************************
 // RetrofitGenerator
@@ -8,8 +8,8 @@ part of 'report_repository.dart';
 
 // ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers
 
-class _ReportRepository implements ReportRepository {
-  _ReportRepository(
+class _ReportRemoteDataSource implements ReportRemoteDataSource {
+  _ReportRemoteDataSource(
     this._dio, {
     this.baseUrl,
   });
@@ -83,14 +83,14 @@ class _ReportRepository implements ReportRepository {
   }
 
   @override
-  Future<Model<List<UserFaceHistoryModel>?>> getUserFaceHistory(
+  Future<Model<List<FaceShapeReportHistoryModel>?>> getUserFaceHistory(
       {required username}) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio.fetch<Map<String, dynamic>>(
-        _setStreamType<Model<List<UserFaceHistoryModel>>>(Options(
+        _setStreamType<Model<List<FaceShapeReportHistoryModel>>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -102,11 +102,11 @@ class _ReportRepository implements ReportRepository {
               data: _data,
             )
             .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
-    final value = Model<List<UserFaceHistoryModel>>.fromJson(
+    final value = Model<List<FaceShapeReportHistoryModel>>.fromJson(
       _result.data!,
       (json) => (json as List<dynamic>)
-          .map<UserFaceHistoryModel>(
-              (i) => UserFaceHistoryModel.fromJson(i as Map<String, dynamic>))
+          .map<FaceShapeReportHistoryModel>((i) =>
+              FaceShapeReportHistoryModel.fromJson(i as Map<String, dynamic>))
           .toList(),
     );
     return value;

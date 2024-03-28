@@ -61,8 +61,8 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
     final double screenW = MediaQuery.of(context).size.width;
     final double screenH = MediaQuery.of(context).size.height;
     final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
-    final String? tempDirPath = ref.watch(tempDirPathProvider);
-    final String? appDirPath = ref.watch(appDirPathProvider);
+    final String tempDirPath = ref.watch(tempDirProvider).requireValue.path;
+    final String appDirPath = ref.watch(appDirProvider).requireValue.path;
 
     return DefaultLayout(
       appbar: defaultAppBar(
@@ -79,7 +79,8 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                   const SizedBox(height: 10.0),
                   GestureDetector(
                     onTap: () async {
-                      final SharedPreferences pref = await ref.read(prefProvider);
+                      final SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
+                      await pref.reload();
                       logButtonClick('CheckResultImageButton');
                       if (tempDirPath == null || appDirPath == null) {
                         if (context.mounted) showErrorDialog(context, Intl.message('storageRightsDesc'));
@@ -243,7 +244,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
   }
 
   void routeAlbumScreen(double screenH) async {
-    SharedPreferences pref = await ref.read(prefProvider);
+    SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
     await pref.reload();
 
     final String? date = pref.getString(EDITOR_DIALOG_DATE_KEY);

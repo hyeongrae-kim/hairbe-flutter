@@ -46,15 +46,15 @@ class TermsScreen extends StatelessWidget {
   Widget enTerms() {
     return const Text(
       'Article 1 (Purpose)'
-      '\nThis policy aims to stipulate the procedures, conditions, and other related matters regarding the use of services provided by HairBe, as well as the rights and obligations between HairBe and service users.'
+      '\nThis policy aims to stipulate the procedures, conditions, and other related matters regarding the use of services provided by HairBe, as well as the rights and obligations between HairBe and datasource users.'
       '\nArticle 2 (Definitions)'
       '\n\'User\' refers to those who use all the contents of services provided by HairBe.'
       '\n\'Service Content\' refers to all content provided through HairBe. This includes \'Non-member Content\' and \'HairBe Content.\' \'Non-member Content\' refers to \'facial photos,\' \'presence of cheekbones information,\' and \'jaw shape information\' sent to HairBe servers while using HairBe. \'HairBe Content\' includes facial shape analysis reports, analysis result photos, recent analysis records, and all content directly produced by HairBe.'
       '\nArticle 3 (Policy Amendment)'
-      '\nHairBe may modify this policy, service usage methods, relevant guidance, and notifications for the purpose of reflecting changes in the law or service. In the event of policy changes, HairBe will provide advance notice of the amended content in a reasonable manner.'
+      '\nHairBe may modify this policy, datasource usage methods, relevant guidance, and notifications for the purpose of reflecting changes in the law or datasource. In the event of policy changes, HairBe will provide advance notice of the amended content in a reasonable manner.'
       '\nService users can refuse to apply the changed policy. However, in such cases, the provision of services subject to the changed policy will be impossible. If users continue to use the services provided by HairBe even after the amended policy takes effect, it is considered that they have agreed to the changed policy.'
       '\nArticle 4 (Copyright)'
-      '\nThe copyright of all service content provided through HairBe belongs to HairBe and the respective user who provided the content. Users are not allowed to modify or use service content by any means, including publication (online and offline), without HairBe\'s written consent.',
+      '\nThe copyright of all datasource content provided through HairBe belongs to HairBe and the respective user who provided the content. Users are not allowed to modify or use datasource content by any means, including publication (online and offline), without HairBe\'s written consent.',
     );
   }
 }

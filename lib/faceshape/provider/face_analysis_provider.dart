@@ -4,15 +4,15 @@ import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
-import 'package:hairbe_front/faceshape/repository/face_analysis_repository.dart';
+import 'package:hairbe_front/faceshape/datasource/face_analysis_remote_data_source.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final faceAnalysisProvider = StateNotifierProvider((ref) {
-  final faceAnalysisRepository = ref.watch(faceAnalysisRepositoryProvider);
+  final faceAnalysisService = ref.watch(faceAnalysisRemoteDataSourceProvider);
   final faceFromUser = ref.watch(faceFromUserProvider);
   final notifier = FaceAnalysisStateNotifier(
-    faceAnalysisRepository: faceAnalysisRepository,
+    faceAnalysisService: faceAnalysisService,
     faceFromUser: faceFromUser,
     ref: ref,
   );
@@ -21,12 +21,12 @@ final faceAnalysisProvider = StateNotifierProvider((ref) {
 });
 
 class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
-  final FaceAnalysisRepository faceAnalysisRepository;
+  final FaceAnalysisRemoteDataSource faceAnalysisService;
   final FaceFromUser? faceFromUser;
   final Ref ref;
 
   FaceAnalysisStateNotifier({
-    required this.faceAnalysisRepository,
+    required this.faceAnalysisService,
     required this.faceFromUser,
     required this.ref,
   }) : super(ModelLoading());
@@ -35,7 +35,7 @@ class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
     state = ModelLoading();
     int faceAnalysisId;
     try {
-      SharedPreferences pref = await ref.read(prefProvider);
+      SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
       await pref.reload();
       String? username = pref.getString(USER_NAME_KEY);
 
@@ -48,7 +48,7 @@ class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
         return -1;
       }
 
-      final resp = await faceAnalysisRepository.requestPhotoId(
+      final resp = await faceAnalysisService.requestPhotoId(
         username: username,
         cheekbone: faceFromUser!.cheek!.toString(),
         jawShape: faceFromUser!.chin!.name,
@@ -71,7 +71,7 @@ class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
   getFaceAnalysisPhoto(int id) async {
     state = ModelLoading();
     try {
-      final resp = await faceAnalysisRepository.getAnalysisPhoto(faceAnalysisId: id);
+      final resp = await faceAnalysisService.getAnalysisPhoto(faceAnalysisId: id);
 
       if(resp.data==null || resp.success==false){
         state = ModelError(message: Intl.message('errorMsgServerDefault'));

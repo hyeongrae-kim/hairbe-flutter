@@ -9,37 +9,37 @@ import 'package:hairbe_front/common/model/base_model.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/provider/report_provider.dart';
-import 'package:hairbe_front/user/model/user_face_history_model.dart';
-import 'package:hairbe_front/user/provider/user_history_provider.dart';
+import 'package:hairbe_front/faceshape/model/face_shape_report_history_model.dart';
+import 'package:hairbe_front/faceshape/provider/face_shape_report_history_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../common/component/permission_dialog.dart';
 import '../../common/const/default_values.dart';
 
-class UserFaceHistoryScreen extends ConsumerWidget {
-  const UserFaceHistoryScreen({Key? key}) : super(key: key);
+class FaceShapeReportHistoryScreen extends ConsumerWidget {
+  const FaceShapeReportHistoryScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(userHistoryProvider);
-    final screenW = MediaQuery.of(context).size.width;
+    final faceShapeReportHistoryList = ref.watch(faceShapeReportHistoryProvider);
+    final screenW = MediaQuery.sizeOf(context).width;
 
-    if (data is ModelLoading) {
+    if (faceShapeReportHistoryList is ModelLoading) {
       return DefaultLayout(
         appbar: defaultAppBar(context: context),
         child: const Center(
           child: CircularProgressIndicator(),
         ),
       );
-    } else if (data is ModelError) {
-      return ErrorScreen(errorText: data.message);
+    } else if (faceShapeReportHistoryList is ModelError) {
+      return ErrorScreen(errorText: faceShapeReportHistoryList.message);
     }
 
-    data as Model<List<UserFaceHistoryModel>?>;
-    final userHistoryList = data.data;
+    faceShapeReportHistoryList as Model<List<FaceShapeReportHistoryModel>?>;
+    final userHistoryList = faceShapeReportHistoryList.data;
 
-    logScreenView('UserHistoryScreen');
+    GACustomEvents.logScreenView(GACustomEvents.userHistoryScreen);
 
     return DefaultLayout(
       appbar: defaultAppBar(
@@ -54,14 +54,14 @@ class UserFaceHistoryScreen extends ConsumerWidget {
                 itemBuilder: (BuildContext context, int index) {
                   return GestureDetector(
                     onTap: () {
-                      logButtonClick('UserHistoryReportButton');
                       ref.read(reportProvider.notifier).getPreviousReport(userHistoryList[index].id);
+                      logButtonClick('UserHistoryReportButton');
                       context.push('/analysis_report');
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12.0),
                       child: SizedBox(
-                        width: MediaQuery.of(context).size.width,
+                        width: screenW,
                         height: 68,
                         child: Row(
                           children: [
