@@ -53,16 +53,16 @@ class DefaultFirebaseOptions {
     apiKey: 'AIzaSyDMH5LiaWPebcPnugxGZZjvyynubj-I5WM',
     appId: '1:336983383826:android:c9704755388ecea78c1dcb',
     messagingSenderId: '336983383826',
-    projectId: 'flutter-hairbe-datasource',
-    storageBucket: 'flutter-hairbe-datasource.appspot.com',
+    projectId: 'flutter-hairbe-service',
+    storageBucket: 'flutter-hairbe-service.appspot.com',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCbdfq3jrSnoLp3EBaa4mnZMrhwm7XMnBw',
     appId: '1:336983383826:ios:b4277fd0a96b0c1f8c1dcb',
     messagingSenderId: '336983383826',
-    projectId: 'flutter-hairbe-datasource',
-    storageBucket: 'flutter-hairbe-datasource.appspot.com',
+    projectId: 'flutter-hairbe-service',
+    storageBucket: 'flutter-hairbe-service.appspot.com',
     iosClientId: '336983383826-7k4q3h758kqimm13tpguf0ld5qng4iuf.apps.googleusercontent.com',
     iosBundleId: 'com.atowner.hairbe',
   );

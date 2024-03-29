@@ -6,6 +6,8 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:intl/intl.dart';
 
+import '../const/default_values.dart';
+
 class ErrorScreen extends StatelessWidget {
   static String get routeName => '/error';
 
@@ -22,74 +24,113 @@ class ErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    logScreenView('ErrorScreen');
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.sizeOf(context).width;
+    GACustomEvents.logScreenView('ErrorScreen');
 
-    return DefaultLayout(
-      appbar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-        leading: offPageMove != true
-            ? IconButton(
-                onPressed: () {
-                  context.pop();
-                },
-                icon: const Icon(
-                  Icons.arrow_back_ios_outlined,
-                  color: Colors.black,
-                ),
-              )
-            : null,
-      ),
-      child: SafeArea(
-        bottom: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32.0),
-          child: Column(
-            children: [
-              Expanded(
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: screenW,
-                      child: Text(
-                        errorText ?? Intl.message('errorMsg'),
+    return PopScope(
+      canPop: offPageMove == true ? false : true,
+      child: DefaultLayout(
+        child: SafeArea(
+          bottom: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32.0),
+            child: SizedBox(
+              width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Column(
+                    children: [
+                      const Text(
+                        'ERROR!',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 24.0,
+                        style: TextStyle(
+                          fontSize: 28.0,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12.0),
-                    Image.asset(
-                      'asset/img/error_image.png',
-                      width: screenW,
-                      fit: BoxFit.fitWidth,
-                    ),
-                  ],
-                ),
-              ),
-              if (goHomeScreen == true)
-                GestureDetector(
-                  onTap: () {
-                    while(context.canPop()){
-                      context.pop();
-                    }
-                  },
-                  child: CustomTextButton(
-                    buttonName: Intl.message('homeButton'),
-                    buttonColor: PRIMARY_BLUE,
-                    fontSize: 17.0,
-                    width: screenW,
-                    height: 68,
-                    fontColor: Colors.white,
+                      const SizedBox(height: 12.0),
+                      Text(
+                        errorText ?? Intl.message('errorMsg'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18.0,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      Image.asset(
+                        'asset/img/error_image.jpg',
+                        width: screenW,
+                        fit: BoxFit.fitWidth,
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12.0),
-            ],
+                  if (offPageMove == null)
+                    GestureDetector(
+                      onTap: () {
+                        context.pop();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 16.0,
+                        ),
+                        decoration: BoxDecoration(
+                          color: PRIMARY_BLUE,
+                          borderRadius: BorderRadius.circular(24.0),
+                        ),
+                        width: screenW / 2,
+                        child: Center(
+                          child: Text(
+                            Intl.message('goBackButton'),
+                            style: const TextStyle(
+                              fontSize: 15.0,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (goHomeScreen == true)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10.0),
+                      child: GestureDetector(
+                        onTap: () {
+                          while (context.canPop()) {
+                            context.pop();
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 16.0,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24.0),
+                            border: Border.all(
+                              color: PRIMARY_BLUE,
+                              width: 1.0,
+                            ),
+                          ),
+                          width: screenW / 2,
+                          child: Center(
+                            child: Text(
+                              Intl.message('homeButton'),
+                              style: const TextStyle(
+                                fontSize: 15.0,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 12.0),
+                ],
+              ),
+            ),
           ),
         ),
       ),

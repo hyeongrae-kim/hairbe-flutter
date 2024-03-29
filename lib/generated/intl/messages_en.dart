@@ -91,6 +91,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "An error occurred during image processing"),
         "errorMsgImageServer": MessageLookupByLibrary.simpleMessage(
             "We couldn\'t load the image\ndue to a server error.\nPlease regenerate the image"),
+        "errorMsgInitializeApp": MessageLookupByLibrary.simpleMessage(
+            "An error occurred while initializing the app"),
         "errorMsgKakaoTalk": MessageLookupByLibrary.simpleMessage(
             "error occurred\nwhile going to the Kakao Talk channel."),
         "errorMsgLogin": MessageLookupByLibrary.simpleMessage(
@@ -124,6 +126,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "getReportButton":
             MessageLookupByLibrary.simpleMessage("Get Face Shape Report"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("Update"),
+        "goBackButton": MessageLookupByLibrary.simpleMessage("Go back"),
         "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
             "Cannot create another image\nwhile creating an image."),
         "homeButton":
