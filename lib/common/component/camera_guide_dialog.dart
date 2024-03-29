@@ -46,7 +46,7 @@ class _CameraGuideDialogState extends State<CameraGuideDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final double screenW = MediaQuery.of(context).size.width;
+    final double screenW = MediaQuery.sizeOf(context).width;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: screenW - 80 > GUIDE_DIALOG_MAX_WIDTH ? 0 : 40),

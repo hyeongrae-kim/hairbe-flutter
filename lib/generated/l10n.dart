@@ -110,6 +110,16 @@ class S {
     );
   }
 
+  /// `Go back`
+  String get goBackButton {
+    return Intl.message(
+      'Go back',
+      name: 'goBackButton',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Save`
   String get saveButton {
     return Intl.message(
@@ -185,6 +195,16 @@ class S {
     return Intl.message(
       'an error has occurred',
       name: 'errorMsg',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An error occurred while initializing the app`
+  String get errorMsgInitializeApp {
+    return Intl.message(
+      'An error occurred while initializing the app',
+      name: 'errorMsgInitializeApp',
       desc: '',
       args: [],
     );

@@ -68,7 +68,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
         await pref.reload();
 
         final String? date = pref.getString(CAMERA_DIALOG_DATE_KEY);
-        final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
+        final String language = Platform.localeName.split('_')[0];
 
         if (date == null) {
           showCameraGuideDialog(language);

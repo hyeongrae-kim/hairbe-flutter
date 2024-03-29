@@ -8,6 +8,7 @@ import 'package:hairbe_front/common/component/update_dialog.dart';
 import 'package:hairbe_front/common/model/splash_state.dart';
 import 'package:hairbe_front/common/model/user_state.dart';
 import 'package:hairbe_front/common/provider/splash_provider.dart';
+import 'package:hairbe_front/common/utills/common_util.dart';
 import 'package:hairbe_front/common/view/album_screen.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
@@ -24,6 +25,7 @@ import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/test/imagetset.dart';
 import 'package:hairbe_front/faceshape/view/face_shape_report_history_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:intl/intl.dart';
 
 import '../../env/Env.dart';
 import '../utills/string_to_boolean.dart';
@@ -50,7 +52,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           final splashState = ref.read(splashNotifierProvider).value;
           final userState = ref.read(userNotifierProvider).value;
           if (splashState == null || userState == null) {
-            return Uri(path: ErrorScreen.routeName, queryParameters: {'error_text': 'errorFromStartupProvider'}).toString();
+            return Uri(
+              path: ErrorScreen.routeName,
+              queryParameters: {'error_text': Intl.message('errorMsgInitializeApp'), 'off_back': true.toString()},
+            ).toString();
           }
           switch (splashState) {
             case ServerRepair():
@@ -66,7 +71,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               }
           }
         } else {
-          return Uri(path: ErrorScreen.routeName, queryParameters: {'error_text': 'errorFromStartupProvider'}).toString();
+          return Uri(
+            path: ErrorScreen.routeName,
+            queryParameters: {'error_text': Intl.message('errorMsgInitializeApp'), 'off_back': true.toString()},
+          ).toString();
         }
       }
       return null;
@@ -166,7 +174,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       // ),
       GoRoute(
         path: ErrorScreen.routeName,
-        builder: (context, state) => ErrorScreen(errorText: state.uri.queryParameters['error_text']),
+        builder: (context, state) => ErrorScreen(
+          errorText: state.uri.queryParameters['error_text'],
+          offPageMove: state.uri.queryParameters['off_back'] != null ? CommonUtil.stringToBool(state.uri.queryParameters['off_back']!) : null,
+        ),
       ),
       GoRoute(
         path: '/image_test',

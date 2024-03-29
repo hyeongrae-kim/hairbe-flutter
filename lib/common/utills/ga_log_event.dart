@@ -12,28 +12,28 @@ class GACustomEvents {
 
   /// Define GA Custom Events
   static Future<void> logFirstUser(String eventName) async {
-    if (Env.instance.getType() != BuildType.dev || kDebugMode) {
+    if (Env.instance.getType() != BuildType.dev || !kDebugMode) {
       await FirebaseAnalytics.instance.logEvent(
         name: eventName,
       );
     }
   }
   static Future<void> logButtonClick(String buttonName) async {
-    if (Env.instance.getType() != BuildType.dev || kDebugMode) {
+    if (Env.instance.getType() != BuildType.dev || !kDebugMode) {
       await FirebaseAnalytics.instance.logEvent(
         name: buttonName,
       );
     }
   }
   static void logScreenView(String screenName) {
-    if (Env.instance.getType() != BuildType.dev || kDebugMode) {
+    if (Env.instance.getType() != BuildType.dev || !kDebugMode) {
       FirebaseAnalytics.instance.logScreenView(screenName: screenName);
     }
   }
 }
 
 Future<void> gaEvent(String eventName, Map<String, dynamic>? eventParams) async {
-  if (Env.instance.getType() == BuildType.dev || kDebugMode) {
+  if (Env.instance.getType() == BuildType.dev || !kDebugMode) {
     return;
   }
   await FirebaseAnalytics.instance.logEvent(

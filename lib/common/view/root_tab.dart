@@ -13,6 +13,7 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/home_screen.dart';
 import 'package:hairbe_front/faceshape/provider/report_init_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_bald_state_provider.dart';

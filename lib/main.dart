@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:device_preview/device_preview.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -11,12 +10,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stack_trace/stack_trace.dart' as stack_trace;
 
 import 'common/router/route_provider.dart';
 import 'firebase_options.dart' as prod;
@@ -27,7 +26,11 @@ import 'generated/l10n.dart';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // print('fcm from background: ${message.notification?.title}');
-  await Firebase.initializeApp();
+  FirebaseOptions currentPlatform = await _initializeFirebaseOption();
+  await Firebase.initializeApp(
+    name: Env.instance == BuildType.dev ? "hairbe_dev" : "hairbe_prod",
+    options: currentPlatform,
+  );
   final data = message.data;
   final Directory dir = await getApplicationDocumentsDirectory();
   final SharedPreferences pref = await SharedPreferences.getInstance();
@@ -37,7 +40,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   String? key = data['key'];
   String? title = message.notification?.title;
   if (type == 'editor') {
-    if(key=='Bald_msg'){
+    if (key == 'Bald_msg') {
       return;
     }
     String? imgUrl = data['img_url'];
@@ -73,7 +76,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 /// 기본적인 notificatnion 설정
-void initializeNotification() async {
+Future<void> initializeNotification() async {
   final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
   FirebaseMessaging messaging = FirebaseMessaging.instance;
 
@@ -96,7 +99,7 @@ void initializeNotification() async {
     final int dotIndex = releaseVersion.indexOf('.');
     int androidVersion = 13;
 
-    if(dotIndex==-1){
+    if (dotIndex == -1) {
       androidVersion = int.parse(releaseVersion);
     } else {
       androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
@@ -153,10 +156,16 @@ void main() async {
 
   /// Firebase Init. option file 세팅
   FirebaseOptions currentPlatform = await _initializeFirebaseOption();
-  await Firebase.initializeApp(name: Env.instance==BuildType.dev ? "hairbe_dev" : "hairbe_prod",options: currentPlatform,);
+  await Firebase.initializeApp(
+    name: Env.instance.getType() == BuildType.dev ? "hairbe_dev" : "hairbe_prod",
+    options: currentPlatform,
+  );
+
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
 
   /// Fcm init
-  initializeNotification();
+  await initializeNotification();
+
   if (Env.instance.getType() == BuildType.prod) {
     /// firebase crashlytics
     // Pass all uncaught "fatal" errors from the framework to Crashlytics
@@ -173,10 +182,14 @@ void main() async {
       child: _App(),
     ),
   );
+  // FlutterError.demangleStackTrace = (StackTrace stack) {
+  //   if (stack is stack_trace.Trace) return stack.vmTrace;
+  //   if (stack is stack_trace.Chain) return stack.toTrace().vmTrace;
+  //   return stack;
+  // };
 }
 
 class _App extends ConsumerWidget {
-
   const _App({
     Key? key,
   }) : super(key: key);

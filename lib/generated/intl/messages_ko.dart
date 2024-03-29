@@ -88,6 +88,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("이미지 처리 중\n오류가 발생했습니다."),
         "errorMsgImageServer": MessageLookupByLibrary.simpleMessage(
             "서버 에러로 인해\n이미지를 불러오지 못했습니다.\n이미지를 다시 생성해주세요."),
+        "errorMsgInitializeApp":
+            MessageLookupByLibrary.simpleMessage("앱 초기화 중에 에러가 발생했습니다."),
         "errorMsgKakaoTalk":
             MessageLookupByLibrary.simpleMessage("카카오톡 채널 이동 과정에\n에러가 발생했어요."),
         "errorMsgLogin":
@@ -119,6 +121,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("⚡️ 도착한 헤어 스타일 체험 기록이 있어요!"),
         "getReportButton": MessageLookupByLibrary.simpleMessage("결과 보러가기"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트 하러가기"),
+        "goBackButton": MessageLookupByLibrary.simpleMessage("뒤로 가기"),
         "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
             "이미지 생성중에는\n다른 이미지를 생성할 수 없습니다."),
         "homeButton": MessageLookupByLibrary.simpleMessage("홈화면으로 가기"),

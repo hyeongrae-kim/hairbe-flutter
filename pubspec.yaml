@@ -79,7 +79,7 @@ dependencies:
   device_preview: ^1.1.0
   debounce_throttle: ^2.0.0
   # Analytics and Notification Packages
-  firebase_core: ^2.15.0
+  firebase_core: ^2.27.2
   firebase_analytics: ^10.4.4
   firebase_crashlytics: ^3.3.4
   firebase_messaging: ^14.6.5

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,7 +45,10 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
           child: SizedBox(
             width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0,),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 20.0,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -78,9 +82,14 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                         await ref
                             .read(userNotifierProvider.notifier)
                             .registerNewUser(privacyPolicyConsent: essentialCheck, advertisementConsent: selectCheck);
-                        if(context.mounted) context.push('/');
+                        if (context.mounted) context.go('/');
                       } catch (e) {
-                        if(context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': 'errorFromInitDialog'}).toString());
+                        if (context.mounted) {
+                          context.push(Uri(
+                            path: ErrorScreen.routeName,
+                            queryParameters: {'error_text': Intl.message('errorMsgServerDefault'), 'off_back': true.toString()},
+                          ).toString());
+                        }
                       }
                     },
                     child: Container(
@@ -179,7 +188,8 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                   : Uri.parse('https://joyous-almandine-6a1.notion.site/HairBe-Privacy-Policy-ea15432043234b038588897b791e32b6?pvs=4');
               launchUrl(url);
             } catch (e) {
-              context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy')}).toString());
+              context.push(
+                  Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy'), 'off_back': true.toString()}).toString());
             }
           },
           child: const Icon(
