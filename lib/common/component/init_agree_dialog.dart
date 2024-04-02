@@ -38,11 +38,12 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
     return Scaffold(
       backgroundColor: PRIMARY_BLUE.withOpacity(0.5),
       body: Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.0),
-        ),
         child: IntrinsicHeight(
-          child: SizedBox(
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12.0),
+            ),
             width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -188,8 +189,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
                   : Uri.parse('https://joyous-almandine-6a1.notion.site/HairBe-Privacy-Policy-ea15432043234b038588897b791e32b6?pvs=4');
               launchUrl(url);
             } catch (e) {
-              context.push(
-                  Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy'), 'off_back': true.toString()}).toString());
+              if(context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy'), 'off_back': true.toString()}).toString());
             }
           },
           child: const Icon(

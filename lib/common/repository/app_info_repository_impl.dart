@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/datasource/app_info_remote_data_source.dart';
@@ -22,8 +24,6 @@ class AppInfoRepositoryImpl {
 
   String get deviceLnCode => appInfoLocalDataSource.deviceLnCode;
 
-  bool get isAndroid => appInfoLocalDataSource.isAndroid;
-
   BuildType get deviceBuildType => appInfoLocalDataSource.deviceBuildType;
 
   String getServerRepairMessage() {
@@ -43,7 +43,7 @@ class AppInfoRepositoryImpl {
   }
 
   String getLatestVersion() {
-    if (isAndroid) {
+    if (Platform.isAndroid) {
       return appInfoRemoteDataSource.aosLatestVersion;
     } else {
       return appInfoRemoteDataSource.aosMinVersion;
@@ -51,7 +51,7 @@ class AppInfoRepositoryImpl {
   }
 
   String getMinVersion() {
-    if (isAndroid) {
+    if (Platform.isAndroid) {
       return appInfoRemoteDataSource.aosMinVersion;
     } else {
       return appInfoRemoteDataSource.iosMinVersion;

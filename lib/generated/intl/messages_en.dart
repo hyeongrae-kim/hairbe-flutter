@@ -49,7 +49,10 @@ class MessageLookup extends MessageLookupByLibrary {
         "chinTypeRound": MessageLookupByLibrary.simpleMessage("ROUND"),
         "chinTypeSquare": MessageLookupByLibrary.simpleMessage("SQUARE"),
         "chinTypeTriangle": MessageLookupByLibrary.simpleMessage("TRIANGLE"),
+        "closeButton": MessageLookupByLibrary.simpleMessage("Close"),
         "confirmButton": MessageLookupByLibrary.simpleMessage("OK"),
+        "contactUsButton":
+            MessageLookupByLibrary.simpleMessage("Contact Us with KakaoTalk"),
         "cropScreenDesc": MessageLookupByLibrary.simpleMessage(
             "Crop the photo\nin a 1:1 ratio!"),
         "cropScreenTitle": MessageLookupByLibrary.simpleMessage("Crop"),
@@ -74,6 +77,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
             MessageLookupByLibrary.simpleMessage("Release scheduled"),
+        "errorDialogTitle":
+            MessageLookupByLibrary.simpleMessage("Something went wrong"),
         "errorMsg":
             MessageLookupByLibrary.simpleMessage("an error has occurred"),
         "errorMsgCamera": MessageLookupByLibrary.simpleMessage(
@@ -131,6 +136,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "Cannot create another image\nwhile creating an image."),
         "homeButton":
             MessageLookupByLibrary.simpleMessage("Go back home screen"),
+        "ignorePastImgButton":
+            MessageLookupByLibrary.simpleMessage("Ignore and create a new one"),
         "imageGenerateLoading": MessageLookupByLibrary.simpleMessage(
             "Image generation in progress."),
         "imageSaveLoading":

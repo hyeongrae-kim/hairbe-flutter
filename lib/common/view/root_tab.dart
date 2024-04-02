@@ -208,7 +208,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     logScreenView('HomeScreen');
 
     /// AI 사진 생성된거 못받은거 있는지 확인
-    checkEditorState(ref);
+    // checkEditorState(ref);
 
     firstBuildCompleter.future.then((_) {
       // 소마 발표용 report 값 자동 설정

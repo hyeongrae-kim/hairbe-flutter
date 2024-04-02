@@ -13,8 +13,10 @@ import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/component/circle_button.dart';
 import 'package:hairbe_front/haireditor/component/save_complete_dialog.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
+import 'package:hairbe_front/haireditor/repository/hair_editor_repository_impl.dart';
 import 'package:hairbe_front/haireditor/utills/check_editor_state.dart';
 import 'package:hairbe_front/haireditor/utills/editor_prefs_clear.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
@@ -300,39 +302,37 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
     super.initState();
     logScreenView('EditorResultLoadingScreen');
     WidgetsBinding.instance.addObserver(this);
-    checkFCMErrorState();
+    setImageExpirationTimer();
   }
 
-  void checkFCMErrorState() async {
-    /// 완료받아서 들어올 시 검사안함
-    SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
-    await pref.reload();
+  /// 완료받아서 들어올 시 검사안함
+  Future<void> setImageExpirationTimer() async {
     int? waitRank = ref.read(hairEditorWaitRankProvider);
-    if (waitRank == null) {
-      return;
-    }
-
+    if (waitRank == null) return;
     await Future.delayed(Duration(seconds: (waitRank + 1) * EDITOR_TIME * 2)).then((value) async {
       if(mounted){
-        await pref.reload();
-        bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
-
+        bool? updated = ref.read(hairEditorRepositoryImplProvider).getEditorImageUpdate();
         if (updated == null || updated == true) {
           return;
         } else {
-          await checkEditorState(ref);
-          await pref.reload();
-          bool? updated = pref.getBool('image_updated');
-          if (updated == false) {
-            editorPrefsClear();
-            if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
-            // ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
-          }
+          await checkForGeneratedImage();
         }
       } else {
         return;
       }
     });
+  }
+
+  Future<void> checkForGeneratedImage() async {
+    try{
+      await ref.read(hairEditorProvider.notifier).checkEditorState();
+      bool? update = ref.read(hairEditorRepositoryImplProvider).getEditorImageUpdate();
+      if(update==null || update==false){
+        if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
+      }
+    } catch(e) {
+      if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
+    }
   }
 
   @override
@@ -346,20 +346,21 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
       if (ref.read(hairEditorStateProvider) != HairEditorState.complete) {
-        checkEditorState(ref);
+        checkForGeneratedImage();
+        // checkEditorState(ref);
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final screenW = MediaQuery.of(context).size.width;
+    final screenW = MediaQuery.sizeOf(context).width;
     final hairEditorState = ref.watch(hairEditorStateProvider);
     final appDirPath = ref.read(appDirProvider).requireValue.path;
     final resultImgPath = '$appDirPath/ResultImages/resultImg.png';
 
     if (hairEditorState == HairEditorState.complete) {
-      logScreenView('EditorGetResultScreen');
+      GACustomEvents.logScreenView('EditorGetResultScreen');
       editorPrefsClear();
     }
 

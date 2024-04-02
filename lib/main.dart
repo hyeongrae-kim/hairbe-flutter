@@ -28,7 +28,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // print('fcm from background: ${message.notification?.title}');
   FirebaseOptions currentPlatform = await _initializeFirebaseOption();
   await Firebase.initializeApp(
-    name: Env.instance == BuildType.dev ? "hairbe_dev" : "hairbe_prod",
+    name: Env.instance.getType() == BuildType.dev ? "hairbe_dev" : "hairbe_prod",
     options: currentPlatform,
   );
   final data = message.data;

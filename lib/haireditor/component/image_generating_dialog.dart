@@ -1,74 +1,115 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/common/view/album_screen.dart';
+import 'package:hairbe_front/haireditor/repository/hair_editor_repository_impl.dart';
+import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:intl/intl.dart';
 
 import '../../common/const/colors.dart';
 import '../../common/const/default_values.dart';
+import '../provider/hair_editor_state_provider.dart';
 
 void showImageGeneratingDialog(BuildContext context) {
-  final double screenW = MediaQuery.of(context).size.width;
+  final double screenW = MediaQuery.sizeOf(context).width;
+  final double dialogW = screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW;
 
   showDialog(
     context: context,
     builder: (BuildContext context) {
-      return Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 32.0),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.0),
-        ),
-        child: SizedBox(
-          width: screenW>DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
-          height: 150,
-          child: Padding(
-            padding: const EdgeInsets.only(
-              left: 24.0,
-              right: 24.0,
-              top: 20.0,
-              bottom: 16.0,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+      return Consumer(builder: (context, ref, _) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8.0),
+          ),
+          child: IntrinsicHeight(
+            child: SizedBox(
+              width: dialogW,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 20.0, bottom: 10.0, left: 16.0, right: 16.0),
+                child: Column(
                   children: [
+                    SizedBox(
+                      width: dialogW / 3,
+                      height: dialogW / 3,
+                      child: Image.asset(
+                        'asset/img/error_dialog_img.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 20.0),
                     Text(
                       Intl.message('hasProcessingImgMsg'),
-                      textAlign: TextAlign.left,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 17.0,
+                        fontSize: 15.0,
                         fontWeight: FontWeight.w500,
                         color: Colors.black,
                       ),
                     ),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      style: ButtonStyle(
-                        overlayColor: MaterialStateColor.resolveWith((states) => PRIMARY_BLUE.withOpacity(0.1)),
-                      ),
-                      onPressed: () {
+                    const SizedBox(height: 20.0),
+                    GestureDetector(
+                      onTap: () {
                         context.pop();
                       },
-                      child: Text(
-                        Intl.message('confirmButton'),
-                        style: const TextStyle(
-                          fontSize: 15.0,
-                          fontWeight: FontWeight.w500,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12.0),
+                        decoration: BoxDecoration(
                           color: PRIMARY_BLUE,
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                        child: Center(
+                          child: Text(
+                            Intl.message('confirmButton'),
+                            style: const TextStyle(
+                              fontSize: 15.0,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // const SizedBox(height: 10.0),
+                    TextButton(
+                      onPressed: () async {
+                        /// 기존 데이터 삭제
+                        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+                        await ref.read(hairEditorRepositoryImplProvider).removeEditorImageLocalValues();
+
+                        /// album page 이동
+                        int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
+                        if (context.mounted) {
+                          CameraAndPhotoUtils.processAlbumPermission(
+                            context: context,
+                            version: version,
+                            inDialog: true,
+                            onSuccess: (){
+                              if(context.mounted){
+                                context.push(AlbumScreen.routeName);
+                              }
+                            },
+                          );
+                        }
+                      },
+                      child: Text(
+                        Intl.message('ignorePastImgButton'),
+                        style: const TextStyle(
+                          fontSize: 13.0,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black,
                         ),
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      );
+        );
+      });
     },
   );
 }

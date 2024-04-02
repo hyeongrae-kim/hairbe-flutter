@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/provider/splash_provider.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
-import 'package:hairbe_front/user/datasource/user_local_data_source.dart';
 
 import '../../user/provider/user_provider.dart';
 

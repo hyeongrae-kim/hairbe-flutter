@@ -32,5 +32,4 @@ final firebaseRemoteConfigProvider = FutureProvider<FirebaseRemoteConfig>((ref) 
   } catch(e){
     return FirebaseRemoteConfig.instance;
   }
-
 });

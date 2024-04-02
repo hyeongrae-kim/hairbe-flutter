@@ -20,39 +20,33 @@ class UserRepositoryImpl {
     this.userRemoteDataSource,
   );
 
-
   /// from local db
-  Future<String?> getLocalUserUuid() async => await userLocalDataSource.getUserId();
-  Future<String?> getLocalUserToken() async => await userLocalDataSource.getUserToken();
+  String? getLocalUserUuid() => userLocalDataSource.getUserId();
 
-  Future<void> setLocalUserToken(String token) async {
-    final bool resp = await userLocalDataSource.setUserToken(token);
-    if(!resp) throw Exception("Fail to set user token to local db");
-    return;
-  }
+  String? getLocalUserToken() => userLocalDataSource.getUserToken();
 
-  Future<void> setLocalUserUuid(String uuid) async {
-    final bool resp = await userLocalDataSource.setUserUuid(uuid);
-    if(!resp) throw Exception("Fail to set user uuid to local db");
-    return;
-  }
+  Future<void> setLocalUserToken(String token) async => await userLocalDataSource.setUserToken(token);
+
+  Future<void> setLocalUserUuid(String uuid) async => await userLocalDataSource.setUserUuid(uuid);
+
+  Future<int> getUserOsVersion() async => await userLocalDataSource.getUserOsVersion();
 
   /// from remote db
   Future<bool> getUserExistence(String uuid) async {
     final resp = await userRemoteDataSource.getUserExistence(uuid);
-    if(resp.data==null || !resp.success) throw Exception("Fail to get User Exist Info");
+    if (resp.data == null || !resp.success) throw Exception("Fail to get User Exist Info");
     return resp.data!;
   }
 
   Future<String> getNewUserId(UserCreateModel userCreateModel) async {
     final resp = await userRemoteDataSource.getNewUserId(userCreateModel);
-    if(resp.data==null || !resp.success) throw Exception("Fail to get Create New User");
+    if (resp.data == null || !resp.success) throw Exception("Fail to get Create New User");
     return resp.data!;
   }
 
   Future<bool> updateUserFcmToken(UserFCMUpdateModel userFCMUpdateModel) async {
     final resp = await userRemoteDataSource.updateUserFCMToken(userFCMUpdateModel: userFCMUpdateModel);
-    if(resp.data==null || resp.data==false || !resp.success) throw Exception("Fail to update User FCM Token");
+    if (resp.data == null || resp.data == false || !resp.success) throw Exception("Fail to update User FCM Token");
     return resp.data!;
   }
 }

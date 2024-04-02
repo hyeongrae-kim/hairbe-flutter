@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
-import 'package:hairbe_front/faceshape/provider/face_shape_report_history_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -29,8 +30,13 @@ class HomeScreen extends ConsumerWidget {
       children: [
         const SizedBox(height: 10.0),
         GestureDetector(
-          onTap: () {
-            context.push('/editor');
+          onTap: () async {
+            try{
+              await ref.read(hairEditorProvider.notifier).checkEditorState();
+              if(context.mounted) context.push('/editor');
+            } catch(e) {
+              if(context.mounted) showErrorDialog(context, '에디터 서버에\n문제가 발생하였습니다.');
+            }
           },
           child: const EditorNavigateButton(),
         ),

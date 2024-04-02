@@ -170,11 +170,41 @@ class S {
     );
   }
 
+  /// `Close`
+  String get closeButton {
+    return Intl.message(
+      'Close',
+      name: 'closeButton',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Go back home screen`
   String get homeButton {
     return Intl.message(
       'Go back home screen',
       name: 'homeButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contact Us with KakaoTalk`
+  String get contactUsButton {
+    return Intl.message(
+      'Contact Us with KakaoTalk',
+      name: 'contactUsButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ignore and create a new one`
+  String get ignorePastImgButton {
+    return Intl.message(
+      'Ignore and create a new one',
+      name: 'ignorePastImgButton',
       desc: '',
       args: [],
     );
@@ -445,6 +475,16 @@ class S {
     return Intl.message(
       'New Version Available',
       name: 'latestUpdateDialogTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Something went wrong`
+  String get errorDialogTitle {
+    return Intl.message(
+      'Something went wrong',
+      name: 'errorDialogTitle',
       desc: '',
       args: [],
     );

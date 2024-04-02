@@ -6,7 +6,7 @@ import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/haireditor/datasource/hair_editor_remote_data_source.dart';
-import 'package:hairbe_front/haireditor/datasource/hair_editor_s3_remote_data_source.dart';
+import 'package:hairbe_front/haireditor/datasource/hair_editor_image_remote_data_source.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_images_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_parts_list_model.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
@@ -18,7 +18,7 @@ import '../../common/model/base_model.dart';
 
 final hairEditorPartsProvider = StateNotifierProvider((ref) {
   final remoteDataSource = ref.watch(hairEditorRemoteDataSourceProvider);
-  final s3RemoteDataSource = ref.watch(hairEditorS3RemoteDataSourceProvider);
+  final s3RemoteDataSource = ref.watch(hairEditorImageRemoteDataSourceProvider);
   final dio = ref.watch(dioProvider);
   final notifier = HairEditorPartsStateNotifier(
     remoteDataSource: remoteDataSource,
@@ -32,7 +32,7 @@ final hairEditorPartsProvider = StateNotifierProvider((ref) {
 
 class HairEditorPartsStateNotifier extends StateNotifier<ModelBase> {
   final HairEditorRemoteDataSource remoteDataSource;
-  final HairEditorS3RemoteDataSource s3RemoteDataSource;
+  final HairEditorImageRemoteDataSource s3RemoteDataSource;
   final Dio dio;
   final Ref ref;
 

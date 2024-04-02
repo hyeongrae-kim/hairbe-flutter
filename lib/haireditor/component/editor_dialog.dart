@@ -125,7 +125,7 @@ class _EditorGuideDialogState extends State<EditorGuideDialog> {
                       } else {
                         if (isQuitCheck) {
                           SharedPreferences? pref = await SharedPreferences.getInstance();
-                          pref.setString(EDITOR_DIALOG_DATE_KEY, DateTime.now().toString());
+                          pref.setString(MEN_EDITOR_DIALOG_DATE_KEY, DateTime.now().toString());
                         }
                         if (context.mounted) {
                           context.pop();

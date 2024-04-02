@@ -29,11 +29,11 @@ class UpdateDialog extends ConsumerWidget {
       backgroundColor: PRIMARY_BLUE.withOpacity(0.5),
       body: Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(8.0),
         ),
         child: IntrinsicHeight(
             child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+          padding: const EdgeInsets.only(top: 20.0, bottom: 10.0, left: 16.0, right: 16.0),
           child: SizedBox(
             width: screenW > DEFAULT_DIALOG_MAX_WIDTH ? DEFAULT_DIALOG_MAX_WIDTH : screenW,
             child: Column(

@@ -18,8 +18,6 @@ class AppInfoLocalDataSource {
 
   String get deviceLnCode => Platform.localeName.split('_')[0];
 
-  bool get isAndroid => Platform.isAndroid;
-
   BuildType get deviceBuildType => env.getType();
 
   Future<String> getCurrentVersion() async {

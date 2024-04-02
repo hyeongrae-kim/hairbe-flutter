@@ -47,7 +47,9 @@ class MessageLookup extends MessageLookupByLibrary {
         "chinTypeRound": MessageLookupByLibrary.simpleMessage("둥근"),
         "chinTypeSquare": MessageLookupByLibrary.simpleMessage("사각"),
         "chinTypeTriangle": MessageLookupByLibrary.simpleMessage("역삼각"),
+        "closeButton": MessageLookupByLibrary.simpleMessage("닫기"),
         "confirmButton": MessageLookupByLibrary.simpleMessage("확인"),
+        "contactUsButton": MessageLookupByLibrary.simpleMessage("카카오톡 문의하기"),
         "cropScreenDesc":
             MessageLookupByLibrary.simpleMessage("1:1 비율로\n사진을 잘라주세요!"),
         "cropScreenTitle": MessageLookupByLibrary.simpleMessage("자르기"),
@@ -72,6 +74,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
             MessageLookupByLibrary.simpleMessage("추후 업데이트 예정"),
+        "errorDialogTitle": MessageLookupByLibrary.simpleMessage("문제가 발생했어요"),
         "errorMsg": MessageLookupByLibrary.simpleMessage("에러가 발생하였습니다."),
         "errorMsgCamera":
             MessageLookupByLibrary.simpleMessage("촬영 가능한 카메라가\n존재하지 않습니다."),
@@ -123,8 +126,10 @@ class MessageLookup extends MessageLookupByLibrary {
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트 하러가기"),
         "goBackButton": MessageLookupByLibrary.simpleMessage("뒤로 가기"),
         "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
-            "이미지 생성중에는\n다른 이미지를 생성할 수 없습니다."),
+            "이미지 생성 중에는\n다른 이미지를 생성할 수 없습니다."),
         "homeButton": MessageLookupByLibrary.simpleMessage("홈화면으로 가기"),
+        "ignorePastImgButton":
+            MessageLookupByLibrary.simpleMessage("무시하고 새로 생성하기"),
         "imageGenerateLoading":
             MessageLookupByLibrary.simpleMessage("이미지 생성 중입니다."),
         "imageSaveLoading": MessageLookupByLibrary.simpleMessage("거의 다 됐어요!"),
@@ -153,7 +158,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
             "중요한 변경으로 인해\n업데이트를 해야만\n앱을 이용할 수 있어요."),
         "minUpdateDialogTitle":
-            MessageLookupByLibrary.simpleMessage("업데이트가 필요"),
+            MessageLookupByLibrary.simpleMessage("새로운 버전 출시"),
         "nextButton": MessageLookupByLibrary.simpleMessage("다음"),
         "noButton": MessageLookupByLibrary.simpleMessage("아니오"),
         "openAlbumButton": MessageLookupByLibrary.simpleMessage("앨범에서 사진 가져오기"),

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,24 +9,53 @@ import '../../common/storages/storages.dart';
 
 final userLocalDataSourceProvider = Provider((ref) {
   SharedPreferences sharedPreferences = ref.watch(sharedPreferencesProvider).requireValue;
-  return UserLocalDataSource._(sharedPreferences);
+  DeviceInfoPlugin deviceInfoPlugin = DeviceInfoPlugin();
+  return UserLocalDataSource._(sharedPreferences, deviceInfoPlugin);
 });
 
 class UserLocalDataSource {
   final SharedPreferences _sharedPreferences;
+  final DeviceInfoPlugin _deviceInfo;
 
-  UserLocalDataSource._(this._sharedPreferences);
+  UserLocalDataSource._(this._sharedPreferences, this._deviceInfo);
 
-  Future<String?> getUserId() async {
-    await _sharedPreferences.reload();
-    return _sharedPreferences.getString(USER_NAME_KEY);
+  final String errorMsg = 'Fail to set user token to local db';
+
+  String? getUserId() => _sharedPreferences.getString(USER_NAME_KEY);
+
+  String? getUserToken() => _sharedPreferences.getString(FCM_TOKEN_KEY);
+
+  Future<int> getUserOsVersion() async {
+    if(Platform.isAndroid){
+      final AndroidDeviceInfo androidDeviceInfo = await _deviceInfo.androidInfo;
+      String releaseVersion = androidDeviceInfo.version.release;
+      final int dotIndex = releaseVersion.indexOf('.');
+      if (dotIndex == -1) {
+        return int.parse(releaseVersion);
+      } else {
+        return int.parse(releaseVersion.substring(0, dotIndex));
+      }
+    } else{
+      final IosDeviceInfo iosDeviceInfo = await _deviceInfo.iosInfo;
+      String releaseVersion = iosDeviceInfo.systemVersion;
+      final int dotIndex = releaseVersion.indexOf('.');
+      if (dotIndex == -1) {
+        return int.parse(releaseVersion);
+      } else {
+        return int.parse(releaseVersion.substring(0, dotIndex));
+      }
+    }
   }
 
-  Future<String?> getUserToken() async {
+  Future<void> setUserToken(String token) async {
+    final resp = await _sharedPreferences.setString(FCM_TOKEN_KEY, token);
+    if (!resp) throw (errorMsg);
     await _sharedPreferences.reload();
-    return _sharedPreferences.getString(FCM_TOKEN_KEY);
   }
 
-  Future<bool> setUserToken(String token) async => await _sharedPreferences.setString(FCM_TOKEN_KEY, token);
-  Future<bool> setUserUuid(String uuid) async => await _sharedPreferences.setString(USER_NAME_KEY, uuid);
+  Future<void> setUserUuid(String uuid) async {
+    final resp = await _sharedPreferences.setString(USER_NAME_KEY, uuid);
+    if (!resp) throw (errorMsg);
+    await _sharedPreferences.reload();
+  }
 }
