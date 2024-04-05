@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/component/custom_text_button.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../const/default_values.dart';
 
@@ -47,7 +47,7 @@ class ErrorScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 28.0,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 12.0),
@@ -55,14 +55,17 @@ class ErrorScreen extends StatelessWidget {
                         errorText ?? Intl.message('errorMsg'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 18.0,
+                          fontSize: 15.0,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
-                      Image.asset(
-                        'asset/img/error_image.jpg',
-                        width: screenW,
-                        fit: BoxFit.fitWidth,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20.0),
+                        child: Image.asset(
+                          'asset/img/error_image.png',
+                          width: screenW,
+                          fit: BoxFit.fitWidth,
+                        ),
                       ),
                     ],
                   ),
@@ -106,12 +109,8 @@ class ErrorScreen extends StatelessWidget {
                             vertical: 16.0,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: LIGHT_GREY,
                             borderRadius: BorderRadius.circular(24.0),
-                            border: Border.all(
-                              color: PRIMARY_BLUE,
-                              width: 1.0,
-                            ),
                           ),
                           width: screenW / 2,
                           child: Center(
@@ -127,7 +126,39 @@ class ErrorScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 12.0),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10.0),
+                    child: GestureDetector(
+                      onTap: () async {
+                        final Uri url = Uri.parse('https://pf.kakao.com/_eDqxhG/chat');
+                        if (await canLaunchUrl(url)) launchUrl(url, mode: LaunchMode.externalApplication);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 16.0,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24.0),
+                          border: Border.all(
+                            color: PRIMARY_BLUE,
+                            width: 1.0,
+                          ),
+                        ),
+                        width: screenW / 2,
+                        child: Center(
+                          child: Text(
+                            Intl.message('contactUsButton'),
+                            style: const TextStyle(
+                              fontSize: 15.0,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

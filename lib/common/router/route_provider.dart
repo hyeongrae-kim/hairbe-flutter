@@ -40,7 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     observers: observers,
-    initialLocation: '/splash',
+    initialLocation: SplashScreen.routeName,
     // refreshListenable: 여기에 들어가는 상태값이 변경될 때 마다도 Redirect 실행
     // refreshListenable: provider,
     // redirect: 네비게이션을 할 때 마다 실행되는 것
@@ -130,7 +130,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const EditorScreen(),
       ),
       GoRoute(
-        path: '/edit_result',
+        path: EditResultScreen.routeName,
         builder: (context, state) {
           if (state.uri.queryParameters['before_img_path'] == null) {
             return const EditResultScreen();

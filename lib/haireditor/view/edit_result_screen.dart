@@ -17,12 +17,10 @@ import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
 import 'package:hairbe_front/haireditor/repository/hair_editor_repository_impl.dart';
-import 'package:hairbe_front/haireditor/utills/check_editor_state.dart';
 import 'package:hairbe_front/haireditor/utills/editor_prefs_clear.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../common/const/colors.dart';
@@ -30,6 +28,8 @@ import '../../common/const/default_values.dart';
 import '../provider/hair_editor_state_provider.dart';
 
 class EditResultScreen extends ConsumerWidget {
+  static String get routeName => '/edit_result';
+
   final String? beforeImgPath;
 
   const EditResultScreen({
@@ -41,25 +41,28 @@ class EditResultScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final size = MediaQuery.sizeOf(context);
-    final screenW = size.width;
-    final screenH = size.height;
-    final padding = MediaQuery.paddingOf(context);
-    final spaces = padding.vertical + AppBar().preferredSize.height;
-    final bottomH = screenH - (screenW + spaces);
+    final Size size = MediaQuery.sizeOf(context);
+    final double screenW = size.width;
+    final double screenH = size.height;
+    final EdgeInsets padding = MediaQuery.paddingOf(context);
+    final double spaces = padding.vertical + AppBar().preferredSize.height;
+    final double bottomH = screenH - (screenW + spaces);
 
-    final appDirPath = ref.read(appDirProvider).requireValue.path;
-    final resultImgPath = '$appDirPath/ResultImages/resultImg.png';
+    final String appDirPath = ref.read(appDirProvider).requireValue.path;
+    final String resultImgPath = '$appDirPath/ResultImages/resultImg.png';
 
     final waitRank = ref.read(hairEditorWaitRankProvider);
     final HairEditorState hairEditorState = ref.watch(hairEditorStateProvider);
+
+    if(hairEditorState==HairEditorState.complete){
+      editorPrefsClear();
+    }
 
     return PopScope(
       canPop: hairEditorState == HairEditorState.loading ? false : true,
       onPopInvoked: (didPop){
         if(hairEditorState != HairEditorState.loading){
           ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
-          editorPrefsClear();
         }
       },
       child: DefaultLayout(
@@ -326,10 +329,6 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
   Future<void> checkForGeneratedImage() async {
     try{
       await ref.read(hairEditorProvider.notifier).checkEditorState();
-      bool? update = ref.read(hairEditorRepositoryImplProvider).getEditorImageUpdate();
-      if(update==null || update==false){
-        if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
-      }
     } catch(e) {
       if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
     }
@@ -347,7 +346,6 @@ class _ResultImageState extends ConsumerState<_ResultImage> with WidgetsBindingO
     if (state == AppLifecycleState.resumed) {
       if (ref.read(hairEditorStateProvider) != HairEditorState.complete) {
         checkForGeneratedImage();
-        // checkEditorState(ref);
       }
     }
   }

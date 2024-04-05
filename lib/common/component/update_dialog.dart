@@ -101,6 +101,8 @@ class UpdateDialog extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if(splashState.updateState ==UpdateState.forceUpdate)
+                  const SizedBox(height: 12.0),
                 if (splashState.updateState == UpdateState.optionalUpdate)
                   TextButton(
                     onPressed: () {

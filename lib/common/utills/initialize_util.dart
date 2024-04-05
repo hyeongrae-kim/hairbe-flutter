@@ -6,17 +6,20 @@ class InitializeUtil {
     required String latestAppVersion,
     required String currentAppVersion,
   }) {
-    final majorMin = int.parse(minAppVersion[0]);
-    final minorMin = int.parse(minAppVersion[2]);
-    final patchMin = int.parse(minAppVersion[4]);
+    final List<String> minParts = minAppVersion.split('.');
+    final majorMin = int.parse(minParts[0]);
+    final minorMin = int.parse(minParts[1]);
+    final patchMin = int.parse(minParts[2]);
 
-    final majorLatest = int.parse(latestAppVersion[0]);
-    final minorLatest = int.parse(latestAppVersion[2]);
-    final patchLatest = int.parse(latestAppVersion[4]);
+    final List<String> latestParts = latestAppVersion.split('.');
+    final majorLatest = int.parse(latestParts[0]);
+    final minorLatest = int.parse(latestParts[1]);
+    final patchLatest = int.parse(latestParts[2]);
 
-    final majorCur = int.parse(currentAppVersion[0]);
-    final minorCur = int.parse(currentAppVersion[2]);
-    final patchCur = int.parse(currentAppVersion[4]);
+    final List<String> currentParts = currentAppVersion.split('.');
+    final majorCur = int.parse(currentParts[0]);
+    final minorCur = int.parse(currentParts[1].split('+')[0]);
+    final patchCur = int.parse(currentParts[2].split('+')[1]);
 
     /// Force Update 알고리즘
     /// minAppVersion보다 낮으면 force update

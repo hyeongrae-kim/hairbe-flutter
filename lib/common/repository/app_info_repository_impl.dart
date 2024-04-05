@@ -46,7 +46,7 @@ class AppInfoRepositoryImpl {
     if (Platform.isAndroid) {
       return appInfoRemoteDataSource.aosLatestVersion;
     } else {
-      return appInfoRemoteDataSource.aosMinVersion;
+      return appInfoRemoteDataSource.iosLatestVersion;
     }
   }
 

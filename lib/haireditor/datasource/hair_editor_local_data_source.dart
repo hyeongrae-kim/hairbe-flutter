@@ -25,6 +25,7 @@ class HairEditorLocalDataSource {
   final String editorImagePartTypeKey = 'part';
   final String editorImageUpdateKey = 'image_updated';
   final String editorImageCompletionTimeKey = 'completion_time';
+  final String menEditorDialogDateKey= 'editor_dialog_date';
   // error msg
   final String localDataSourceErrorMessage = 'Fail to set value to Local Database';
 
@@ -35,6 +36,8 @@ class HairEditorLocalDataSource {
   bool? getEditorImageUpdate() => sharedPreferences.getBool(editorImageUpdateKey);
 
   String? getEditorImageCompletionTime() => sharedPreferences.getString(editorImageCompletionTimeKey);
+
+  String? getMenEditorDialogDate() => sharedPreferences.getString(menEditorDialogDateKey);
 
   Future<void> setEditorImageName(String name) async {
     final resp = await sharedPreferences.setString(editorImageNameKey, name);
@@ -63,18 +66,22 @@ class HairEditorLocalDataSource {
   Future<void> removeEditorImageName() async {
     final resp = await sharedPreferences.remove(editorImageNameKey);
     if(!resp) throw Exception(localDataSourceErrorMessage);
+    await sharedPreferences.reload();
   }
   Future<void> removeEditorImagePartType() async {
     final resp = await sharedPreferences.remove(editorImagePartTypeKey);
     if(!resp) throw Exception(localDataSourceErrorMessage);
+    await sharedPreferences.reload();
   }
   Future<void> removeEditorImageUpdate() async {
     final resp = await sharedPreferences.remove(editorImageUpdateKey);
     if(!resp) throw Exception(localDataSourceErrorMessage);
+    await sharedPreferences.reload();
   }
   Future<void> removeEditorImageCompletionTime() async {
     final resp = await sharedPreferences.remove(editorImageCompletionTimeKey);
     if(!resp) throw Exception(localDataSourceErrorMessage);
+    await sharedPreferences.reload();
   }
 
   Future<void> saveDataToTempDir(String dirPath, String fileName, Uint8List data) async {

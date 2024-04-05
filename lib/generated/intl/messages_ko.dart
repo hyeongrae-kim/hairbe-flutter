@@ -155,8 +155,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "manTypeSwallowPerm": MessageLookupByLibrary.simpleMessage("스왈로우펌"),
         "marketingAgreementTitle":
             MessageLookupByLibrary.simpleMessage("[선택] 마케팅 푸시알림 동의"),
-        "minUpdateDialogDesc": MessageLookupByLibrary.simpleMessage(
-            "중요한 변경으로 인해\n업데이트를 해야만\n앱을 이용할 수 있어요."),
+        "minUpdateDialogDesc":
+            MessageLookupByLibrary.simpleMessage("업데이트를 하고\n새로운 기능을 만나보세요."),
         "minUpdateDialogTitle":
             MessageLookupByLibrary.simpleMessage("새로운 버전 출시"),
         "nextButton": MessageLookupByLibrary.simpleMessage("다음"),

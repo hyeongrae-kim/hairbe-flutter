@@ -15,14 +15,15 @@ import 'package:hairbe_front/env/Env.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:stack_trace/stack_trace.dart' as stack_trace;
+// import 'package:stack_trace/stack_trace.dart' as stack_trace;
 
+import 'common/const/default_values.dart';
 import 'common/router/route_provider.dart';
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
 import 'generated/l10n.dart';
 
-///  background message 처리
+///  Todo: 2.0.10 modify background message 처리
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // print('fcm from background: ${message.notification?.title}');
@@ -49,9 +50,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     }
 
     if (imgUrl == null) {
-      await pref.remove('image_name');
-      await pref.remove('image_updated');
-      await pref.remove('part');
+      await pref.remove(EDITOR_IMAGE_NAME_KEY);
+      await pref.remove(EDITOR_UPDATE_KEY);
+      await pref.remove(EDITOR_PART_KEY);
+      await pref.remove(EDITOR_ESTIMATED_COMPLETION_TIME);
       return;
     }
     String dirPath = '${dir.path}/ResultImages';
@@ -64,17 +66,19 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     );
 
     if (saveImg) {
-      pref.setBool('image_updated', true);
+      await pref.setBool(EDITOR_UPDATE_KEY, true);
     } else {
       /// 이미지 저장 과정에서 에러가 발생한 경우
       /// 일단 사람들이 사용가능하게 만들어놓자
-      await pref.remove('image_name');
-      await pref.remove('image_updated');
-      await pref.remove('part');
+      await pref.remove(EDITOR_IMAGE_NAME_KEY);
+      await pref.remove(EDITOR_UPDATE_KEY);
+      await pref.remove(EDITOR_PART_KEY);
+      await pref.remove(EDITOR_ESTIMATED_COMPLETION_TIME);
     }
   }
 }
 
+/// Todo: 2.0.10 modify fcm init
 /// 기본적인 notificatnion 설정
 Future<void> initializeNotification() async {
   final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
@@ -166,8 +170,8 @@ void main() async {
   /// Fcm init
   await initializeNotification();
 
+  /// firebase crashlytics
   if (Env.instance.getType() == BuildType.prod) {
-    /// firebase crashlytics
     // Pass all uncaught "fatal" errors from the framework to Crashlytics
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
     // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics

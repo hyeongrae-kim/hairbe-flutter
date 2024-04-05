@@ -18,6 +18,7 @@ import 'package:hairbe_front/common/view/home_screen.dart';
 import 'package:hairbe_front/faceshape/provider/report_init_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_bald_state_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
+import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
@@ -27,7 +28,6 @@ import '../../haireditor/provider/hair_editor_state_provider.dart';
 import '../../haireditor/utills/check_editor_state.dart';
 
 class RootTab extends ConsumerStatefulWidget {
-
   const RootTab({
     Key? key,
   }) : super(key: key);
@@ -41,6 +41,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   late TabController controller;
   int index = 0;
 
+  /// Todo: 2.0.10 modify foreground handler
   Future<void> setupInteractedMessage() async {
     /// Foreground 상태에서 FCM 처리
     FirebaseMessaging.onMessage.listen(
@@ -49,13 +50,13 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       },
     );
 
-    /// Terminate 상태에서 Notification 작용 처리하기
+    /// Terminate 상태에서 앱이 열릴 때 Notification 작용 처리하기
     RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     if (initialMessage != null) {
       _movePage(initialMessage);
     }
 
-    /// Background 상태에서 Notification 작용 처리하기
+    /// Background 상태에서 앱이 열릴 때 Notification 작용 처리하기
     FirebaseMessaging.onMessageOpenedApp.listen(_movePage);
   }
 
@@ -64,18 +65,18 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     if (message.data['type'] == 'editor') {
       final SharedPreferences pref = await SharedPreferences.getInstance();
       await pref.reload();
-      bool? updated = pref.getBool('image_updated');
+      bool? updated = pref.getBool(EDITOR_UPDATE_KEY);
 
       if (updated != null && updated) {
         // Wrap Navigator with SchedulerBinding to wait for rendering state before navigating
         SchedulerBinding.instance.addPostFrameCallback((_) {
-          for(final match in GoRouter.of(context).routerDelegate.currentConfiguration.matches){
-            if(match.matchedLocation.toString()=='/edit_result'){
+          for (final match in GoRouter.of(context).routerDelegate.currentConfiguration.matches) {
+            if (match.matchedLocation.toString() == EditResultScreen.routeName) {
               return;
             }
           }
           ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
-          context.push('/edit_result');
+          context.push(EditResultScreen.routeName);
         });
       }
     }
@@ -96,22 +97,22 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     String? key = data['key'];
     String? title = message.notification?.title;
     String? body = message.notification?.body;
-    if (type == 'editor'){
-      if(key=='Bald_msg'){
+    if (type == 'editor') {
+      if (key == 'Bald_msg') {
         String baldState = ref.read(hairEditorBaldStateProvider);
-        if(baldState==BALD_STATE_INIT){
+        if (baldState == BALD_STATE_INIT) {
           return;
         }
         final Directory dir = ref.read(tempDirProvider).requireValue;
         String? imgUrl = data['img_url'];
         String dirPath = '${dir.path}/EditorBaldImages';
         String imgPath = '$dirPath/baldImage.png';
-        if(imgUrl==null){
+        if (imgUrl == null) {
           /// 서버 전송 에러
           ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR);
           ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
           return;
-        } else if(imgUrl==''){
+        } else if (imgUrl == '') {
           ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR_FACE_RECOG);
           ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
           return;
@@ -132,7 +133,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
           ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_ERROR);
           return;
         }
-      } else{
+      } else {
         if (title != null && body != null) {
           /// notification 전송
           if (message.notification == null) {
@@ -142,7 +143,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
             showPushAlarm(title, body);
             return;
           }
-        } else{
+        } else {
           /// data 전송
           ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_SECOND_TEXT);
           final Directory dir = await getApplicationDocumentsDirectory();
@@ -151,11 +152,16 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
           String? imgUrl = data['img_url'];
           String dirPath = '${dir.path}/ResultImages';
           String imgPath = '${dir.path}/ResultImages/resultImg.png';
-          if(imgUrl==null){
+          if (imgUrl == null) {
             // 서버 전송 에러
-            await pref.remove('image_name');
-            await pref.remove('image_updated');
-            await pref.remove('part');
+            ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
+            await Future.wait([
+              pref.remove(EDITOR_IMAGE_NAME_KEY),
+              pref.remove(EDITOR_UPDATE_KEY),
+              pref.remove(EDITOR_PART_KEY),
+              pref.remove(EDITOR_ESTIMATED_COMPLETION_TIME),
+            ]);
+
             return;
           }
           bool saveImg = await downloadAndSaveImg(
@@ -172,15 +178,17 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
             /// 이미지 저장 과정에서 에러가 발생한 경우
             /// 일단 사람들이 사용가능하게 만들어놓자
             ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.init);
-            await pref.remove('image_name');
-            await pref.remove('image_updated');
-            await pref.remove('part');
+            await Future.wait([
+              pref.remove(EDITOR_IMAGE_NAME_KEY),
+              pref.remove(EDITOR_UPDATE_KEY),
+              pref.remove(EDITOR_PART_KEY),
+              pref.remove(EDITOR_ESTIMATED_COMPLETION_TIME),
+            ]);
           }
         }
       }
     }
   }
-
 
   void reportInit() {
     final bool randBool = math.Random().nextBool();
@@ -206,9 +214,6 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   void initState() {
     super.initState();
     logScreenView('HomeScreen');
-
-    /// AI 사진 생성된거 못받은거 있는지 확인
-    // checkEditorState(ref);
 
     firstBuildCompleter.future.then((_) {
       // 소마 발표용 report 값 자동 설정

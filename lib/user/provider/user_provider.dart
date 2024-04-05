@@ -72,6 +72,7 @@ class UserNotifier extends AsyncNotifier<UserState> {
     final String userUuid = await userRepositoryImpl.getNewUserId(userCreateDataSend);
     await userRepositoryImpl.setLocalUserToken(remoteUserToken);
     await userRepositoryImpl.setLocalUserUuid(userUuid);
+    ref.read(userInitProvider.notifier).update((state) => true);
 
     GACustomEvents.logFirstUser('InitUserOpen');
     return UserState.init(userUuid);
