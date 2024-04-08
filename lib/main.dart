@@ -153,6 +153,7 @@ Future<FirebaseOptions> _initializeFirebaseOption() async {
 }
 
 void main() async {
+  ///test
   WidgetsFlutterBinding.ensureInitialized();
 
   /// System ui
