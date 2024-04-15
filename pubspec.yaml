@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.0.10+14
+version: 2.0.11+15
 
 environment:
   sdk: '>=3.0.3 <4.0.0'
@@ -35,57 +35,49 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.2
-  google_fonts: ^4.0.4
-  camera: ^0.10.5+5
-  # Use dependency override for taking photo speed
-  #  camera:
-  #    git:
-  #      url: https://github.com/flutter/plugins
-  #      path: packages/camera/camera
-  #      ref: 9e46048ad2e1f085c1e8f6c77391fa52025e681f
-
-  dio: ^5.2.1+1
-  flutter_riverpod: ^2.3.6
-  http_parser: ^4.0.2
-  exif: ^3.1.4
-  path_provider: ^2.0.15
-  flutter_secure_storage: ^8.0.0
-  app_settings: 4.2.0
-  permission_handler: ^10.3.0
-  retrofit: '>=4.0.0 <5.0.0'
   logger: any  #for logging purpose
-  json_annotation: ^4.8.1
   flutter_native_splash: ^2.3.1
-  share_plus: ^7.0.2
-
   yaml: ^3.1.2
-  store_redirect: ^2.0.1
-  url_launcher: ^6.1.12
-  webview_flutter: ^4.2.2
-  package_info_plus: ^4.1.0
-  image_picker: ^1.0.2
   google_mlkit_face_detection: ^0.8.0
   uuid: ^3.0.7
-  shared_preferences: ^2.2.1
   shimmer: ^3.0.0
-
-  device_info_plus: ^9.0.3
-  go_router: ^11.1.2
   crypto: ^3.0.3
-  flutter_image_compress: ^2.0.4
-  intl: ^0.18.0
   flutter_localizations:
     sdk: flutter
-  device_preview: ^1.1.0
+
+  # for dev
+  go_router: ^11.1.2
+  retrofit: '>=4.0.0 <5.0.0'
   debounce_throttle: ^2.0.0
+  json_annotation: ^4.8.1
+  flutter_riverpod: ^2.3.6
+  dio: ^5.2.1+1
+  http_parser: ^4.0.2
+  intl: ^0.18.0
+
+  # Access to User Device
+  shared_preferences: ^2.2.3  # ios privacy update
+  package_info_plus: ^7.0.0  # ios privacy update
+  device_info_plus: ^10.1.0  # ios privacy update
+  permission_handler: ^11.3.1
+  path_provider: ^2.1.3  # ios privacy update
+  app_settings: 4.2.0
+
+  # Redirect to web or settings
+  webview_flutter: ^4.2.2
+  url_launcher: ^6.2.6  # ios privacy update
+  share_plus: ^8.0.3  # ios privacy update
+  store_redirect: ^2.0.1
+
   # Analytics and Notification Packages
   firebase_core: ^2.27.2
   firebase_analytics: ^10.4.4
   firebase_crashlytics: ^3.3.4
   firebase_messaging: ^14.6.5
-  flutter_local_notifications: ^15.1.0+1
+  flutter_local_notifications: ^17.0.1
   firebase_remote_config: ^4.2.4
-  # Image Packages
+
+  # Image and Camera Packages
   native_image_cropper: ^0.3.1
   image: ^4.0.17
   photo_manager: ^3.0.0
@@ -93,6 +85,9 @@ dependencies:
   image_gallery_saver: ^2.0.3
   flutter_svg: ^2.0.9
   flutter_exif_rotation: ^0.5.1
+  image_picker: ^1.0.8  # update ios privacy
+  camera: ^0.10.5+5
+  flutter_image_compress: ^2.0.4
 
 dev_dependencies:
   flutter_test:

@@ -26,7 +26,6 @@ import 'generated/l10n.dart';
 ///  Todo: 2.0.10 modify background message 처리
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // print('fcm from background: ${message.notification?.title}');
   FirebaseOptions currentPlatform = await _initializeFirebaseOption();
   await Firebase.initializeApp(
     name: Env.instance.getType() == BuildType.dev ? "hairbe_dev" : "hairbe_prod",
@@ -187,11 +186,6 @@ void main() async {
       child: _App(),
     ),
   );
-  // FlutterError.demangleStackTrace = (StackTrace stack) {
-  //   if (stack is stack_trace.Trace) return stack.vmTrace;
-  //   if (stack is stack_trace.Chain) return stack.toTrace().vmTrace;
-  //   return stack;
-  // };
 }
 
 class _App extends ConsumerWidget {

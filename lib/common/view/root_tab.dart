@@ -61,7 +61,6 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
   }
 
   void _movePage(RemoteMessage message) async {
-    // print('when fcm is clicked: ${message.notification?.title}');
     if (message.data['type'] == 'editor') {
       final SharedPreferences pref = await SharedPreferences.getInstance();
       await pref.reload();
