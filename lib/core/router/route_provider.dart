@@ -9,7 +9,6 @@ import 'package:hairbe_front/common/model/splash_state.dart';
 import 'package:hairbe_front/common/model/user_state.dart';
 import 'package:hairbe_front/common/provider/splash_provider.dart';
 import 'package:hairbe_front/common/utills/common_util.dart';
-import 'package:hairbe_front/common/view/album_screen.dart';
 import 'package:hairbe_front/common/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/common/view/server_repair_screen.dart';
@@ -20,21 +19,21 @@ import 'package:hairbe_front/faceshape/view/cheekbone_select_screen.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_screen.dart';
 import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
-import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
-import 'package:hairbe_front/test/imagetset.dart';
 import 'package:hairbe_front/faceshape/view/face_shape_report_history_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_select_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 
+import '../../common/provider/app_startup_provider.dart';
+import '../../common/utills/string_to_boolean.dart';
+import '../../common/view/root_tab.dart';
 import '../../env/Env.dart';
-import '../utills/string_to_boolean.dart';
-import '../view/root_tab.dart';
-import '../provider/app_startup_provider.dart';
+import '../../presentation/photo/album_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
-  final bool debugMode = Env.instance.getType() == BuildType.dev || kDebugMode;
+  final bool debugMode = Env.instance.getType() != BuildType.prod || kDebugMode;
   final List<FirebaseAnalyticsObserver> observers = debugMode ? [] : [FirebaseAnalyticsObserver(analytics: analytics)];
   final appStartupState = ref.watch(appStartupProvider);
 
@@ -178,10 +177,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           errorText: state.uri.queryParameters['error_text'],
           offPageMove: state.uri.queryParameters['off_back'] != null ? CommonUtil.stringToBool(state.uri.queryParameters['off_back']!) : null,
         ),
-      ),
-      GoRoute(
-        path: '/image_test',
-        builder: (context, state) => const ImageTest(),
       ),
     ],
   );

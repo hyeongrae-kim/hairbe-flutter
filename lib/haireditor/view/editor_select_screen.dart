@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../common/const/colors.dart';
+import '../../presentation/editor/gender.dart';
 import '../component/editor_dialog.dart';
 import '../component/image_generating_dialog.dart';
 

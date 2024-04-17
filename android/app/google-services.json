@@ -84,6 +84,42 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:336983383826:android:58c0e11e28bb80b98c1dcb",
+        "android_client_info": {
+          "package_name": "com.atowner.hairbe.qa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "336983383826-hqgkmpm7vo7e12npv8arl991ahhsm14j.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMH5LiaWPebcPnugxGZZjvyynubj-I5WM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "336983383826-hqgkmpm7vo7e12npv8arl991ahhsm14j.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "336983383826-7k4q3h758kqimm13tpguf0ld5qng4iuf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.atowner.hairbe"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

@@ -7,6 +7,7 @@ import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
+import 'package:hairbe_front/presentation/editor/editor_select_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -33,7 +34,7 @@ class HomeScreen extends ConsumerWidget {
           onTap: () async {
             try{
               await ref.read(hairEditorProvider.notifier).checkEditorState();
-              if(context.mounted) context.push('/editor');
+              if(context.mounted) context.push(EditorSelectScreen.routeName);
             } catch(e) {
               if(context.mounted) showErrorDialog(context, '에디터 서버에\n문제가 발생하였습니다.');
             }

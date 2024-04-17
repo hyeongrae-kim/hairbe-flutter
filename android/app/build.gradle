@@ -97,10 +97,13 @@ android {
     productFlavors {
         dev {
             dimension "build-type"
-
-            // application id 뒤에 .dev를 붙여서 앱 구별
             applicationIdSuffix ".dev"
             resValue "string", "app_name", "HAIRBE_DEV"
+        }
+        dev {
+            dimension "build-type"
+            applicationIdSuffix ".qa"
+            resValue "string", "app_name", "HAIRBE_QA"
         }
         prod {
             dimension "build-type"

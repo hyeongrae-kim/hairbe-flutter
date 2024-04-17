@@ -1,6 +1,6 @@
 import 'package:hairbe_front/main.dart';
 
-enum BuildType { dev, prod }
+enum BuildType { dev, prod, qa }
 
 class Env {
   static Env? _instance;
@@ -16,6 +16,8 @@ class Env {
   String getScheme() {
     if (_buildType == BuildType.dev) {
       return 'http://';
+    } else if (_buildType == BuildType.qa) {
+      return 'http://';
     } else {
       return 'http://';
     }
@@ -24,6 +26,8 @@ class Env {
   String getHost() {
     if (_buildType == BuildType.dev) {
       return '43.200.123.217:8080';
+    } else if (_buildType == BuildType.qa) {
+      return '13.124.92.50:8080';
     } else {
       return '13.124.92.50:8080';
     }
@@ -32,6 +36,8 @@ class Env {
   BuildType getType() {
     if (_buildType == BuildType.dev) {
       return BuildType.dev;
+    } else if(_buildType == BuildType.qa){
+      return BuildType.qa;
     } else {
       return BuildType.prod;
     }

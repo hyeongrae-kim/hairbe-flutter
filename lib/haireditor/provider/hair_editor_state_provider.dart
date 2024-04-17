@@ -1,14 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../presentation/editor/gender.dart';
+
 enum HairEditorState {
   init,
   loading,
   complete,
-}
-
-enum Gender{
-  man,
-  woman,
 }
 
 final hairEditorStateProvider = StateProvider<HairEditorState>((ref) => HairEditorState.init);

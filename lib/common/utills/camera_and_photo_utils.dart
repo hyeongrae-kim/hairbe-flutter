@@ -27,7 +27,6 @@ class CameraAndPhotoUtils {
       if (isAccepted) {
         if (context.mounted) {
           if(inDialog) context.pop();
-          // context.push(destination);
           onSuccess();
         }
       } else {
@@ -44,7 +43,6 @@ class CameraAndPhotoUtils {
     } else {
       if (context.mounted) {
         if(inDialog) context.pop();
-        // context.push(destination);
         onSuccess();
       }
     }

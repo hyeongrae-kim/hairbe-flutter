@@ -15,20 +15,25 @@ import 'package:hairbe_front/env/Env.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// import 'package:stack_trace/stack_trace.dart' as stack_trace;
 
 import 'common/const/default_values.dart';
-import 'common/router/route_provider.dart';
-import 'firebase_options.dart' as prod;
-import 'firebase_options_dev.dart' as dev;
+import 'core/firebase/firebase_options.dart' as prod;
+import 'core/firebase/firebase_options_dev.dart' as dev;
+import 'core/firebase/firebase_options_qa.dart' as qa;
+import 'core/router/route_provider.dart';
 import 'generated/l10n.dart';
 
 ///  Todo: 2.0.10 modify background message 처리
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // print('fcm from background: ${message.notification?.title}');
   FirebaseOptions currentPlatform = await _initializeFirebaseOption();
   await Firebase.initializeApp(
-    name: Env.instance.getType() == BuildType.dev ? "hairbe_dev" : "hairbe_prod",
+    name: Env.instance.getType() == BuildType.dev
+        ? "hairbe_dev"
+        : Env.instance.getType() == BuildType.prod
+        ? "hairbe_prod"
+        : "hairbe_qa",
     options: currentPlatform,
   );
   final data = message.data;
@@ -147,6 +152,7 @@ Future<FirebaseOptions> _initializeFirebaseOption() async {
   return switch (package.packageName) {
     name => prod.DefaultFirebaseOptions.currentPlatform,
     "$name.dev" => dev.DefaultFirebaseOptions.currentPlatform,
+    "$name.qa" => qa.DefaultFirebaseOptions.currentPlatform,
     _ => throw UnimplementedError(),
   };
 }
@@ -161,11 +167,13 @@ void main() async {
   /// Firebase Init. option file 세팅
   FirebaseOptions currentPlatform = await _initializeFirebaseOption();
   await Firebase.initializeApp(
-    name: Env.instance.getType() == BuildType.dev ? "hairbe_dev" : "hairbe_prod",
+    name: Env.instance.getType() == BuildType.dev
+        ? "hairbe_dev"
+        : Env.instance.getType() == BuildType.prod
+            ? "hairbe_prod"
+            : "hairbe_qa",
     options: currentPlatform,
   );
-
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
 
   /// Fcm init
   await initializeNotification();
@@ -201,7 +209,7 @@ class _App extends ConsumerWidget {
     return MaterialApp.router(
       title: 'HairBe',
       theme: ThemeData(
-        fontFamily: 'NotoSans',
+        fontFamily: 'Pretendard',
       ),
       debugShowCheckedModeBanner: false,
       routerConfig: router,

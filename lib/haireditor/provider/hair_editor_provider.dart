@@ -20,6 +20,7 @@ import 'package:hairbe_front/haireditor/provider/hair_editor_id_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_wait_rank_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/repository/hair_editor_repository_impl.dart';
+import 'package:hairbe_front/presentation/editor/gender.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
