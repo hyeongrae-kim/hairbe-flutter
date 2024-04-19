@@ -7,7 +7,7 @@ import 'package:photo_manager/photo_manager.dart';
 final albumViewModelProvider = AutoDisposeAsyncNotifierProvider<AlbumViewModelNotifier, AlbumState>(AlbumViewModelNotifier.new);
 
 class AlbumViewModelNotifier extends AutoDisposeAsyncNotifier<AlbumState> {
-  final int getPhotoSize = 20;
+  final int fetchPhotoSize = 20;
   AssetEntity cameraAssetEntity = const AssetEntity(id: 'camera', typeInt: 0, width: 0, height: 0);
 
   @override
@@ -31,7 +31,7 @@ class AlbumViewModelNotifier extends AutoDisposeAsyncNotifier<AlbumState> {
 
     if (albums.isNotEmpty) {
       for(final album in albums){
-        final initImages = await album.getAssetListPaged(page: currentPage, size: getPhotoSize);
+        final initImages = await album.getAssetListPaged(page: currentPage, size: fetchPhotoSize);
         initImages.insert(0, cameraAssetEntity);
         images.add(initImages);
       }
@@ -51,22 +51,21 @@ class AlbumViewModelNotifier extends AutoDisposeAsyncNotifier<AlbumState> {
     }
   }
 
-  void changeCurrentAlbum(int idx) {
+  void setCurrentPageInit(){
     state.whenData((value) {
-      state = AsyncValue.data(value.copyWith(
-        currentAlbum: idx,
-      ));
+      state = AsyncValue.data(value.copyWith(currentPage: 0));
     });
   }
 
-  Future<void> getPhotos(AssetPathEntity album, {bool changeAlbum = false, int? index}) async {
-
-    state = const AsyncValue.loading();
-
-    if (changeAlbum) {
-
-    } else {
-
-    }
+  Future<void> getPhotos(int index) async {
+    state.whenData((value) async {
+      final page = state.requireValue.currentPage+1;
+      final album = state.requireValue.albums[index];
+      final images = await album.getAssetListPaged(page: page, size: fetchPhotoSize);
+      state.requireValue.images[index].addAll(images);
+      state = AsyncValue.data(value.copyWith(
+        currentPage: page,
+      ));
+    });
   }
 }

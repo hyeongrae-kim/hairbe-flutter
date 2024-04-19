@@ -6,6 +6,7 @@ import 'package:hairbe_front/presentation/photo/album_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
+import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 
 class EditorSelectScreen extends StatelessWidget {
   static String get routeName => '/editor_select';
@@ -97,6 +98,7 @@ class EditorSelectScreen extends StatelessWidget {
         fontSize: 15.0,
         fontWeight: FontWeight.w500,
       ),
+      btnSize: HbSize.btnL.size,
     );
   }
 

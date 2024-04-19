@@ -3,9 +3,9 @@ import 'package:hairbe_front/domain/model/hair_type.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
 
-final editorViewModelProvider = NotifierProvider<EditorViewModelNotifier, EditorState>(EditorViewModelNotifier.new);
+final editorStateProvider = NotifierProvider<EditorStateNotifier, EditorState>(EditorStateNotifier.new);
 
-class EditorViewModelNotifier extends Notifier<EditorState> {
+class EditorStateNotifier extends Notifier<EditorState> {
   @override
   EditorState build() {
     return EditorState(

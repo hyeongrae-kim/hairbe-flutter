@@ -69,13 +69,13 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       if (updated != null && updated) {
         // Wrap Navigator with SchedulerBinding to wait for rendering state before navigating
         SchedulerBinding.instance.addPostFrameCallback((_) {
-          for (final match in GoRouter.of(context).routerDelegate.currentConfiguration.matches) {
-            if (match.matchedLocation.toString() == EditResultScreen.routeName) {
-              return;
-            }
-          }
+          // for (final match in GoRouter.of(context).routerDelegate.currentConfiguration.matches) {
+          //   if (match.matchedLocation.toString() == EditResultScreen.routeName) {
+          //     return;
+          //   }
+          // }
           ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
-          context.push(EditResultScreen.routeName);
+          // context.push(EditResultScreen.routeName);
         });
       }
     }

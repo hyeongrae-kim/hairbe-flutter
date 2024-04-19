@@ -18,10 +18,11 @@ import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/faceshape/view/cheekbone_select_screen.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_screen.dart';
-import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/faceshape/view/face_shape_report_history_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_select_screen.dart';
+import 'package:hairbe_front/presentation/photo/photo_detail_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 
@@ -36,8 +37,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   final bool debugMode = Env.instance.getType() != BuildType.prod || kDebugMode;
   final List<FirebaseAnalyticsObserver> observers = debugMode ? [] : [FirebaseAnalyticsObserver(analytics: analytics)];
   final appStartupState = ref.watch(appStartupProvider);
+  final navigatorKey = GlobalKey<NavigatorState>();
 
   return GoRouter(
+    navigatorKey: navigatorKey,
     observers: observers,
     initialLocation: SplashScreen.routeName,
     // refreshListenable: 여기에 들어가는 상태값이 변경될 때 마다도 Redirect 실행
@@ -118,6 +121,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AlbumScreen.routeName,
         builder: (context, state) => const AlbumScreen(),
       ),
+      GoRoute(
+        path: PhotoDetailScreen.routeName,
+        builder: (_, state) => const PhotoDetailScreen(),
+      ),
 
       /// Editor Routes
       GoRoute(
@@ -125,21 +132,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const EditorSelectScreen(),
       ),
       GoRoute(
+        path: EditorResultScreen.routeName,
+        builder: (context, state) => const EditorResultScreen(),
+      ),
+      GoRoute(
         path: EditorScreen.routeName,
         builder: (context, state) => const EditorScreen(),
       ),
-      GoRoute(
-        path: EditResultScreen.routeName,
-        builder: (context, state) {
-          if (state.uri.queryParameters['before_img_path'] == null) {
-            return const EditResultScreen();
-          } else {
-            return EditResultScreen(
-              beforeImgPath: state.uri.queryParameters['before_img_path'],
-            );
-          }
-        },
-      ),
+      // GoRoute(
+      //   path: EditResultScreen.routeName,
+      //   builder: (context, state) {
+      //     if (state.uri.queryParameters['before_img_path'] == null) {
+      //       return const EditResultScreen();
+      //     } else {
+      //       return EditResultScreen(
+      //         beforeImgPath: state.uri.queryParameters['before_img_path'],
+      //       );
+      //     }
+      //   },
+      // ),
 
       /// Report Routes
       GoRoute(

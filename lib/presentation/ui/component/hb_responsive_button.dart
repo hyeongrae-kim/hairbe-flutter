@@ -4,6 +4,7 @@ class HbResponsiveButton extends StatelessWidget {
   final VoidCallback onTap;
   final String buttonText;
   final TextStyle buttonTextStyle;
+  final double btnSize;
   final BorderRadius? borderRadius;
   final LinearGradient? gradient;
   final Color? color;
@@ -12,6 +13,7 @@ class HbResponsiveButton extends StatelessWidget {
     required this.onTap,
     required this.buttonText,
     required this.buttonTextStyle,
+    required this.btnSize,
     this.borderRadius = const BorderRadius.all(Radius.circular(24.0)),
     this.color,
     this.gradient,
@@ -34,7 +36,7 @@ class HbResponsiveButton extends StatelessWidget {
           child: SizedBox(
             width: double.infinity,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20.0),
+              padding: EdgeInsets.symmetric(vertical: btnSize),
               child: Text(
                 buttonText,
                 textAlign: TextAlign.center,
