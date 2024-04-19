@@ -7,19 +7,19 @@ import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 
 import 'album_view_model.dart';
 
-class PhotoGridScreen extends ConsumerStatefulWidget {
+class AlbumGridScreen extends ConsumerStatefulWidget {
   final int albumIndex;
 
-  const PhotoGridScreen({
+  const AlbumGridScreen({
     required this.albumIndex,
     super.key,
   });
 
   @override
-  ConsumerState<PhotoGridScreen> createState() => _PhotoGridScreenState();
+  ConsumerState<AlbumGridScreen> createState() => _PhotoGridScreenState();
 }
 
-class _PhotoGridScreenState extends ConsumerState<PhotoGridScreen> {
+class _PhotoGridScreenState extends ConsumerState<AlbumGridScreen> {
   Timer? _throttle;
 
   void _loadData() => ref.read(albumViewModelProvider.notifier).getPhotos(widget.albumIndex);

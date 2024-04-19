@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/domain/model/hair_type.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
 
@@ -10,11 +9,25 @@ class EditorStateNotifier extends Notifier<EditorState> {
   EditorState build() {
     return EditorState(
       gender: Gender.women,
-      hairStyleName: '',
-      hairType: HairType.bang,
       originImgPath: '',
       editorThumbnailList: [],
       freeGeneration: false,
     );
+  }
+
+  void setGender(Gender gender){
+    state = state.copyWith(gender: gender);
+  }
+
+  void setFreeGeneration(bool free){
+    state = state.copyWith(freeGeneration: free);
+  }
+
+  void setOriginImgPath(String originImagePath){
+    state = state.copyWith(originImgPath: originImagePath);
+  }
+
+  Future<void> getEditorThumbnailList() async {
+
   }
 }

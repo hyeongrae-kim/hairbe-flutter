@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+
+class HbTypos{
+  static TextStyle get btnTextStyleL => const TextStyle(
+    fontSize: 17.0,
+    fontWeight: FontWeight.w500,
+  );
+
+  static TextStyle get btnTextStyleS => const TextStyle(
+    fontSize: 15.0,
+    fontWeight: FontWeight.w500,
+  );
+
+  static TextStyle get btmSheetTitleTextStyle => const TextStyle(
+    fontSize: 20.0,
+    fontWeight: FontWeight.w500,
+    color: Colors.black,
+  );
+
+  static TextStyle get btmSheetSubTitleTextStyle => const TextStyle(
+    fontSize: 15.0,
+    fontWeight: FontWeight.w400,
+    color: Colors.black,
+  );
+
+}

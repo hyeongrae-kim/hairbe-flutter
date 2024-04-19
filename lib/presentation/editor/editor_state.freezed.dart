@@ -17,8 +17,6 @@ final _privateConstructorUsedError = UnsupportedError(
 /// @nodoc
 mixin _$EditorState {
   Gender get gender => throw _privateConstructorUsedError;
-  String get hairStyleName => throw _privateConstructorUsedError;
-  HairType get hairType => throw _privateConstructorUsedError;
   String get originImgPath => throw _privateConstructorUsedError;
   List<EditorThumbnailModel> get editorThumbnailList =>
       throw _privateConstructorUsedError;
@@ -37,8 +35,6 @@ abstract class $EditorStateCopyWith<$Res> {
   @useResult
   $Res call(
       {Gender gender,
-      String hairStyleName,
-      HairType hairType,
       String originImgPath,
       List<EditorThumbnailModel> editorThumbnailList,
       bool freeGeneration});
@@ -58,8 +54,6 @@ class _$EditorStateCopyWithImpl<$Res, $Val extends EditorState>
   @override
   $Res call({
     Object? gender = null,
-    Object? hairStyleName = null,
-    Object? hairType = null,
     Object? originImgPath = null,
     Object? editorThumbnailList = null,
     Object? freeGeneration = null,
@@ -69,14 +63,6 @@ class _$EditorStateCopyWithImpl<$Res, $Val extends EditorState>
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
               as Gender,
-      hairStyleName: null == hairStyleName
-          ? _value.hairStyleName
-          : hairStyleName // ignore: cast_nullable_to_non_nullable
-              as String,
-      hairType: null == hairType
-          ? _value.hairType
-          : hairType // ignore: cast_nullable_to_non_nullable
-              as HairType,
       originImgPath: null == originImgPath
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
@@ -103,8 +89,6 @@ abstract class _$$EditorStateImplCopyWith<$Res>
   @useResult
   $Res call(
       {Gender gender,
-      String hairStyleName,
-      HairType hairType,
       String originImgPath,
       List<EditorThumbnailModel> editorThumbnailList,
       bool freeGeneration});
@@ -122,8 +106,6 @@ class __$$EditorStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? gender = null,
-    Object? hairStyleName = null,
-    Object? hairType = null,
     Object? originImgPath = null,
     Object? editorThumbnailList = null,
     Object? freeGeneration = null,
@@ -133,14 +115,6 @@ class __$$EditorStateImplCopyWithImpl<$Res>
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
               as Gender,
-      hairStyleName: null == hairStyleName
-          ? _value.hairStyleName
-          : hairStyleName // ignore: cast_nullable_to_non_nullable
-              as String,
-      hairType: null == hairType
-          ? _value.hairType
-          : hairType // ignore: cast_nullable_to_non_nullable
-              as HairType,
       originImgPath: null == originImgPath
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
@@ -162,8 +136,6 @@ class __$$EditorStateImplCopyWithImpl<$Res>
 class _$EditorStateImpl implements _EditorState {
   _$EditorStateImpl(
       {required this.gender,
-      required this.hairStyleName,
-      required this.hairType,
       required this.originImgPath,
       required final List<EditorThumbnailModel> editorThumbnailList,
       required this.freeGeneration})
@@ -171,10 +143,6 @@ class _$EditorStateImpl implements _EditorState {
 
   @override
   final Gender gender;
-  @override
-  final String hairStyleName;
-  @override
-  final HairType hairType;
   @override
   final String originImgPath;
   final List<EditorThumbnailModel> _editorThumbnailList;
@@ -191,7 +159,7 @@ class _$EditorStateImpl implements _EditorState {
 
   @override
   String toString() {
-    return 'EditorState(gender: $gender, hairStyleName: $hairStyleName, hairType: $hairType, originImgPath: $originImgPath, editorThumbnailList: $editorThumbnailList, freeGeneration: $freeGeneration)';
+    return 'EditorState(gender: $gender, originImgPath: $originImgPath, editorThumbnailList: $editorThumbnailList, freeGeneration: $freeGeneration)';
   }
 
   @override
@@ -200,10 +168,6 @@ class _$EditorStateImpl implements _EditorState {
         (other.runtimeType == runtimeType &&
             other is _$EditorStateImpl &&
             (identical(other.gender, gender) || other.gender == gender) &&
-            (identical(other.hairStyleName, hairStyleName) ||
-                other.hairStyleName == hairStyleName) &&
-            (identical(other.hairType, hairType) ||
-                other.hairType == hairType) &&
             (identical(other.originImgPath, originImgPath) ||
                 other.originImgPath == originImgPath) &&
             const DeepCollectionEquality()
@@ -216,8 +180,6 @@ class _$EditorStateImpl implements _EditorState {
   int get hashCode => Object.hash(
       runtimeType,
       gender,
-      hairStyleName,
-      hairType,
       originImgPath,
       const DeepCollectionEquality().hash(_editorThumbnailList),
       freeGeneration);
@@ -232,18 +194,12 @@ class _$EditorStateImpl implements _EditorState {
 abstract class _EditorState implements EditorState {
   factory _EditorState(
       {required final Gender gender,
-      required final String hairStyleName,
-      required final HairType hairType,
       required final String originImgPath,
       required final List<EditorThumbnailModel> editorThumbnailList,
       required final bool freeGeneration}) = _$EditorStateImpl;
 
   @override
   Gender get gender;
-  @override
-  String get hairStyleName;
-  @override
-  HairType get hairType;
   @override
   String get originImgPath;
   @override

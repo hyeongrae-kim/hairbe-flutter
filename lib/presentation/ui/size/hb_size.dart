@@ -1,5 +1,5 @@
 enum HbSize{
-  btnS(13.0), btnL(20.0);
+  btnS(15.0), btnL(20.0);
 
   final double size;
 

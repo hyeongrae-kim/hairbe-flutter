@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -45,6 +47,18 @@ class CameraAndPhotoUtils {
         if(inDialog) context.pop();
         onSuccess();
       }
+    }
+  }
+
+  static Size getFileImageSize(String imgPath){
+    File imageFile = File(imgPath);
+    Uint8List rawData = imageFile.readAsBytesSync();
+
+    img.Image? image = img.decodeImage(rawData);
+    if(image!=null){
+      return Size(image.width.toDouble(), image.height.toDouble());
+    } else{
+      throw Exception("Fail to calculate image size from image util");
     }
   }
 }

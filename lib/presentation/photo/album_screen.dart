@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/presentation/photo/album_state.dart';
 import 'package:hairbe_front/presentation/photo/album_view_model.dart';
-import 'package:hairbe_front/presentation/photo/photo_grid_screen.dart';
+import 'package:hairbe_front/presentation/photo/album_grid_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
@@ -84,7 +84,7 @@ class AlbumScreen extends ConsumerWidget {
             ),
             Expanded(
               child: TabBarView(
-                children: albumState.images.asMap().entries.map((entry) => PhotoGridScreen(albumIndex: entry.key)).toList(),
+                children: albumState.images.asMap().entries.map((entry) => AlbumGridScreen(albumIndex: entry.key)).toList(),
               ),
             ),
           ],

@@ -1,11 +1,14 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
@@ -152,10 +155,22 @@ class GridPhotoItem extends ConsumerWidget {
             });
         ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
       } else {
-        ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
-
-        /// Todo: free editor일때는 바로 result screen, 유료일때는 결제화면
-        context.push(EditorResultScreen.routeName);
+        final bool free = ref.read(editorStateProvider).freeGeneration;
+        if (free) {
+          try{
+            final Uint8List originImgRawData = photoFile.readAsBytesSync();
+            await ref.read(editorResultProvider.notifier).requestGeneratingFreeImg(originImgRawData: originImgRawData);
+            if (context.mounted) {
+              ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
+              context.push(EditorResultScreen.routeName);
+            }
+          } catch(e){
+            /// Todo: show Error Dialog
+            ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
+          }
+        } else {
+          // 유료일 때
+        }
       }
     }
   }

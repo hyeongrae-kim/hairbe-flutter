@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/presentation/editor/editor_state.dart';
+import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
 import 'package:hairbe_front/presentation/photo/album_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
+import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 
-class EditorSelectScreen extends StatelessWidget {
+class EditorSelectScreen extends ConsumerWidget {
   static String get routeName => '/editor_select';
 
   const EditorSelectScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: Stack(
         children: [
@@ -28,15 +32,23 @@ class EditorSelectScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20.0),
               child: Column(
                 children: [
-                  _editorPayServiceButton(context),
+                  _editorPayServiceButton(context, ref),
                   const SizedBox(height: 10.0),
-                  _editorFreeServiceButton(),
+                  _editorFreeServiceButton(context, ref),
                 ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _backgroundImg() {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      color: Colors.yellow,
     );
   }
 
@@ -65,67 +77,33 @@ class EditorSelectScreen extends StatelessWidget {
     );
   }
 
-  Widget _backgroundImg() {
-    // const String assetImgPath = 'asset/img/home_editor1-1.png';
-    return Container(
-      width: double.infinity,
-      height: double.infinity,
-      color: Colors.yellow,
-    );
-  }
-
-  Widget _editorPayServiceButton(BuildContext context) {
+  Widget _editorPayServiceButton(BuildContext context, WidgetRef ref) {
     return HbResponsiveButton(
       onTap: () {
-        // _showSelectGenderBottomSheet(context);
-        CameraAndPhotoUtils.processAlbumPermission(
-          context: context,
-          version: 14,
-          inDialog: false,
-          onSuccess: () {
-            if(context.mounted) context.push(AlbumScreen.routeName);
-          },
-        );
+        ref.read(editorStateProvider.notifier).setFreeGeneration(false);
+        _showSelectGenderBottomSheet(context);
       },
+      buttonText: '다양한 헤어스타일 체험하기',
+      buttonTextStyle: HbTypos.btnTextStyleL.copyWith(color: Colors.white),
+      btnSize: HbSize.btnL.size,
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: HbColor.primaryGradientColor,
       ),
-      buttonText: '다양한 헤어스타일 체험하기',
-      buttonTextStyle: const TextStyle(
-        color: Colors.white,
-        fontSize: 15.0,
-        fontWeight: FontWeight.w500,
-      ),
-      btnSize: HbSize.btnL.size,
     );
   }
 
-  Widget _editorFreeServiceButton() {
-    const double marginSize = 2.0;
-
-    return SizedBox(
-      width: double.infinity,
-      child: Container(
-        margin: const EdgeInsets.all(marginSize),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: HbRound.getInnerBoxBorderRadius(marginSize, HbRound.xl),
-        ),
-        child: const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20.0),
-          child: Text(
-            '오늘의 무료 스타일 체험하기',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15.0,
-              color: Colors.black,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ),
-      ),
+  Widget _editorFreeServiceButton(BuildContext context, WidgetRef ref) {
+    return HbResponsiveButton(
+      onTap: () {
+        ref.read(editorStateProvider.notifier).setFreeGeneration(true);
+        _showSelectGenderBottomSheet(context);
+      },
+      buttonText: '오늘의 무료 스타일 체험해보기',
+      buttonTextStyle: HbTypos.btnTextStyleL.copyWith(color: Colors.black),
+      btnSize: HbSize.btnL.size,
+      color: HbColor.lightGrey,
     );
   }
 
@@ -133,87 +111,110 @@ class EditorSelectScreen extends StatelessWidget {
     const String title = '성별을 선택해주세요.';
     const String subTitle = '선택된 성별로, 두장의 헤어스타일이 생성됩니다.';
     const String buttonText = '사진 선택하러 가기';
-    Gender? gender = Gender.women;
+    // Gender gender = Gender.women;
 
     showModalBottomSheet(
       context: context,
       builder: (context) {
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.only(topLeft: HbRound.radiusXl, topRight: HbRound.radiusXl),
-            color: Colors.white,
-          ),
-          width: double.infinity,
-          child: IntrinsicHeight(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 20.0,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 5.0),
-                  const Text(
-                    subTitle,
-                    style: TextStyle(
-                      fontSize: 15.0,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(height: 20.0),
-                  Transform.translate(
-                    offset: const Offset(-8, 0),
-                    child: Radio(
-                      value: Gender.women,
-                      groupValue: gender,
-                      onChanged: (value) {},
-                      visualDensity: const VisualDensity(
-                        horizontal: VisualDensity.minimumDensity,
-                        vertical: VisualDensity.minimumDensity,
-                      ),
-                    ),
-                  ),
-                  Transform.translate(
-                    offset: const Offset(-8, 0),
-                    child: Radio(
-                      value: Gender.man,
-                      groupValue: gender,
-                      onChanged: (value) {},
-                      visualDensity: const VisualDensity(
-                        horizontal: VisualDensity.minimumDensity,
-                        vertical: VisualDensity.minimumDensity,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20.0),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: HbColor.primaryColor,
-                      borderRadius: HbRound.borderRadiusL,
-                    ),
-                    width: double.infinity,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 15.0),
-                      child: Text(
-                        buttonText,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15.0,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+        return Consumer(
+          builder: (context, ref, _) {
+            EditorState editorState = ref.watch(editorStateProvider);
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.only(topLeft: HbRound.radiusXl, topRight: HbRound.radiusXl),
+                color: Colors.white,
               ),
-            ),
-          ),
+              width: double.infinity,
+              child: SafeArea(
+                bottom: true,
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 5.0),
+                        Text(
+                          title,
+                          style: HbTypos.btmSheetTitleTextStyle,
+                        ),
+                        const SizedBox(height: 5.0),
+                        Text(
+                          subTitle,
+                          style: HbTypos.btmSheetSubTitleTextStyle,
+                        ),
+                        const SizedBox(height: 20.0),
+                        Transform.translate(
+                          offset: const Offset(-8, 0),
+                          child: RadioListTile(
+                            title: Text(Gender.women.genderKo),
+                            value: Gender.women,
+                            groupValue: editorState.gender,
+                            activeColor: HbColor.primaryColor,
+                            onChanged: (value) {
+                              if (value != null) {
+                                ref.read(editorStateProvider.notifier).setGender(value);
+                              }
+                            },
+                            visualDensity: const VisualDensity(
+                              horizontal: VisualDensity.minimumDensity,
+                              vertical: VisualDensity.minimumDensity,
+                            ),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        const SizedBox(height: 5.0),
+                        Transform.translate(
+                          offset: const Offset(-8, 0),
+                          child: RadioListTile(
+                            title: Text(Gender.man.genderKo),
+                            value: Gender.man,
+                            groupValue: editorState.gender,
+                            activeColor: HbColor.primaryColor,
+                            onChanged: (value) {
+                              if (value != null) {
+                                ref.read(editorStateProvider.notifier).setGender(value);
+                              }
+                            },
+                            visualDensity: const VisualDensity(
+                              horizontal: VisualDensity.minimumDensity,
+                              vertical: VisualDensity.minimumDensity,
+                            ),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        const SizedBox(height: 20.0),
+                        HbResponsiveButton(
+                          onTap: () {
+                            context.pop();
+                            if(ref.read(editorStateProvider).freeGeneration){
+                              /// Todo: version 제대로 넣기
+                              CameraAndPhotoUtils.processAlbumPermission(
+                                context: context,
+                                version: 14,
+                                inDialog: false,
+                                onSuccess: () {
+                                  if (context.mounted) context.push(AlbumScreen.routeName);
+                                },
+                              );
+                            } else{
+                              /// Todo: editor 화면으로 이동.
+
+                            }
+                          },
+                          buttonText: buttonText,
+                          buttonTextStyle: HbTypos.btnTextStyleS.copyWith(color: Colors.white),
+                          btnSize: HbSize.btnS.size,
+                          color: HbColor.primaryColor,
+                          borderRadius: HbRound.borderRadiusM,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         );
       },
     );
