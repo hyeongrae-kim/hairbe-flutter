@@ -82,16 +82,7 @@ void showImageGeneratingDialog(BuildContext context) {
                         /// album page 이동
                         int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
                         if (context.mounted) {
-                          CameraAndPhotoUtils.processAlbumPermission(
-                            context: context,
-                            version: version,
-                            inDialog: true,
-                            onSuccess: (){
-                              if(context.mounted){
-                                context.push(AlbumScreen.routeName);
-                              }
-                            },
-                          );
+                          CameraAndPhotoUtils.processAlbumPermission(version);
                         }
                       },
                       child: Text(

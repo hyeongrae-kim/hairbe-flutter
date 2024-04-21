@@ -12,6 +12,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,8 +33,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     name: Env.instance.getType() == BuildType.dev
         ? "hairbe_dev"
         : Env.instance.getType() == BuildType.prod
-        ? "hairbe_prod"
-        : "hairbe_qa",
+            ? "hairbe_prod"
+            : "hairbe_qa",
     options: currentPlatform,
   );
   final data = message.data;
@@ -209,6 +210,14 @@ class _App extends ConsumerWidget {
     return MaterialApp.router(
       title: 'HairBe',
       theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.black,
+          primary: Colors.black,
+          onPrimary: Colors.white,
+          secondary: Colors.black,
+          onSecondary: Colors.white,
+        ),
         fontFamily: 'Pretendard',
       ),
       debugShowCheckedModeBanner: false,

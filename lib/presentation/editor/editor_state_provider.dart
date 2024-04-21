@@ -10,7 +10,6 @@ class EditorStateNotifier extends Notifier<EditorState> {
     return EditorState(
       gender: Gender.women,
       originImgPath: '',
-      editorThumbnailList: [],
       freeGeneration: false,
     );
   }
@@ -25,9 +24,5 @@ class EditorStateNotifier extends Notifier<EditorState> {
 
   void setOriginImgPath(String originImagePath){
     state = state.copyWith(originImgPath: originImagePath);
-  }
-
-  Future<void> getEditorThumbnailList() async {
-
   }
 }

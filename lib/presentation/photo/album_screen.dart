@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/photo/album_state.dart';
 import 'package:hairbe_front/presentation/photo/album_view_model.dart';
 import 'package:hairbe_front/presentation/photo/album_grid_screen.dart';
@@ -17,18 +18,34 @@ class AlbumScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final albumState = ref.watch(albumViewModelProvider);
+    final bool freeGeneration = ref.read(editorStateProvider).freeGeneration;
     const String errorStr = '앨범을 불러오는데 실패하였습니다.';
 
     return switch (albumState) {
-      AsyncData(:final value) => _albumTabBarView(value, context),
+      AsyncData(:final value) => _albumTabBarView(value, context, freeGeneration),
       AsyncError() => const ErrorScreen(errorText: errorStr),
-      _ => _loadingView(context),
+      _ => _loadingView(context, freeGeneration),
     };
   }
 
-  AppBar _appBar(BuildContext context) {
+  AppBar _appBar(BuildContext context, bool freeGeneration) {
     return AppBar(
       backgroundColor: null,
+      centerTitle: false,
+      title: freeGeneration
+          ? null
+          : const Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'Step 1/2',
+                style: TextStyle(
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                ),
+                textAlign: TextAlign.right,
+              ),
+            ),
       leading: IconButton(
         onPressed: () {
           context.pop();
@@ -42,9 +59,9 @@ class AlbumScreen extends ConsumerWidget {
     );
   }
 
-  Widget _loadingView(BuildContext context) {
+  Widget _loadingView(BuildContext context, bool freeGeneration) {
     return Scaffold(
-      appBar: _appBar(context),
+      appBar: _appBar(context, freeGeneration),
       body: Center(
         child: CircularProgressIndicator(
           color: HbColor.primaryColor,
@@ -53,16 +70,16 @@ class AlbumScreen extends ConsumerWidget {
     );
   }
 
-  Widget _albumTabBarView(AlbumState albumState, BuildContext context) {
+  Widget _albumTabBarView(AlbumState albumState, BuildContext context, bool freeGeneration) {
     if (albumState.albums.isEmpty) {
-      return _emptyView();
+      return _emptyView(context, freeGeneration);
     }
 
     return DefaultTabController(
       initialIndex: 0,
       length: albumState.albums.length,
       child: Scaffold(
-        appBar: _appBar(context),
+        appBar: _appBar(context, freeGeneration),
         body: Column(
           children: [
             _guideText(),
@@ -103,7 +120,7 @@ class AlbumScreen extends ConsumerWidget {
             '📣 헤어 생성에 사용할 사진 한장을 골라주세요.',
             style: TextStyle(
               color: Colors.black,
-              fontSize: 18.0,
+              fontSize: 17.0,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -112,18 +129,37 @@ class AlbumScreen extends ConsumerWidget {
     );
   }
 
-  Widget _emptyView() {
+  Widget _emptyView(BuildContext context, bool freeGeneration) {
     return Scaffold(
+      appBar: _appBar(context, freeGeneration),
       body: Center(
-        child: HbResponsiveButton(
-          onTap: () {},
-          buttonText: '사진 촬영하러 가기',
-          buttonTextStyle: const TextStyle(
-            fontSize: 15.0,
-            fontWeight: FontWeight.w500,
-            color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                '앨범에 사진이 존재하지 않아요.\n촬영을 통해서도 서비스를 계속 이용할 수 있어요!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 30.0),
+              HbResponsiveButton(
+                onTap: () {},
+                buttonText: '사진 촬영하러 가기',
+                buttonTextStyle: const TextStyle(
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                btnSize: HbSize.btnL.size,
+                color: HbColor.primaryColor,
+              ),
+            ],
           ),
-          btnSize: HbSize.btnL.size,
         ),
       ),
     );

@@ -16,11 +16,9 @@ final _privateConstructorUsedError = UnsupportedError(
 
 /// @nodoc
 mixin _$EditorState {
+  bool get freeGeneration => throw _privateConstructorUsedError;
   Gender get gender => throw _privateConstructorUsedError;
   String get originImgPath => throw _privateConstructorUsedError;
-  List<EditorThumbnailModel> get editorThumbnailList =>
-      throw _privateConstructorUsedError;
-  bool get freeGeneration => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $EditorStateCopyWith<EditorState> get copyWith =>
@@ -33,11 +31,7 @@ abstract class $EditorStateCopyWith<$Res> {
           EditorState value, $Res Function(EditorState) then) =
       _$EditorStateCopyWithImpl<$Res, EditorState>;
   @useResult
-  $Res call(
-      {Gender gender,
-      String originImgPath,
-      List<EditorThumbnailModel> editorThumbnailList,
-      bool freeGeneration});
+  $Res call({bool freeGeneration, Gender gender, String originImgPath});
 }
 
 /// @nodoc
@@ -53,12 +47,15 @@ class _$EditorStateCopyWithImpl<$Res, $Val extends EditorState>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? freeGeneration = null,
     Object? gender = null,
     Object? originImgPath = null,
-    Object? editorThumbnailList = null,
-    Object? freeGeneration = null,
   }) {
     return _then(_value.copyWith(
+      freeGeneration: null == freeGeneration
+          ? _value.freeGeneration
+          : freeGeneration // ignore: cast_nullable_to_non_nullable
+              as bool,
       gender: null == gender
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
@@ -67,14 +64,6 @@ class _$EditorStateCopyWithImpl<$Res, $Val extends EditorState>
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
               as String,
-      editorThumbnailList: null == editorThumbnailList
-          ? _value.editorThumbnailList
-          : editorThumbnailList // ignore: cast_nullable_to_non_nullable
-              as List<EditorThumbnailModel>,
-      freeGeneration: null == freeGeneration
-          ? _value.freeGeneration
-          : freeGeneration // ignore: cast_nullable_to_non_nullable
-              as bool,
     ) as $Val);
   }
 }
@@ -87,11 +76,7 @@ abstract class _$$EditorStateImplCopyWith<$Res>
       __$$EditorStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {Gender gender,
-      String originImgPath,
-      List<EditorThumbnailModel> editorThumbnailList,
-      bool freeGeneration});
+  $Res call({bool freeGeneration, Gender gender, String originImgPath});
 }
 
 /// @nodoc
@@ -105,12 +90,15 @@ class __$$EditorStateImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? freeGeneration = null,
     Object? gender = null,
     Object? originImgPath = null,
-    Object? editorThumbnailList = null,
-    Object? freeGeneration = null,
   }) {
     return _then(_$EditorStateImpl(
+      freeGeneration: null == freeGeneration
+          ? _value.freeGeneration
+          : freeGeneration // ignore: cast_nullable_to_non_nullable
+              as bool,
       gender: null == gender
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
@@ -119,14 +107,6 @@ class __$$EditorStateImplCopyWithImpl<$Res>
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
               as String,
-      editorThumbnailList: null == editorThumbnailList
-          ? _value._editorThumbnailList
-          : editorThumbnailList // ignore: cast_nullable_to_non_nullable
-              as List<EditorThumbnailModel>,
-      freeGeneration: null == freeGeneration
-          ? _value.freeGeneration
-          : freeGeneration // ignore: cast_nullable_to_non_nullable
-              as bool,
     ));
   }
 }
@@ -135,31 +115,20 @@ class __$$EditorStateImplCopyWithImpl<$Res>
 
 class _$EditorStateImpl implements _EditorState {
   _$EditorStateImpl(
-      {required this.gender,
-      required this.originImgPath,
-      required final List<EditorThumbnailModel> editorThumbnailList,
-      required this.freeGeneration})
-      : _editorThumbnailList = editorThumbnailList;
+      {required this.freeGeneration,
+      required this.gender,
+      required this.originImgPath});
 
+  @override
+  final bool freeGeneration;
   @override
   final Gender gender;
   @override
   final String originImgPath;
-  final List<EditorThumbnailModel> _editorThumbnailList;
-  @override
-  List<EditorThumbnailModel> get editorThumbnailList {
-    if (_editorThumbnailList is EqualUnmodifiableListView)
-      return _editorThumbnailList;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_editorThumbnailList);
-  }
-
-  @override
-  final bool freeGeneration;
 
   @override
   String toString() {
-    return 'EditorState(gender: $gender, originImgPath: $originImgPath, editorThumbnailList: $editorThumbnailList, freeGeneration: $freeGeneration)';
+    return 'EditorState(freeGeneration: $freeGeneration, gender: $gender, originImgPath: $originImgPath)';
   }
 
   @override
@@ -167,22 +136,16 @@ class _$EditorStateImpl implements _EditorState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$EditorStateImpl &&
+            (identical(other.freeGeneration, freeGeneration) ||
+                other.freeGeneration == freeGeneration) &&
             (identical(other.gender, gender) || other.gender == gender) &&
             (identical(other.originImgPath, originImgPath) ||
-                other.originImgPath == originImgPath) &&
-            const DeepCollectionEquality()
-                .equals(other._editorThumbnailList, _editorThumbnailList) &&
-            (identical(other.freeGeneration, freeGeneration) ||
-                other.freeGeneration == freeGeneration));
+                other.originImgPath == originImgPath));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      gender,
-      originImgPath,
-      const DeepCollectionEquality().hash(_editorThumbnailList),
-      freeGeneration);
+  int get hashCode =>
+      Object.hash(runtimeType, freeGeneration, gender, originImgPath);
 
   @JsonKey(ignore: true)
   @override
@@ -193,19 +156,16 @@ class _$EditorStateImpl implements _EditorState {
 
 abstract class _EditorState implements EditorState {
   factory _EditorState(
-      {required final Gender gender,
-      required final String originImgPath,
-      required final List<EditorThumbnailModel> editorThumbnailList,
-      required final bool freeGeneration}) = _$EditorStateImpl;
+      {required final bool freeGeneration,
+      required final Gender gender,
+      required final String originImgPath}) = _$EditorStateImpl;
 
+  @override
+  bool get freeGeneration;
   @override
   Gender get gender;
   @override
   String get originImgPath;
-  @override
-  List<EditorThumbnailModel> get editorThumbnailList;
-  @override
-  bool get freeGeneration;
   @override
   @JsonKey(ignore: true)
   _$$EditorStateImplCopyWith<_$EditorStateImpl> get copyWith =>

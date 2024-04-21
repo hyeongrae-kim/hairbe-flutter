@@ -9,6 +9,7 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/editor_style_pick_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
@@ -83,7 +84,7 @@ class GridPhotoItem extends ConsumerWidget {
               bottom: 0.0,
               right: 0.0,
               child: GestureDetector(
-                onTap: () {
+                onTap: () async {
                   ref.read(photoDetailScreenProvider.notifier).update((state) => assetEntity);
                   context.push(PhotoDetailScreen.routeName);
                 },
@@ -155,21 +156,19 @@ class GridPhotoItem extends ConsumerWidget {
             });
         ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
       } else {
-        final bool free = ref.read(editorStateProvider).freeGeneration;
-        if (free) {
-          try{
-            final Uint8List originImgRawData = photoFile.readAsBytesSync();
-            await ref.read(editorResultProvider.notifier).requestGeneratingFreeImg(originImgRawData: originImgRawData);
-            if (context.mounted) {
-              ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
-              context.push(EditorResultScreen.routeName);
-            }
-          } catch(e){
-            /// Todo: show Error Dialog
-            ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
+        try{
+          final Uint8List originImgRawData = photoFile.readAsBytesSync();
+          await ref.read(editorResultProvider.notifier).requestGeneratingFreeImg(originImgRawData: originImgRawData);
+
+          final bool free = ref.read(editorStateProvider).freeGeneration;
+          ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
+          if(free){
+            if (context.mounted) context.push(EditorResultScreen.routeName);
+          } else{
+            if (context.mounted) context.push(EditorStylePickScreen.routeName);
           }
-        } else {
-          // 유료일 때
+        } catch(e){
+          /// Todo: show error dialog
         }
       }
     }

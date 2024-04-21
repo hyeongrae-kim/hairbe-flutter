@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/presentation/editor/editor_payment_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
@@ -11,14 +13,18 @@ import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
+import 'package:intl/intl.dart';
 
-class EditorSelectScreen extends ConsumerWidget {
-  static String get routeName => '/editor_select';
+import '../../user/repository/user_repository_impl.dart';
 
-  const EditorSelectScreen({super.key});
+class EditorInitScreen extends ConsumerWidget {
+  static String get routeName => '/editor_init';
+
+  const EditorInitScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final safePadding = MediaQuery.of(context).padding.bottom;
     return Scaffold(
       body: Stack(
         children: [
@@ -29,7 +35,7 @@ class EditorSelectScreen extends ConsumerWidget {
             left: 0,
             right: 0,
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: EdgeInsets.only(left: 20.0, right: 20.0, bottom: safePadding + 10),
               child: Column(
                 children: [
                   _editorPayServiceButton(context, ref),
@@ -111,7 +117,6 @@ class EditorSelectScreen extends ConsumerWidget {
     const String title = '성별을 선택해주세요.';
     const String subTitle = '선택된 성별로, 두장의 헤어스타일이 생성됩니다.';
     const String buttonText = '사진 선택하러 가기';
-    // Gender gender = Gender.women;
 
     showModalBottomSheet(
       context: context,
@@ -129,7 +134,7 @@ class EditorSelectScreen extends ConsumerWidget {
                 bottom: true,
                 child: IntrinsicHeight(
                   child: Padding(
-                    padding: const EdgeInsets.all(20.0),
+                    padding: const EdgeInsets.only(top: 20.0, bottom: 10.0, left: 20.0, right: 20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -167,15 +172,11 @@ class EditorSelectScreen extends ConsumerWidget {
                         Transform.translate(
                           offset: const Offset(-8, 0),
                           child: RadioListTile(
-                            title: Text(Gender.man.genderKo),
+                            title: Text('${Gender.man.genderKo} (추후 업데이트 예정)'),
                             value: Gender.man,
                             groupValue: editorState.gender,
                             activeColor: HbColor.primaryColor,
-                            onChanged: (value) {
-                              if (value != null) {
-                                ref.read(editorStateProvider.notifier).setGender(value);
-                              }
-                            },
+                            onChanged: null,
                             visualDensity: const VisualDensity(
                               horizontal: VisualDensity.minimumDensity,
                               vertical: VisualDensity.minimumDensity,
@@ -185,21 +186,16 @@ class EditorSelectScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 20.0),
                         HbResponsiveButton(
-                          onTap: () {
-                            context.pop();
-                            if(ref.read(editorStateProvider).freeGeneration){
-                              /// Todo: version 제대로 넣기
-                              CameraAndPhotoUtils.processAlbumPermission(
-                                context: context,
-                                version: 14,
-                                inDialog: false,
-                                onSuccess: () {
-                                  if (context.mounted) context.push(AlbumScreen.routeName);
-                                },
-                              );
-                            } else{
-                              /// Todo: editor 화면으로 이동.
-
+                          onTap: () async {
+                            int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
+                            bool permission = await CameraAndPhotoUtils.processAlbumPermission(version);
+                            if (permission) {
+                              if (context.mounted) {
+                                context.pop();
+                                context.push(AlbumScreen.routeName);
+                              }
+                            } else {
+                              if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
                             }
                           },
                           buttonText: buttonText,

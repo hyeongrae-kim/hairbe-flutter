@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../domain/model/editor_thumbnail_model.dart';
 import 'gender.dart';
 
 part 'editor_state.freezed.dart';
@@ -7,9 +6,8 @@ part 'editor_state.freezed.dart';
 @freezed
 class EditorState with _$EditorState {
   factory EditorState({
+    required bool freeGeneration,
     required Gender gender,
     required String originImgPath,
-    required List<EditorThumbnailModel> editorThumbnailList,
-    required bool freeGeneration,
   }) = _EditorState;
 }

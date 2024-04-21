@@ -7,12 +7,13 @@ import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
-import 'package:hairbe_front/presentation/editor/editor_select_screen.dart';
+import 'package:hairbe_front/presentation/user/user_record_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../presentation/editor/editor_init_screen.dart';
 import '../component/permission_dialog.dart';
 import '../const/default_values.dart';
 import '../utills/ga_log_event.dart';
@@ -34,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
           onTap: () async {
             try{
               await ref.read(hairEditorProvider.notifier).checkEditorState();
-              if(context.mounted) context.push(EditorSelectScreen.routeName);
+              if(context.mounted) context.push(EditorInitScreen.routeName);
             } catch(e) {
               if(context.mounted) showErrorDialog(context, '에디터 서버에\n문제가 발생하였습니다.');
             }
@@ -68,7 +69,8 @@ class HomeScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 18.0),
         GestureDetector(
-          onTap: () => context.push('/report_history'),
+          // onTap: () => context.push('/report_history'),
+          onTap: () => context.push(UserRecordScreen.routeName),
           child: menuButton(
             screenW,
             Intl.message('faceReportHistoryButton'),

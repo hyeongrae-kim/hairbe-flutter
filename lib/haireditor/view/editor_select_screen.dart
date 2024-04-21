@@ -87,12 +87,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                 } else {
                   int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
                   if (context.mounted) {
-                    CameraAndPhotoUtils.processAlbumPermission(
-                      context: context,
-                      version: version,
-                      inDialog: false,
-                      onSuccess: () => context.push(AlbumScreen.routeName),
-                    );
+                    CameraAndPhotoUtils.processAlbumPermission(version);
                   }
                 }
               },
@@ -114,14 +109,7 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                   return;
                 } else {
                   int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
-                  if (context.mounted) {
-                    CameraAndPhotoUtils.processAlbumPermission(
-                      context: context,
-                      version: version,
-                      inDialog: false,
-                      onSuccess: () => onMenEditorClick(screenH, context)
-                    );
-                  }
+                  if (context.mounted) CameraAndPhotoUtils.processAlbumPermission(version);
                 }
               },
               child: EditorAnimationCard(

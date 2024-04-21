@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/presentation/photo/component/grid_photo_item.dart';
+import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'album_view_model.dart';
 
@@ -83,12 +86,21 @@ class _PhotoGridScreenState extends ConsumerState<AlbumGridScreen> {
         bottom: 2.0,
         right: 1.0,
       ),
-      child: Container(
-        color: Colors.grey.withOpacity(0.5),
-        child: const Icon(
-          Icons.camera_alt_rounded,
-          color: Colors.white,
-          size: 40,
+      child: GestureDetector(
+        onTap: () async {
+          /// 급할때 이거쓰기
+          // final ImagePicker picker = ImagePicker();
+          // final XFile? photo = await picker.pickImage(source: ImageSource.camera);
+
+          context.push(HbCameraScreen.routeName);
+        },
+        child: Container(
+          color: Colors.grey.withOpacity(0.5),
+          child: const Icon(
+            Icons.camera_alt_rounded,
+            color: Colors.white,
+            size: 40,
+          ),
         ),
       ),
     );

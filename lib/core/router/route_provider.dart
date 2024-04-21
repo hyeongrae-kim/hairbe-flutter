@@ -20,9 +20,13 @@ import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/faceshape/view/face_shape_report_history_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_payment_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_photo_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
-import 'package:hairbe_front/presentation/editor/editor_select_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_style_pick_screen.dart';
+import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/photo/photo_detail_screen.dart';
+import 'package:hairbe_front/presentation/user/user_record_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 
@@ -30,6 +34,7 @@ import '../../common/provider/app_startup_provider.dart';
 import '../../common/utills/string_to_boolean.dart';
 import '../../common/view/root_tab.dart';
 import '../../env/Env.dart';
+import '../../presentation/editor/editor_init_screen.dart';
 import '../../presentation/photo/album_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -106,7 +111,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const UpdateDialog(),
       ),
 
-      /// Camera Pages
+      /// Camera Pages Old version
       GoRoute(
         path: '/camera/:type',
         builder: (context, state) => CameraScreen(type: state.pathParameters['type']!),
@@ -116,6 +121,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) {
           return NoTransitionPage(child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!));
         },
+      ),
+
+      /// Camera Pages New Version
+      GoRoute(
+        path: HbCameraScreen.routeName,
+        builder: (context, state) => const HbCameraScreen(),
       ),
       GoRoute(
         path: AlbumScreen.routeName,
@@ -128,29 +139,37 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       /// Editor Routes
       GoRoute(
-        path: EditorSelectScreen.routeName,
-        builder: (context, state) => const EditorSelectScreen(),
+        path: UserRecordScreen.routeName,
+        builder: (context, state) => const UserRecordScreen(),
+      ),
+      GoRoute(
+        path: EditorInitScreen.routeName,
+        builder: (context, state) => const EditorInitScreen(),
+      ),
+      GoRoute(
+        path: EditorStylePickScreen.routeName,
+        builder: (context, state) => const EditorStylePickScreen(),
+      ),
+      GoRoute(
+        path: EditorPaymentScreen.routeName,
+        builder: (context, state) => const EditorPaymentScreen(),
       ),
       GoRoute(
         path: EditorResultScreen.routeName,
         builder: (context, state) => const EditorResultScreen(),
       ),
       GoRoute(
+        path: EditorResultPhotoScreen.routeName,
+        builder: (context, state) => const EditorResultPhotoScreen(),
+      ),
+
+      /// Editor Old Routes
+      GoRoute(
         path: EditorScreen.routeName,
         builder: (context, state) => const EditorScreen(),
       ),
-      // GoRoute(
-      //   path: EditResultScreen.routeName,
-      //   builder: (context, state) {
-      //     if (state.uri.queryParameters['before_img_path'] == null) {
-      //       return const EditResultScreen();
-      //     } else {
-      //       return EditResultScreen(
-      //         beforeImgPath: state.uri.queryParameters['before_img_path'],
-      //       );
-      //     }
-      //   },
-      // ),
+
+
 
       /// Report Routes
       GoRoute(

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_photo_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
@@ -32,8 +33,8 @@ class _EditorResultScreenState extends ConsumerState<EditorResultScreen> {
       body: Stack(
         children: [
           const ImagesGeneratingCompleteScreen(),
-          if (!editorResultState.hasResult) _blurBackground(),
-          if (!editorResultState.hasResult) const ImagesGeneratingLoadingScreen(),
+          if (editorResultState.hasResult) _blurBackground(),
+          if (editorResultState.hasResult) const ImagesGeneratingLoadingScreen(),
         ],
       ),
     );
@@ -303,17 +304,22 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
         crossAxisSpacing: 5,
         childAspectRatio: gridElementRatio,
       ),
-      itemCount: hasResult ? resultImages.length : 12,
+      itemCount: hasResult ? resultImages.length : 8,
       itemBuilder: (BuildContext context, int index) {
+        final double iconSize = (MediaQuery.sizeOf(context).width-40-5)/2/5.5;
         if (hasResult) {
           return _resultImg(
             imgPath: resultImages[index].resultImgUrl,
             hairStyleName: resultImages[index].hairStyleName,
+            iconSize: iconSize,
+            context: context,
           );
         } else {
           return _resultImg(
             imgPath: originImgPath,
             hairStyleName: '생성중입니다',
+            iconSize: iconSize,
+            context: context,
           );
         }
       },
@@ -323,12 +329,14 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
   Widget _resultImg({
     required String imgPath,
     required String hairStyleName,
+    required double iconSize,
+    required BuildContext context,
   }) {
     return Column(
       children: [
         GestureDetector(
           onTap: () {
-            /// Todo: route to Detail Screen
+            context.push(EditorResultPhotoScreen.routeName);
           },
           child: Stack(
             children: [
@@ -343,16 +351,18 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
                 bottom: 0.0,
                 right: 0.0,
                 child: Container(
+                  width: iconSize,
+                  height: iconSize,
                   margin: const EdgeInsets.all(10.0),
                   decoration: BoxDecoration(
                     color: Colors.black.withOpacity(0.4),
                     shape: BoxShape.circle,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(10.0),
+                    padding: EdgeInsets.all(iconSize/4),
                     child: SvgPicture.asset(
                       'asset/icons/custom_zoom.svg',
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fitWidth,
                     ),
                   ),
                 ),
