@@ -20,9 +20,16 @@ EditorThumbnailModel _$EditorThumbnailModelFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$EditorThumbnailModel {
-  HairType get hairType => throw _privateConstructorUsedError;
-  String get hairStyleName => throw _privateConstructorUsedError;
-  String get thumbnailUrl => throw _privateConstructorUsedError;
+  String get thumbnailPath => throw _privateConstructorUsedError;
+  String get thumbnailName => throw _privateConstructorUsedError;
+  String get thumbnailDisplayName => throw _privateConstructorUsedError;
+  String? get hairStyleBangsDisplayName => throw _privateConstructorUsedError;
+  String? get hairStyleLengthDisplayName => throw _privateConstructorUsedError;
+  String? get hairStyleColorDisplayName => throw _privateConstructorUsedError;
+  String? get hairStyleCategoryDisplayName =>
+      throw _privateConstructorUsedError;
+  String? get hairStyleSubCategoryDisplayName =>
+      throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -36,7 +43,15 @@ abstract class $EditorThumbnailModelCopyWith<$Res> {
           $Res Function(EditorThumbnailModel) then) =
       _$EditorThumbnailModelCopyWithImpl<$Res, EditorThumbnailModel>;
   @useResult
-  $Res call({HairType hairType, String hairStyleName, String thumbnailUrl});
+  $Res call(
+      {String thumbnailPath,
+      String thumbnailName,
+      String thumbnailDisplayName,
+      String? hairStyleBangsDisplayName,
+      String? hairStyleLengthDisplayName,
+      String? hairStyleColorDisplayName,
+      String? hairStyleCategoryDisplayName,
+      String? hairStyleSubCategoryDisplayName});
 }
 
 /// @nodoc
@@ -53,23 +68,49 @@ class _$EditorThumbnailModelCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? hairType = null,
-    Object? hairStyleName = null,
-    Object? thumbnailUrl = null,
+    Object? thumbnailPath = null,
+    Object? thumbnailName = null,
+    Object? thumbnailDisplayName = null,
+    Object? hairStyleBangsDisplayName = freezed,
+    Object? hairStyleLengthDisplayName = freezed,
+    Object? hairStyleColorDisplayName = freezed,
+    Object? hairStyleCategoryDisplayName = freezed,
+    Object? hairStyleSubCategoryDisplayName = freezed,
   }) {
     return _then(_value.copyWith(
-      hairType: null == hairType
-          ? _value.hairType
-          : hairType // ignore: cast_nullable_to_non_nullable
-              as HairType,
-      hairStyleName: null == hairStyleName
-          ? _value.hairStyleName
-          : hairStyleName // ignore: cast_nullable_to_non_nullable
+      thumbnailPath: null == thumbnailPath
+          ? _value.thumbnailPath
+          : thumbnailPath // ignore: cast_nullable_to_non_nullable
               as String,
-      thumbnailUrl: null == thumbnailUrl
-          ? _value.thumbnailUrl
-          : thumbnailUrl // ignore: cast_nullable_to_non_nullable
+      thumbnailName: null == thumbnailName
+          ? _value.thumbnailName
+          : thumbnailName // ignore: cast_nullable_to_non_nullable
               as String,
+      thumbnailDisplayName: null == thumbnailDisplayName
+          ? _value.thumbnailDisplayName
+          : thumbnailDisplayName // ignore: cast_nullable_to_non_nullable
+              as String,
+      hairStyleBangsDisplayName: freezed == hairStyleBangsDisplayName
+          ? _value.hairStyleBangsDisplayName
+          : hairStyleBangsDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      hairStyleLengthDisplayName: freezed == hairStyleLengthDisplayName
+          ? _value.hairStyleLengthDisplayName
+          : hairStyleLengthDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      hairStyleColorDisplayName: freezed == hairStyleColorDisplayName
+          ? _value.hairStyleColorDisplayName
+          : hairStyleColorDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      hairStyleCategoryDisplayName: freezed == hairStyleCategoryDisplayName
+          ? _value.hairStyleCategoryDisplayName
+          : hairStyleCategoryDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      hairStyleSubCategoryDisplayName: freezed ==
+              hairStyleSubCategoryDisplayName
+          ? _value.hairStyleSubCategoryDisplayName
+          : hairStyleSubCategoryDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -82,7 +123,15 @@ abstract class _$$EditorThumbnailModelImplCopyWith<$Res>
       __$$EditorThumbnailModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({HairType hairType, String hairStyleName, String thumbnailUrl});
+  $Res call(
+      {String thumbnailPath,
+      String thumbnailName,
+      String thumbnailDisplayName,
+      String? hairStyleBangsDisplayName,
+      String? hairStyleLengthDisplayName,
+      String? hairStyleColorDisplayName,
+      String? hairStyleCategoryDisplayName,
+      String? hairStyleSubCategoryDisplayName});
 }
 
 /// @nodoc
@@ -96,23 +145,49 @@ class __$$EditorThumbnailModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? hairType = null,
-    Object? hairStyleName = null,
-    Object? thumbnailUrl = null,
+    Object? thumbnailPath = null,
+    Object? thumbnailName = null,
+    Object? thumbnailDisplayName = null,
+    Object? hairStyleBangsDisplayName = freezed,
+    Object? hairStyleLengthDisplayName = freezed,
+    Object? hairStyleColorDisplayName = freezed,
+    Object? hairStyleCategoryDisplayName = freezed,
+    Object? hairStyleSubCategoryDisplayName = freezed,
   }) {
     return _then(_$EditorThumbnailModelImpl(
-      hairType: null == hairType
-          ? _value.hairType
-          : hairType // ignore: cast_nullable_to_non_nullable
-              as HairType,
-      hairStyleName: null == hairStyleName
-          ? _value.hairStyleName
-          : hairStyleName // ignore: cast_nullable_to_non_nullable
+      thumbnailPath: null == thumbnailPath
+          ? _value.thumbnailPath
+          : thumbnailPath // ignore: cast_nullable_to_non_nullable
               as String,
-      thumbnailUrl: null == thumbnailUrl
-          ? _value.thumbnailUrl
-          : thumbnailUrl // ignore: cast_nullable_to_non_nullable
+      thumbnailName: null == thumbnailName
+          ? _value.thumbnailName
+          : thumbnailName // ignore: cast_nullable_to_non_nullable
               as String,
+      thumbnailDisplayName: null == thumbnailDisplayName
+          ? _value.thumbnailDisplayName
+          : thumbnailDisplayName // ignore: cast_nullable_to_non_nullable
+              as String,
+      hairStyleBangsDisplayName: freezed == hairStyleBangsDisplayName
+          ? _value.hairStyleBangsDisplayName
+          : hairStyleBangsDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      hairStyleLengthDisplayName: freezed == hairStyleLengthDisplayName
+          ? _value.hairStyleLengthDisplayName
+          : hairStyleLengthDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      hairStyleColorDisplayName: freezed == hairStyleColorDisplayName
+          ? _value.hairStyleColorDisplayName
+          : hairStyleColorDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      hairStyleCategoryDisplayName: freezed == hairStyleCategoryDisplayName
+          ? _value.hairStyleCategoryDisplayName
+          : hairStyleCategoryDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      hairStyleSubCategoryDisplayName: freezed ==
+              hairStyleSubCategoryDisplayName
+          ? _value.hairStyleSubCategoryDisplayName
+          : hairStyleSubCategoryDisplayName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -121,23 +196,38 @@ class __$$EditorThumbnailModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$EditorThumbnailModelImpl implements _EditorThumbnailModel {
   _$EditorThumbnailModelImpl(
-      {required this.hairType,
-      required this.hairStyleName,
-      required this.thumbnailUrl});
+      {required this.thumbnailPath,
+      required this.thumbnailName,
+      required this.thumbnailDisplayName,
+      required this.hairStyleBangsDisplayName,
+      required this.hairStyleLengthDisplayName,
+      required this.hairStyleColorDisplayName,
+      required this.hairStyleCategoryDisplayName,
+      required this.hairStyleSubCategoryDisplayName});
 
   factory _$EditorThumbnailModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$EditorThumbnailModelImplFromJson(json);
 
   @override
-  final HairType hairType;
+  final String thumbnailPath;
   @override
-  final String hairStyleName;
+  final String thumbnailName;
   @override
-  final String thumbnailUrl;
+  final String thumbnailDisplayName;
+  @override
+  final String? hairStyleBangsDisplayName;
+  @override
+  final String? hairStyleLengthDisplayName;
+  @override
+  final String? hairStyleColorDisplayName;
+  @override
+  final String? hairStyleCategoryDisplayName;
+  @override
+  final String? hairStyleSubCategoryDisplayName;
 
   @override
   String toString() {
-    return 'EditorThumbnailModel(hairType: $hairType, hairStyleName: $hairStyleName, thumbnailUrl: $thumbnailUrl)';
+    return 'EditorThumbnailModel(thumbnailPath: $thumbnailPath, thumbnailName: $thumbnailName, thumbnailDisplayName: $thumbnailDisplayName, hairStyleBangsDisplayName: $hairStyleBangsDisplayName, hairStyleLengthDisplayName: $hairStyleLengthDisplayName, hairStyleColorDisplayName: $hairStyleColorDisplayName, hairStyleCategoryDisplayName: $hairStyleCategoryDisplayName, hairStyleSubCategoryDisplayName: $hairStyleSubCategoryDisplayName)';
   }
 
   @override
@@ -145,18 +235,44 @@ class _$EditorThumbnailModelImpl implements _EditorThumbnailModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$EditorThumbnailModelImpl &&
-            (identical(other.hairType, hairType) ||
-                other.hairType == hairType) &&
-            (identical(other.hairStyleName, hairStyleName) ||
-                other.hairStyleName == hairStyleName) &&
-            (identical(other.thumbnailUrl, thumbnailUrl) ||
-                other.thumbnailUrl == thumbnailUrl));
+            (identical(other.thumbnailPath, thumbnailPath) ||
+                other.thumbnailPath == thumbnailPath) &&
+            (identical(other.thumbnailName, thumbnailName) ||
+                other.thumbnailName == thumbnailName) &&
+            (identical(other.thumbnailDisplayName, thumbnailDisplayName) ||
+                other.thumbnailDisplayName == thumbnailDisplayName) &&
+            (identical(other.hairStyleBangsDisplayName,
+                    hairStyleBangsDisplayName) ||
+                other.hairStyleBangsDisplayName == hairStyleBangsDisplayName) &&
+            (identical(other.hairStyleLengthDisplayName,
+                    hairStyleLengthDisplayName) ||
+                other.hairStyleLengthDisplayName ==
+                    hairStyleLengthDisplayName) &&
+            (identical(other.hairStyleColorDisplayName,
+                    hairStyleColorDisplayName) ||
+                other.hairStyleColorDisplayName == hairStyleColorDisplayName) &&
+            (identical(other.hairStyleCategoryDisplayName,
+                    hairStyleCategoryDisplayName) ||
+                other.hairStyleCategoryDisplayName ==
+                    hairStyleCategoryDisplayName) &&
+            (identical(other.hairStyleSubCategoryDisplayName,
+                    hairStyleSubCategoryDisplayName) ||
+                other.hairStyleSubCategoryDisplayName ==
+                    hairStyleSubCategoryDisplayName));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, hairType, hairStyleName, thumbnailUrl);
+  int get hashCode => Object.hash(
+      runtimeType,
+      thumbnailPath,
+      thumbnailName,
+      thumbnailDisplayName,
+      hairStyleBangsDisplayName,
+      hairStyleLengthDisplayName,
+      hairStyleColorDisplayName,
+      hairStyleCategoryDisplayName,
+      hairStyleSubCategoryDisplayName);
 
   @JsonKey(ignore: true)
   @override
@@ -176,19 +292,35 @@ class _$EditorThumbnailModelImpl implements _EditorThumbnailModel {
 
 abstract class _EditorThumbnailModel implements EditorThumbnailModel {
   factory _EditorThumbnailModel(
-      {required final HairType hairType,
-      required final String hairStyleName,
-      required final String thumbnailUrl}) = _$EditorThumbnailModelImpl;
+          {required final String thumbnailPath,
+          required final String thumbnailName,
+          required final String thumbnailDisplayName,
+          required final String? hairStyleBangsDisplayName,
+          required final String? hairStyleLengthDisplayName,
+          required final String? hairStyleColorDisplayName,
+          required final String? hairStyleCategoryDisplayName,
+          required final String? hairStyleSubCategoryDisplayName}) =
+      _$EditorThumbnailModelImpl;
 
   factory _EditorThumbnailModel.fromJson(Map<String, dynamic> json) =
       _$EditorThumbnailModelImpl.fromJson;
 
   @override
-  HairType get hairType;
+  String get thumbnailPath;
   @override
-  String get hairStyleName;
+  String get thumbnailName;
   @override
-  String get thumbnailUrl;
+  String get thumbnailDisplayName;
+  @override
+  String? get hairStyleBangsDisplayName;
+  @override
+  String? get hairStyleLengthDisplayName;
+  @override
+  String? get hairStyleColorDisplayName;
+  @override
+  String? get hairStyleCategoryDisplayName;
+  @override
+  String? get hairStyleSubCategoryDisplayName;
   @override
   @JsonKey(ignore: true)
   _$$EditorThumbnailModelImplCopyWith<_$EditorThumbnailModelImpl>

@@ -3,26 +3,28 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/datasource/repository/editor_repository_impl.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
+import 'package:hairbe_front/presentation/editor/editor_state.dart';
+import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_style_pick_state.dart';
 
 final editorStylePickProvider = AsyncNotifierProvider<EditorStylePickNotifier, EditorStylePickState>(EditorStylePickNotifier.new);
 
 class EditorStylePickNotifier extends AsyncNotifier<EditorStylePickState> {
-  final int maxCountSelect= 5;
-
   @override
   Future<EditorStylePickState> build() async {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-    final thumbnailImages = await editorRepository.getHairStyleThumbnailList();
+    final EditorState editorState = ref.read(editorStateProvider);
 
-    /// Todo: change test code to active code
-    // final selected = List.generate(thumbnailImages.length, (index) => false);
-    final selected = List.generate(8, (index) => false);
+    /// TODO: language user 정보에서 불러오기
+    final thumbnailImages = await editorRepository.getHairStyleThumbnailList(editorState.gender.genderEn, 'KO');
+
+    print(thumbnailImages.length);
+    final selected = List.generate(thumbnailImages.length, (index) => true);
     return EditorStylePickState(
       thumbnailImages: thumbnailImages,
       selected: selected,
-      countSelected: 0,
-      maxSelect: false,
+      countSelected: thumbnailImages.length,
+      maxSelect: true,
     );
   }
 
@@ -36,7 +38,7 @@ class EditorStylePickNotifier extends AsyncNotifier<EditorStylePickState> {
         currentCount--;
         newSelected[index] = false;
       } else {
-        if (currentCount < maxCountSelect) {
+        if (currentCount < value.thumbnailImages.length) {
           newSelected[index] = true;
           currentCount++;
         }
@@ -44,31 +46,39 @@ class EditorStylePickNotifier extends AsyncNotifier<EditorStylePickState> {
       state = AsyncValue.data(value.copyWith(
         selected: newSelected,
         countSelected: currentCount,
-        maxSelect: currentCount>=maxCountSelect,
+        maxSelect: currentCount >= value.thumbnailImages.length,
       ));
     });
   }
 
-  void setSelectedStyle(){
-
+  void setSelectedStyle() {
+    state.whenData((value) {
+      List<String> selectedThumbnailNames =
+          value.thumbnailImages.asMap().entries.where((entry) => value.selected[entry.key]).map((entry) => entry.value.thumbnailName).toList();
+      List<String> selectedThumbnailUrls =
+          value.thumbnailImages.asMap().entries.where((entry) => value.selected[entry.key]).map((entry) => entry.value.thumbnailPath).toList();
+      ref.read(editorStateProvider.notifier).setSelectedThumbnail(
+            thumbnailNames: selectedThumbnailNames,
+            thumbnailUrls: selectedThumbnailUrls,
+          );
+    });
   }
 
   Future<void> fetchData() async {
     state = const AsyncValue.loading();
-    try{
+    try {
       final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-      final thumbnailImages = await editorRepository.getHairStyleThumbnailList();
+      final EditorState editorState = ref.read(editorStateProvider);
+      final thumbnailImages = await editorRepository.getHairStyleThumbnailList(editorState.gender.genderEn, 'KO');
 
-      /// Todo: change test code to active code
-      // final selected = List.generate(thumbnailImages.length, (index) => false);
-      final selected = List.generate(8, (index) => false);
+      final selected = List.generate(thumbnailImages.length, (index) => true);
       state = AsyncValue.data(EditorStylePickState(
         thumbnailImages: thumbnailImages,
         selected: selected,
-        countSelected: 0,
-        maxSelect: false,
+        countSelected: thumbnailImages.length,
+        maxSelect: true,
       ));
-    } catch(e){
+    } catch (e) {
       state = AsyncValue.error(Exception('Fail to fetch new Data'), StackTrace.current);
     }
   }

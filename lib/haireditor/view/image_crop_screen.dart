@@ -265,7 +265,6 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   loading = false;
                                 });
                               } catch (e) {
-                                print(e);
                                 showErrorDialog(context, Intl.message('errorMsgImageCrop'));
                                 setState(() {
                                   loading = false;

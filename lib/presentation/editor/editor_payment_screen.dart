@@ -1,7 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_photo_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_state.dart';
+import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
@@ -59,6 +65,7 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
+                    _myPhoto(),
                     InkWell(
                       onTap: () {
                         setState(() {
@@ -123,6 +130,10 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
   }
 
   Widget _selectedHairStyle() {
+    final EditorState editorState = ref.watch(editorStateProvider);
+    List<String> thumbnailUrls = editorState.selectedThumbnailUrl;
+    const double thumbnailImageRatio = 3 / 4;
+
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),
       curve: Curves.fastOutSlowIn,
@@ -134,11 +145,19 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
                 crossAxisCount: 3,
                 mainAxisSpacing: 5,
                 crossAxisSpacing: 5,
-                childAspectRatio: 3 / 4,
+                childAspectRatio: thumbnailImageRatio,
               ),
-              itemCount: 8,
+              itemCount: thumbnailUrls.length,
               itemBuilder: (BuildContext context, int index) {
-                return Container(width: 100.0, color: Colors.yellow);
+                return Image.network(
+                  thumbnailUrls[index],
+                  errorBuilder: (_, error, stackTrace) {
+                    return Container(
+                      color: Colors.red,
+                      width: double.infinity,
+                    );
+                  },
+                );
               },
             )
           : Container(),
@@ -146,7 +165,25 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
   }
 
   Widget _myPhoto() {
-    return Container();
+    String? imagePath = ref.read(editorStateProvider.notifier).getOriginalImagePath();
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.fastOutSlowIn,
+      child: _isExpanded[1]
+          ? SizedBox(
+              width: double.infinity,
+              child: ClipRRect(
+                borderRadius: HbRound.borderRadiusXl,
+                child: imagePath != null
+                    ? Image.file(
+                        File(imagePath),
+                        fit: BoxFit.fitWidth,
+                      )
+                    : Container(),
+              ),
+            )
+          : Container(),
+    );
   }
 
   Widget _guideGoods() {
@@ -230,7 +267,14 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
 
   Widget _paymentButton() {
     return HbResponsiveButton(
-      onTap: () {
+      onTap: () async {
+        try{
+          /// Todo: async & await
+          await ref.read(editorStateProvider.notifier).requestGenerateImage();
+          if(mounted) context.push(EditorResultScreen.routeName);
+        } catch(e) {
+          /// Todo: error 처리
+        }
       },
       buttonText: '헤어스타일 생성하기',
       buttonTextStyle: HbTypos.btnTextStyleL.copyWith(color: Colors.white),

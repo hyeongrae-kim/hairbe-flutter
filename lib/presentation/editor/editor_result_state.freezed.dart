@@ -16,7 +16,7 @@ final _privateConstructorUsedError = UnsupportedError(
 
 /// @nodoc
 mixin _$EditorResultState {
-  List<EditorResultImageModel> get resultImages =>
+  List<EditorRequestResultModel>? get resultImages =>
       throw _privateConstructorUsedError;
   String get originImgPath => throw _privateConstructorUsedError;
   bool get freeGeneration => throw _privateConstructorUsedError;
@@ -35,7 +35,7 @@ abstract class $EditorResultStateCopyWith<$Res> {
       _$EditorResultStateCopyWithImpl<$Res, EditorResultState>;
   @useResult
   $Res call(
-      {List<EditorResultImageModel> resultImages,
+      {List<EditorRequestResultModel>? resultImages,
       String originImgPath,
       bool freeGeneration,
       bool hasResult,
@@ -55,17 +55,17 @@ class _$EditorResultStateCopyWithImpl<$Res, $Val extends EditorResultState>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? resultImages = null,
+    Object? resultImages = freezed,
     Object? originImgPath = null,
     Object? freeGeneration = null,
     Object? hasResult = null,
     Object? imgRatio = null,
   }) {
     return _then(_value.copyWith(
-      resultImages: null == resultImages
+      resultImages: freezed == resultImages
           ? _value.resultImages
           : resultImages // ignore: cast_nullable_to_non_nullable
-              as List<EditorResultImageModel>,
+              as List<EditorRequestResultModel>?,
       originImgPath: null == originImgPath
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
@@ -95,7 +95,7 @@ abstract class _$$EditorResultStateImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {List<EditorResultImageModel> resultImages,
+      {List<EditorRequestResultModel>? resultImages,
       String originImgPath,
       bool freeGeneration,
       bool hasResult,
@@ -113,17 +113,17 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? resultImages = null,
+    Object? resultImages = freezed,
     Object? originImgPath = null,
     Object? freeGeneration = null,
     Object? hasResult = null,
     Object? imgRatio = null,
   }) {
     return _then(_$EditorResultStateImpl(
-      resultImages: null == resultImages
+      resultImages: freezed == resultImages
           ? _value._resultImages
           : resultImages // ignore: cast_nullable_to_non_nullable
-              as List<EditorResultImageModel>,
+              as List<EditorRequestResultModel>?,
       originImgPath: null == originImgPath
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
@@ -148,19 +148,21 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
 
 class _$EditorResultStateImpl implements _EditorResultState {
   _$EditorResultStateImpl(
-      {required final List<EditorResultImageModel> resultImages,
+      {required final List<EditorRequestResultModel>? resultImages,
       required this.originImgPath,
       required this.freeGeneration,
       required this.hasResult,
       required this.imgRatio})
       : _resultImages = resultImages;
 
-  final List<EditorResultImageModel> _resultImages;
+  final List<EditorRequestResultModel>? _resultImages;
   @override
-  List<EditorResultImageModel> get resultImages {
+  List<EditorRequestResultModel>? get resultImages {
+    final value = _resultImages;
+    if (value == null) return null;
     if (_resultImages is EqualUnmodifiableListView) return _resultImages;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_resultImages);
+    return EqualUnmodifiableListView(value);
   }
 
   @override
@@ -213,14 +215,14 @@ class _$EditorResultStateImpl implements _EditorResultState {
 
 abstract class _EditorResultState implements EditorResultState {
   factory _EditorResultState(
-      {required final List<EditorResultImageModel> resultImages,
+      {required final List<EditorRequestResultModel>? resultImages,
       required final String originImgPath,
       required final bool freeGeneration,
       required final bool hasResult,
       required final double imgRatio}) = _$EditorResultStateImpl;
 
   @override
-  List<EditorResultImageModel> get resultImages;
+  List<EditorRequestResultModel>? get resultImages;
   @override
   String get originImgPath;
   @override

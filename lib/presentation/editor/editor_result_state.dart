@@ -1,12 +1,12 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:hairbe_front/domain/model/editor_result_image_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 
 part 'editor_result_state.freezed.dart';
 
 @freezed
 class EditorResultState with _$EditorResultState {
   factory EditorResultState({
-    required List<EditorResultImageModel> resultImages,
+    required List<EditorRequestResultModel>? resultImages,
     required String originImgPath,
     required bool freeGeneration,
     required bool hasResult,

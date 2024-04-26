@@ -1,5 +1,9 @@
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 
 abstract interface class EditorRepository {
@@ -7,5 +11,15 @@ abstract interface class EditorRepository {
 
   String getOriginalImagePath(String imgName);
 
-  Future<List<EditorThumbnailModel>> getHairStyleThumbnailList();
+  Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language);
+
+  Future<int> requestCreateWomanHairImage(EditorRequestImageCreateModel editorRequestImageCreateModel);
+
+  Future<String> getOriginalImageUploadUrl(String gender, String imageName);
+
+  Future<void> uploadImageToRemoteStorage(File image, String url);
+
+  // Future<List<EditorRequestModel>> getEditorRequestList(String userName);
+
+  Future<List<EditorRequestResultModel>?> getEditorRequestResultImages(String imageName);
 }

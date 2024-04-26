@@ -19,6 +19,7 @@ import 'package:hairbe_front/faceshape/provider/report_init_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_bald_state_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_process_text_provider.dart';
 import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
@@ -46,7 +47,8 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     /// Foreground 상태에서 FCM 처리
     FirebaseMessaging.onMessage.listen(
       (RemoteMessage message) async {
-        _handleForegroundMessage(message);
+        // _handleForegroundMessage(message);
+        _handleForegroundEditorCompleteMessage(message);
       },
     );
 
@@ -57,7 +59,13 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
     }
 
     /// Background 상태에서 앱이 열릴 때 Notification 작용 처리하기
-    FirebaseMessaging.onMessageOpenedApp.listen(_movePage);
+    // FirebaseMessaging.onMessageOpenedApp.listen(_movePage);
+    FirebaseMessaging.onMessageOpenedApp.listen(_moveEditorResultPage);
+  }
+
+  void _moveEditorResultPage(RemoteMessage message) async {
+    String imageName = message.data['imgName'];
+    // context
   }
 
   void _movePage(RemoteMessage message) async {
@@ -87,6 +95,17 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       android: AndroidNotificationDetails('high_importance_channel', 'high_importance_notification'),
     );
     await localNotification.show(0, title, body, details);
+  }
+
+  void _handleForegroundEditorCompleteMessage(RemoteMessage message) async {
+    final data = message.data;
+    String? type = data['type'];
+    String? status = data['status'];
+    String? imgName = data['imgName'];
+    String? title = message.notification?.title;
+    String? body = message.notification?.body;
+    if(imgName==null) return;
+    ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imgName);
   }
 
   void _handleForegroundMessage(RemoteMessage message) async {

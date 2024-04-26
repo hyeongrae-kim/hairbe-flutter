@@ -55,6 +55,7 @@ class EditorInitScreen extends ConsumerWidget {
       width: double.infinity,
       height: double.infinity,
       color: Colors.yellow,
+      child: Image.asset('asset/img/editor_init_image.png', fit: BoxFit.fitWidth,),
     );
   }
 

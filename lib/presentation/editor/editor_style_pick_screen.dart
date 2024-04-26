@@ -94,8 +94,7 @@ class EditorStylePickScreen extends ConsumerWidget {
               const SizedBox(height: 10.0),
               Expanded(
                 child: GridView.builder(
-                  // itemCount: thumbnails.length,
-                  itemCount: 8,
+                  itemCount: thumbnails.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     mainAxisSpacing: 5,
@@ -119,26 +118,19 @@ class EditorStylePickScreen extends ConsumerWidget {
                       },
                       child: Stack(
                         children: [
-                          Container(
-                            width: (MediaQuery.sizeOf(context).width - 40 - 5) / 2,
-                            height: ((MediaQuery.sizeOf(context).width - 40 - 5) / 2) * 4 / 3,
-                            decoration: BoxDecoration(
-                              color: HbColor.midGrey,
+                            SizedBox(
+                              width: double.infinity,
+                              child: Image.network(
+                                thumbnails[index].thumbnailPath,
+                                errorBuilder: (_, error, stackTrace){
+                                  return Container(
+                                    color: Colors.yellow,
+                                    width: 300,
+                                    height: 400,
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-                          //   Container(
-                          //     width: double.infinity,
-                          //     child: Image.network(
-                          //       thumbnails[index].thumbnailUrl,
-                          //       errorBuilder: (_, error, stackTrace){
-                          //         return Container(
-                          //           color: Colors.yellow,
-                          //           width: 300,
-                          //           height: 400,
-                          //         );
-                          //       },
-                          //     ),
-                          //   ),
                           Container(
                             width: (MediaQuery.sizeOf(context).width - 40 - 5) / 2,
                             height: ((MediaQuery.sizeOf(context).width - 40 - 5) / 2) * 4 / 3,
@@ -202,7 +194,7 @@ class EditorStylePickScreen extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Text(
-          '📣 원하는 스타일을 5장 골라주세요.',
+          '📣 원하는 스타일을 골라주세요.',
           style: TextStyle(
             color: Colors.black,
             fontSize: 17.0,
@@ -223,7 +215,7 @@ class EditorStylePickScreen extends ConsumerWidget {
 
   Widget _goPaymentPageButton(BuildContext context, WidgetRef ref) {
     final editorStylePickState = ref.watch(editorStylePickProvider);
-    bool maxSelect = editorStylePickState is AsyncData ? editorStylePickState.requireValue.maxSelect : false;
+    bool maxSelect = editorStylePickState is AsyncData ? editorStylePickState.requireValue.countSelected>0 : false;
     return HbResponsiveButton(
       onTap: () {
         if(maxSelect){

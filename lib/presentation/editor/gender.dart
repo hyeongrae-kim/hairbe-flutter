@@ -1,5 +1,5 @@
 enum Gender {
-  man('man', '남자'), women('women', '여자');
+  man('MAN', '남자'), women('WOMAN', '여자');
 
   final String genderEn;
   final String genderKo;

@@ -9,22 +9,28 @@ part of 'editor_thumbnail_model.dart';
 _$EditorThumbnailModelImpl _$$EditorThumbnailModelImplFromJson(
         Map<String, dynamic> json) =>
     _$EditorThumbnailModelImpl(
-      hairType: $enumDecode(_$HairTypeEnumMap, json['hairType']),
-      hairStyleName: json['hairStyleName'] as String,
-      thumbnailUrl: json['thumbnailUrl'] as String,
+      thumbnailPath: json['thumbnailPath'] as String,
+      thumbnailName: json['thumbnailName'] as String,
+      thumbnailDisplayName: json['thumbnailDisplayName'] as String,
+      hairStyleBangsDisplayName: json['hairStyleBangsDisplayName'] as String?,
+      hairStyleLengthDisplayName: json['hairStyleLengthDisplayName'] as String?,
+      hairStyleColorDisplayName: json['hairStyleColorDisplayName'] as String?,
+      hairStyleCategoryDisplayName:
+          json['hairStyleCategoryDisplayName'] as String?,
+      hairStyleSubCategoryDisplayName:
+          json['hairStyleSubCategoryDisplayName'] as String?,
     );
 
 Map<String, dynamic> _$$EditorThumbnailModelImplToJson(
         _$EditorThumbnailModelImpl instance) =>
     <String, dynamic>{
-      'hairType': _$HairTypeEnumMap[instance.hairType]!,
-      'hairStyleName': instance.hairStyleName,
-      'thumbnailUrl': instance.thumbnailUrl,
+      'thumbnailPath': instance.thumbnailPath,
+      'thumbnailName': instance.thumbnailName,
+      'thumbnailDisplayName': instance.thumbnailDisplayName,
+      'hairStyleBangsDisplayName': instance.hairStyleBangsDisplayName,
+      'hairStyleLengthDisplayName': instance.hairStyleLengthDisplayName,
+      'hairStyleColorDisplayName': instance.hairStyleColorDisplayName,
+      'hairStyleCategoryDisplayName': instance.hairStyleCategoryDisplayName,
+      'hairStyleSubCategoryDisplayName':
+          instance.hairStyleSubCategoryDisplayName,
     };
-
-const _$HairTypeEnumMap = {
-  HairType.bang: 'bang',
-  HairType.layered: 'layered',
-  HairType.perm: 'perm',
-  HairType.length: 'length',
-};

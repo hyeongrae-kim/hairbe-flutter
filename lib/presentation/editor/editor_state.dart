@@ -8,6 +8,8 @@ class EditorState with _$EditorState {
   factory EditorState({
     required bool freeGeneration,
     required Gender gender,
-    required String originImgPath,
+    required String originImageName,
+    required List<String> selectedThumbnailName,
+    required List<String> selectedThumbnailUrl,
   }) = _EditorState;
 }

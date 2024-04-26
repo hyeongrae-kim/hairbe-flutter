@@ -1,20 +1,29 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/datasource/datasource/editor_image_remote_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/editor_local_datasource.dart';
+import 'package:hairbe_front/datasource/datasource/editor_remote_datasource.dart';
+import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
 
 final editorRepositoryProvider = Provider<EditorRepository>((ref) {
   EditorLocalDataSource editorLocalDataSource = ref.watch(editorLocalDataSourceProvider);
-  return EditorRepositoryImpl._(editorLocalDataSource);
+  EditorRemoteDataSource editorRemoteDataSource = ref.watch(editorRemoteDataSourceProvider);
+  EditorImageRemoteDataSource editorImageRemoteDataSource = ref.watch(editorImageRemoteDataSourceProvider);
+  return EditorRepositoryImpl._(editorLocalDataSource, editorRemoteDataSource, editorImageRemoteDataSource);
 });
 
 class EditorRepositoryImpl implements EditorRepository {
   final EditorLocalDataSource _editorLocalDataSource;
+  final EditorRemoteDataSource _editorRemoteDataSource;
+  final EditorImageRemoteDataSource _editorImageRemoteDataSource;
 
-
-  EditorRepositoryImpl._(this._editorLocalDataSource);
+  EditorRepositoryImpl._(this._editorLocalDataSource, this._editorRemoteDataSource, this._editorImageRemoteDataSource);
 
   @override
   String getOriginalImagePath(String imgName) => _editorLocalDataSource.getOriginalImagePath(imgName);
@@ -23,9 +32,49 @@ class EditorRepositoryImpl implements EditorRepository {
   Future<String> saveOriginalImageToLocal(Uint8List rawData) async => await _editorLocalDataSource.saveOriginalImage(rawData);
 
   @override
-  Future<List<EditorThumbnailModel>> getHairStyleThumbnailList() async {
-    await Future.delayed(const Duration(milliseconds: 1500));
-    return [];
+  Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language) async {
+    final resp = await _editorRemoteDataSource.getEditorThumbnailImagePath(gender: gender, language: language);
+    if(resp.data==null || resp.success==false){
+      throw Exception("server error");
+    }
+    return resp.data!;
   }
 
+  @override
+  Future<int> requestCreateWomanHairImage(EditorRequestImageCreateModel editorRequestImageCreateModel) async {
+    final resp = await _editorRemoteDataSource.requestCreateWomanHairImage(editorRequestImageCreateModel: editorRequestImageCreateModel);
+    if(resp.data==null || resp.success==false){
+      throw Exception("server error");
+    }
+    return resp.data!;
+  }
+
+  @override
+  Future<String> getOriginalImageUploadUrl(String gender, String imageName) async {
+    final resp = await _editorRemoteDataSource.getOriginalImageUploadUrl(imgName: imageName, gender: gender);
+    if(resp.data==null || resp.success==false){
+      throw Exception("server error");
+    }
+    return resp.data!.presignedUrl;
+  }
+
+  @override
+  Future<void> uploadImageToRemoteStorage(File image, String url) async {
+    await _editorImageRemoteDataSource.uploadImageToRemoteStorage(url, image);
+  }
+
+  @override
+  Future<List<EditorRequestResultModel>?> getEditorRequestResultImages(String imageName) async {
+    final resp = await _editorRemoteDataSource.getEditorRequestResult(imgName: imageName);
+    if(resp.success==false){
+      throw Exception("server error");
+    }
+    return resp.data;
+  }
+
+  // @override
+  // Future<List<EditorRequestModel>> getEditorRequestList(String userName) {
+  //   final resp = await _editorRemoteDataSource.ge
+  //   throw UnimplementedError();
+  // }
 }

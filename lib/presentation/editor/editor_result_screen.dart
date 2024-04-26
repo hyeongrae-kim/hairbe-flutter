@@ -1,20 +1,20 @@
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/view/error_screen.dart';
+import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_photo_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_state.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
-
-import '../../domain/model/editor_result_image_model.dart';
 
 class EditorResultScreen extends ConsumerStatefulWidget {
   static String get routeName => '/editor_result_screen';
@@ -30,12 +30,15 @@ class _EditorResultScreenState extends ConsumerState<EditorResultScreen> {
   Widget build(BuildContext context) {
     final editorResultState = ref.watch(editorResultProvider);
     return Scaffold(
-      body: Stack(
-        children: [
-          const ImagesGeneratingCompleteScreen(),
-          if (editorResultState.hasResult) _blurBackground(),
-          if (editorResultState.hasResult) const ImagesGeneratingLoadingScreen(),
-        ],
+      body: PopScope(
+        canPop: false,
+        child: Stack(
+          children: [
+            const ImagesGeneratingCompleteScreen(),
+            if (!editorResultState.hasResult) _blurBackground(),
+            if (!editorResultState.hasResult) const ImagesGeneratingLoadingScreen(),
+          ],
+        ),
       ),
     );
   }
@@ -60,7 +63,7 @@ class ImagesGeneratingLoadingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final double imgWidth = MediaQuery.sizeOf(context).width/1.5;
+    final double imgWidth = MediaQuery.sizeOf(context).width / 1.5;
     final editorResultState = ref.watch(editorResultProvider);
 
     return Padding(
@@ -69,42 +72,32 @@ class ImagesGeneratingLoadingScreen extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _header(context),
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: HbRound.borderRadiusXl,
-                child: Image.file(
-                  File(editorResultState.originImgPath),
-                  width: imgWidth,
-                ),
-              ),
-              Positioned.fill(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: 6,
-                    sigmaY: 6,
-                  ),
-                  child: Container(
-                    color: Colors.transparent,
+          Expanded(
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(50.0),
+                  child: ClipRRect(
+                    borderRadius: HbRound.borderRadiusXl,
+                    child: Image.file(
+                      File(editorResultState.originImgPath),
+                    ),
                   ),
                 ),
-              )
-            ],
+                Positioned.fill(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(
+                      sigmaX: 6,
+                      sigmaY: 6,
+                    ),
+                    child: Container(
+                      color: Colors.transparent,
+                    ),
+                  ),
+                )
+              ],
+            ),
           ),
-          // DefaultTextStyle(
-          //   style: const TextStyle(
-          //     fontSize: 20.0,
-          //     fontFamily: 'Pretendard',
-          //     fontWeight: FontWeight.w600,
-          //   ),
-          //   child: AnimatedTextKit(
-          //     pause: const Duration(milliseconds: 2000),
-          //     repeatForever: true,
-          //     animatedTexts: [
-          //       TyperAnimatedText('헤어 스타일을 생성하고 있어요...'),
-          //     ],
-          //   ),
-          // ),
           const Text(
             '헤어 스타일을 생성하고 있어요...',
             style: TextStyle(
@@ -113,8 +106,9 @@ class ImagesGeneratingLoadingScreen extends ConsumerWidget {
               color: Colors.white,
             ),
           ),
-           Column(
+          Column(
             children: [
+              const SizedBox(height: 10.0),
               const Text(
                 '화면에서 벗어나도\n이미지 생성은 중단되지 않아요!',
                 textAlign: TextAlign.center,
@@ -143,6 +137,7 @@ class ImagesGeneratingLoadingScreen extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 50.0),
           Column(
             children: [
               HbResponsiveButton(
@@ -155,7 +150,17 @@ class ImagesGeneratingLoadingScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 10.0),
               HbResponsiveButton(
-                onTap: () {},
+                onTap: () {
+                  final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
+                  for (var i = length; i > 0; i--) {
+                    String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
+                    if (routeName != '/') {
+                      context.pop();
+                    } else {
+                      break;
+                    }
+                  }
+                },
                 buttonText: '닫기',
                 buttonTextStyle: HbTypos.btnTextStyleS,
                 btnSize: HbSize.btnS.size,
@@ -202,7 +207,7 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final editorResultState = ref.watch(editorResultProvider);
+    final EditorResultState editorResultState = ref.watch(editorResultProvider);
 
     const String freeBtnText = '다양한 스타일 체험해보기';
     const String paidBtnText = '다른 이미지로 스타일 생성하기';
@@ -213,6 +218,10 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
     final double imgHeight = gridElementW / imgRatio;
     final double gridElementH = imgHeight + 5 + 30; // sized box 5, text 30
     final double gridElementRatio = gridElementW / gridElementH;
+
+    if (editorResultState.resultImages == null) {
+      return const ErrorScreen(errorText: '서버에서 이미지를 받아오는데 실패하였습니다.');
+    }
 
     return SafeArea(
       top: false,
@@ -226,7 +235,7 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
             Expanded(
               child: _body(
                 hasResult: editorResultState.hasResult,
-                resultImages: editorResultState.resultImages,
+                resultImages: editorResultState.resultImages!,
                 originImgPath: editorResultState.originImgPath,
                 gridElementRatio: gridElementRatio,
               ),
@@ -262,8 +271,15 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
         children: [
           IconButton(
             onPressed: () {
-              /// Todo: go home
-              context.pop();
+              final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
+              for (var i = length; i > 0; i--) {
+                String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
+                if (routeName != '/') {
+                  context.pop();
+                } else {
+                  break;
+                }
+              }
             },
             icon: const Icon(
               Icons.home_filled,
@@ -291,7 +307,7 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
 
   Widget _body({
     required bool hasResult,
-    required List<EditorResultImageModel> resultImages,
+    required List<EditorRequestResultModel> resultImages,
     required String originImgPath,
     required double gridElementRatio,
   }) {
@@ -306,16 +322,16 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
       ),
       itemCount: hasResult ? resultImages.length : 8,
       itemBuilder: (BuildContext context, int index) {
-        final double iconSize = (MediaQuery.sizeOf(context).width-40-5)/2/5.5;
+        final double iconSize = (MediaQuery.sizeOf(context).width - 40 - 5) / 2 / 5.5;
         if (hasResult) {
           return _resultImg(
-            imgPath: resultImages[index].resultImgUrl,
-            hairStyleName: resultImages[index].hairStyleName,
+            imgPath: resultImages[index].imgUrl,
+            hairStyleName: resultImages[index].displayName,
             iconSize: iconSize,
             context: context,
           );
         } else {
-          return _resultImg(
+          return _mockImg(
             imgPath: originImgPath,
             hairStyleName: '생성중입니다',
             iconSize: iconSize,
@@ -323,6 +339,63 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
           );
         }
       },
+    );
+  }
+
+  Widget _mockImg({
+    required String imgPath,
+    required String hairStyleName,
+    required double iconSize,
+    required BuildContext context,
+  }) {
+    return Column(
+      children: [
+        Stack(
+          children: [
+            ClipRRect(
+              borderRadius: HbRound.borderRadiusM,
+              child: Image.file(
+                File(imgPath),
+                fit: BoxFit.fitWidth,
+              ),
+            ),
+            Positioned(
+              bottom: 0.0,
+              right: 0.0,
+              child: Container(
+                width: iconSize,
+                height: iconSize,
+                margin: const EdgeInsets.all(10.0),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.4),
+                  shape: BoxShape.circle,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(iconSize / 4),
+                  child: SvgPicture.asset(
+                    'asset/icons/custom_zoom.svg',
+                    fit: BoxFit.fitWidth,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5.0),
+        SizedBox(
+          width: double.infinity,
+          height: 30.0,
+          child: Text(
+            hairStyleName,
+            style: const TextStyle(
+              fontSize: 15.0,
+              fontWeight: FontWeight.w500,
+              color: Colors.black,
+            ),
+            textAlign: TextAlign.left,
+          ),
+        ),
+      ],
     );
   }
 
@@ -342,8 +415,8 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
             children: [
               ClipRRect(
                 borderRadius: HbRound.borderRadiusM,
-                child: Image.file(
-                  File(imgPath),
+                child: Image.network(
+                  imgPath,
                   fit: BoxFit.fitWidth,
                 ),
               ),
@@ -359,7 +432,7 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Padding(
-                    padding: EdgeInsets.all(iconSize/4),
+                    padding: EdgeInsets.all(iconSize / 4),
                     child: SvgPicture.asset(
                       'asset/icons/custom_zoom.svg',
                       fit: BoxFit.fitWidth,

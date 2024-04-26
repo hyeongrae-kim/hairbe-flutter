@@ -1,0 +1,52 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
+import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
+import 'package:hairbe_front/domain/model/editor_upload_url_model.dart';
+import 'package:retrofit/retrofit.dart';
+
+import '../../common/dio/dio.dart';
+import '../../common/model/base_model.dart';
+import '../../env/Env.dart';
+
+part 'editor_remote_datasource.g.dart';
+
+final editorRemoteDataSourceProvider = Provider((ref) {
+  final dio = ref.watch(dioProvider);
+  final remoteDataSource = EditorRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}');
+  return remoteDataSource;
+});
+
+@RestApi()
+abstract class EditorRemoteDataSource {
+  factory EditorRemoteDataSource(Dio dio, {String baseUrl}) = _EditorRemoteDataSource;
+
+  @POST('/api/v3/HairEditTool/woman')
+  Future<Model<int>> requestCreateWomanHairImage({
+    @Body() required EditorRequestImageCreateModel editorRequestImageCreateModel,
+  });
+
+  @GET('/api/v3/HairEditTool/getEditorThumbnails')
+  Future<Model<List<EditorThumbnailModel>>> getEditorThumbnailImagePath({
+    @Query('gender') required String gender,
+    @Query('language') required String language,
+  });
+
+  @GET('/api/v3/HairEditTool/presignedOriginImgUploadUrl')
+  Future<Model<EditorUploadUrlModel>> getOriginalImageUploadUrl({
+    @Query('imgName') required String imgName,
+    @Query('gender') required String gender,
+  });
+
+  @GET('/api/v3/HairEditTool/getRequestList')
+  Future<Model<List<EditorRequestModel>>> getEditorRequestList({
+    @Query('userName') required String userName,
+  });
+
+  @GET('/api/v3/HairEditTool/getResultImages')
+  Future<Model<List<EditorRequestResultModel>>> getEditorRequestResult({
+    @Query('imgName') required String imgName,
+  });
+}

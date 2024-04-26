@@ -9,6 +9,7 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/editor_style_pick_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_style_pick_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
@@ -158,11 +159,15 @@ class GridPhotoItem extends ConsumerWidget {
       } else {
         try{
           final Uint8List originImgRawData = photoFile.readAsBytesSync();
-          await ref.read(editorResultProvider.notifier).requestGeneratingFreeImg(originImgRawData: originImgRawData);
+          await ref.read(editorStateProvider.notifier).setOriginImage(originImgRawData);
+          if(ref.read(editorStylePickProvider).hasValue){
+            await ref.read(editorStylePickProvider.notifier).fetchData();
+          }
 
           final bool free = ref.read(editorStateProvider).freeGeneration;
           ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
           if(free){
+            /// Todo: 무료 이미지 생성하기
             if (context.mounted) context.push(EditorResultScreen.routeName);
           } else{
             if (context.mounted) context.push(EditorStylePickScreen.routeName);
