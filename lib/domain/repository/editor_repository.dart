@@ -9,7 +9,11 @@ import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 abstract interface class EditorRepository {
   Future<String> saveOriginalImageToLocal(Uint8List rawData);
 
+  Future<void> saveResultImageToLocal(Uint8List rawData, String imgName);
+
   String getOriginalImagePath(String imgName);
+
+  String getResultImagePath(String imgName);
 
   Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language);
 
@@ -19,7 +23,7 @@ abstract interface class EditorRepository {
 
   Future<void> uploadImageToRemoteStorage(File image, String url);
 
-  // Future<List<EditorRequestModel>> getEditorRequestList(String userName);
+  Future<List<EditorRequestModel>> getEditorRequestList(String userName);
 
   Future<List<EditorRequestResultModel>?> getEditorRequestResultImages(String imageName);
 }

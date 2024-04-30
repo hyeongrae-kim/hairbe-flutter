@@ -12,6 +12,11 @@ EditorRequestModel _$EditorRequestModelFromJson(Map<String, dynamic> json) =>
       freeGeneration: json['freeGeneration'] as bool,
       imageName: json['imageName'] as String,
       startTime: json['startTime'] as String,
+      editorRequestResultList:
+          (json['editorRequestResultList'] as List<dynamic>)
+              .map((e) =>
+                  EditorRequestResultModel.fromJson(e as Map<String, dynamic>))
+              .toList(),
     );
 
 Map<String, dynamic> _$EditorRequestModelToJson(EditorRequestModel instance) =>
@@ -20,4 +25,5 @@ Map<String, dynamic> _$EditorRequestModelToJson(EditorRequestModel instance) =>
       'freeGeneration': instance.freeGeneration,
       'imageName': instance.imageName,
       'startTime': instance.startTime,
+      'editorRequestResultList': instance.editorRequestResultList,
     };

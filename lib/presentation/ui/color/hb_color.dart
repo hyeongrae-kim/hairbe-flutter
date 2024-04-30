@@ -11,5 +11,6 @@ class HbColor {
   static Color midGrey = const Color(0xFFD4D4D4);
   static Color darkGrey = const Color(0xFFB4B4B4);
   static Color deepDarkGrey = const Color(0xFFA4A4A4);
+  static Color skeletonGrey = const Color(0xFFF6F4F7);
 
 }

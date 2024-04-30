@@ -39,11 +39,11 @@ class EditorImageRemoteDataSource {
     }
   }
 
-  Future<Uint8List?> downloadImageFromRemoteStorage(String url) async {
+  Future<Uint8List> downloadImageFromRemoteStorage(String url) async {
     HttpClientRequest request = await httpClient.getUrl(Uri.parse(url));
     HttpClientResponse response = await request.close();
     if(response.statusCode!=200){
-      return null;
+      throw Exception("Exception when download image from remote url");
     }
     return await consolidateHttpClientResponseBytes(response);
   }

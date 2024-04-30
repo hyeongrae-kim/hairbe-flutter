@@ -28,7 +28,8 @@ mixin _$EditorThumbnailModel {
   String? get hairStyleColorDisplayName => throw _privateConstructorUsedError;
   String? get hairStyleCategoryDisplayName =>
       throw _privateConstructorUsedError;
-  String? get hairStyleSubCategoryDisplayName =>
+  bool get active => throw _privateConstructorUsedError;
+  List<String>? get hairStyleSubCategoryDisplayName =>
       throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -51,7 +52,8 @@ abstract class $EditorThumbnailModelCopyWith<$Res> {
       String? hairStyleLengthDisplayName,
       String? hairStyleColorDisplayName,
       String? hairStyleCategoryDisplayName,
-      String? hairStyleSubCategoryDisplayName});
+      bool active,
+      List<String>? hairStyleSubCategoryDisplayName});
 }
 
 /// @nodoc
@@ -75,6 +77,7 @@ class _$EditorThumbnailModelCopyWithImpl<$Res,
     Object? hairStyleLengthDisplayName = freezed,
     Object? hairStyleColorDisplayName = freezed,
     Object? hairStyleCategoryDisplayName = freezed,
+    Object? active = null,
     Object? hairStyleSubCategoryDisplayName = freezed,
   }) {
     return _then(_value.copyWith(
@@ -106,11 +109,15 @@ class _$EditorThumbnailModelCopyWithImpl<$Res,
           ? _value.hairStyleCategoryDisplayName
           : hairStyleCategoryDisplayName // ignore: cast_nullable_to_non_nullable
               as String?,
+      active: null == active
+          ? _value.active
+          : active // ignore: cast_nullable_to_non_nullable
+              as bool,
       hairStyleSubCategoryDisplayName: freezed ==
               hairStyleSubCategoryDisplayName
           ? _value.hairStyleSubCategoryDisplayName
           : hairStyleSubCategoryDisplayName // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as List<String>?,
     ) as $Val);
   }
 }
@@ -131,7 +138,8 @@ abstract class _$$EditorThumbnailModelImplCopyWith<$Res>
       String? hairStyleLengthDisplayName,
       String? hairStyleColorDisplayName,
       String? hairStyleCategoryDisplayName,
-      String? hairStyleSubCategoryDisplayName});
+      bool active,
+      List<String>? hairStyleSubCategoryDisplayName});
 }
 
 /// @nodoc
@@ -152,6 +160,7 @@ class __$$EditorThumbnailModelImplCopyWithImpl<$Res>
     Object? hairStyleLengthDisplayName = freezed,
     Object? hairStyleColorDisplayName = freezed,
     Object? hairStyleCategoryDisplayName = freezed,
+    Object? active = null,
     Object? hairStyleSubCategoryDisplayName = freezed,
   }) {
     return _then(_$EditorThumbnailModelImpl(
@@ -183,11 +192,15 @@ class __$$EditorThumbnailModelImplCopyWithImpl<$Res>
           ? _value.hairStyleCategoryDisplayName
           : hairStyleCategoryDisplayName // ignore: cast_nullable_to_non_nullable
               as String?,
+      active: null == active
+          ? _value.active
+          : active // ignore: cast_nullable_to_non_nullable
+              as bool,
       hairStyleSubCategoryDisplayName: freezed ==
               hairStyleSubCategoryDisplayName
-          ? _value.hairStyleSubCategoryDisplayName
+          ? _value._hairStyleSubCategoryDisplayName
           : hairStyleSubCategoryDisplayName // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as List<String>?,
     ));
   }
 }
@@ -203,7 +216,9 @@ class _$EditorThumbnailModelImpl implements _EditorThumbnailModel {
       required this.hairStyleLengthDisplayName,
       required this.hairStyleColorDisplayName,
       required this.hairStyleCategoryDisplayName,
-      required this.hairStyleSubCategoryDisplayName});
+      required this.active,
+      required final List<String>? hairStyleSubCategoryDisplayName})
+      : _hairStyleSubCategoryDisplayName = hairStyleSubCategoryDisplayName;
 
   factory _$EditorThumbnailModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$EditorThumbnailModelImplFromJson(json);
@@ -223,11 +238,21 @@ class _$EditorThumbnailModelImpl implements _EditorThumbnailModel {
   @override
   final String? hairStyleCategoryDisplayName;
   @override
-  final String? hairStyleSubCategoryDisplayName;
+  final bool active;
+  final List<String>? _hairStyleSubCategoryDisplayName;
+  @override
+  List<String>? get hairStyleSubCategoryDisplayName {
+    final value = _hairStyleSubCategoryDisplayName;
+    if (value == null) return null;
+    if (_hairStyleSubCategoryDisplayName is EqualUnmodifiableListView)
+      return _hairStyleSubCategoryDisplayName;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
 
   @override
   String toString() {
-    return 'EditorThumbnailModel(thumbnailPath: $thumbnailPath, thumbnailName: $thumbnailName, thumbnailDisplayName: $thumbnailDisplayName, hairStyleBangsDisplayName: $hairStyleBangsDisplayName, hairStyleLengthDisplayName: $hairStyleLengthDisplayName, hairStyleColorDisplayName: $hairStyleColorDisplayName, hairStyleCategoryDisplayName: $hairStyleCategoryDisplayName, hairStyleSubCategoryDisplayName: $hairStyleSubCategoryDisplayName)';
+    return 'EditorThumbnailModel(thumbnailPath: $thumbnailPath, thumbnailName: $thumbnailName, thumbnailDisplayName: $thumbnailDisplayName, hairStyleBangsDisplayName: $hairStyleBangsDisplayName, hairStyleLengthDisplayName: $hairStyleLengthDisplayName, hairStyleColorDisplayName: $hairStyleColorDisplayName, hairStyleCategoryDisplayName: $hairStyleCategoryDisplayName, active: $active, hairStyleSubCategoryDisplayName: $hairStyleSubCategoryDisplayName)';
   }
 
   @override
@@ -255,10 +280,10 @@ class _$EditorThumbnailModelImpl implements _EditorThumbnailModel {
                     hairStyleCategoryDisplayName) ||
                 other.hairStyleCategoryDisplayName ==
                     hairStyleCategoryDisplayName) &&
-            (identical(other.hairStyleSubCategoryDisplayName,
-                    hairStyleSubCategoryDisplayName) ||
-                other.hairStyleSubCategoryDisplayName ==
-                    hairStyleSubCategoryDisplayName));
+            (identical(other.active, active) || other.active == active) &&
+            const DeepCollectionEquality().equals(
+                other._hairStyleSubCategoryDisplayName,
+                _hairStyleSubCategoryDisplayName));
   }
 
   @JsonKey(ignore: true)
@@ -272,7 +297,8 @@ class _$EditorThumbnailModelImpl implements _EditorThumbnailModel {
       hairStyleLengthDisplayName,
       hairStyleColorDisplayName,
       hairStyleCategoryDisplayName,
-      hairStyleSubCategoryDisplayName);
+      active,
+      const DeepCollectionEquality().hash(_hairStyleSubCategoryDisplayName));
 
   @JsonKey(ignore: true)
   @override
@@ -299,7 +325,8 @@ abstract class _EditorThumbnailModel implements EditorThumbnailModel {
           required final String? hairStyleLengthDisplayName,
           required final String? hairStyleColorDisplayName,
           required final String? hairStyleCategoryDisplayName,
-          required final String? hairStyleSubCategoryDisplayName}) =
+          required final bool active,
+          required final List<String>? hairStyleSubCategoryDisplayName}) =
       _$EditorThumbnailModelImpl;
 
   factory _EditorThumbnailModel.fromJson(Map<String, dynamic> json) =
@@ -320,7 +347,9 @@ abstract class _EditorThumbnailModel implements EditorThumbnailModel {
   @override
   String? get hairStyleCategoryDisplayName;
   @override
-  String? get hairStyleSubCategoryDisplayName;
+  bool get active;
+  @override
+  List<String>? get hairStyleSubCategoryDisplayName;
   @override
   @JsonKey(ignore: true)
   _$$EditorThumbnailModelImplCopyWith<_$EditorThumbnailModelImpl>

@@ -14,7 +14,8 @@ class EditorThumbnailModel with _$EditorThumbnailModel {
     required String? hairStyleLengthDisplayName,
     required String? hairStyleColorDisplayName,
     required String? hairStyleCategoryDisplayName,
-    required String? hairStyleSubCategoryDisplayName,
+    required bool active,
+    required List<String>? hairStyleSubCategoryDisplayName,
 
   }) = _EditorThumbnailModel;
 

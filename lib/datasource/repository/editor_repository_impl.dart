@@ -29,7 +29,13 @@ class EditorRepositoryImpl implements EditorRepository {
   String getOriginalImagePath(String imgName) => _editorLocalDataSource.getOriginalImagePath(imgName);
 
   @override
+  String getResultImagePath(String imgName) => _editorLocalDataSource.getResultImagePath(imgName);
+
+  @override
   Future<String> saveOriginalImageToLocal(Uint8List rawData) async => await _editorLocalDataSource.saveOriginalImage(rawData);
+
+  @override
+  Future<void> saveResultImageToLocal(Uint8List rawData, String imgName) async => await _editorLocalDataSource.saveResultImage(rawData, imgName);
 
   @override
   Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language) async {
@@ -72,9 +78,14 @@ class EditorRepositoryImpl implements EditorRepository {
     return resp.data;
   }
 
-  // @override
-  // Future<List<EditorRequestModel>> getEditorRequestList(String userName) {
-  //   final resp = await _editorRemoteDataSource.ge
-  //   throw UnimplementedError();
-  // }
+  @override
+  Future<List<EditorRequestModel>> getEditorRequestList(String userName) async {
+    final resp = await _editorRemoteDataSource.getEditorRequestList(userName: userName);
+    if(resp.success==false || resp.data==null){
+      throw Exception("server error");
+    }
+    return resp.data!;
+  }
+
+
 }

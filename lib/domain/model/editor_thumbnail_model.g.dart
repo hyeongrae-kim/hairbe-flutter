@@ -17,8 +17,11 @@ _$EditorThumbnailModelImpl _$$EditorThumbnailModelImplFromJson(
       hairStyleColorDisplayName: json['hairStyleColorDisplayName'] as String?,
       hairStyleCategoryDisplayName:
           json['hairStyleCategoryDisplayName'] as String?,
+      active: json['active'] as bool,
       hairStyleSubCategoryDisplayName:
-          json['hairStyleSubCategoryDisplayName'] as String?,
+          (json['hairStyleSubCategoryDisplayName'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList(),
     );
 
 Map<String, dynamic> _$$EditorThumbnailModelImplToJson(
@@ -31,6 +34,7 @@ Map<String, dynamic> _$$EditorThumbnailModelImplToJson(
       'hairStyleLengthDisplayName': instance.hairStyleLengthDisplayName,
       'hairStyleColorDisplayName': instance.hairStyleColorDisplayName,
       'hairStyleCategoryDisplayName': instance.hairStyleCategoryDisplayName,
+      'active': instance.active,
       'hairStyleSubCategoryDisplayName':
           instance.hairStyleSubCategoryDisplayName,
     };

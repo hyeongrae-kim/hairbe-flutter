@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_photo_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';

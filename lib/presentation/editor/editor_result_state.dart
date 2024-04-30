@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 
@@ -10,6 +11,8 @@ class EditorResultState with _$EditorResultState {
     required String originImgPath,
     required bool freeGeneration,
     required bool hasResult,
-    required double imgRatio,
+    required Size imgSize,
+    required List<GlobalKey> globalKeys,
+    required int selectedImageIndex,
   }) = _EditorResultState;
 }

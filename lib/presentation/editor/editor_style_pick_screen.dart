@@ -80,6 +80,7 @@ class EditorStylePickScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) {
+    final thumbnailWidth = MediaQuery.sizeOf(context).width / 2 - 40 - 5;
     return Scaffold(
       appBar: null,
       body: SafeArea(
@@ -107,39 +108,22 @@ class EditorStylePickScreen extends ConsumerWidget {
                     return GestureDetector(
                       onTap: () {
                         ref.read(editorStylePickProvider).whenData((editorStylePickState) {
-                          final bool max = editorStylePickState.maxSelect;
-                          final List<bool> selected = editorStylePickState.selected;
-                          if(max && !selected[index]){
-                            /// Todo: show MaxDialog
-                          } else {
-                            ref.read(editorStylePickProvider.notifier).setSelected(index);
-                          }
+                          ref.read(editorStylePickProvider.notifier).setSelected(index);
                         });
                       },
                       child: Stack(
                         children: [
-                            SizedBox(
-                              width: double.infinity,
-                              child: Image.network(
-                                thumbnails[index].thumbnailPath,
-                                errorBuilder: (_, error, stackTrace){
-                                  return Container(
-                                    color: Colors.yellow,
-                                    width: 300,
-                                    height: 400,
-                                  );
-                                },
+                          _thumbnailCard(thumbnails[index].thumbnailPath, thumbnailWidth / 4),
+                          if (thumbnails[index].active && ref.read(editorStylePickProvider).requireValue.selected[index])
+                            SizedBox.expand(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  border: Border.all(color: HbColor.primaryColor, width: 3.0),
+                                ),
                               ),
                             ),
-                          Container(
-                            width: (MediaQuery.sizeOf(context).width - 40 - 5) / 2,
-                            height: ((MediaQuery.sizeOf(context).width - 40 - 5) / 2) * 4 / 3,
-                            decoration: BoxDecoration(
-                              color: Colors.transparent,
-                              border: ref.read(editorStylePickProvider).requireValue.selected[index] ? Border.all(color: HbColor.primaryColor, width: 3.0) : null,
-                            ),
-                          ),
-                          if(ref.read(editorStylePickProvider).requireValue.selected[index])
+                          if (thumbnails[index].active && ref.read(editorStylePickProvider).requireValue.selected[index])
                             Positioned(
                               top: 0,
                               right: 0,
@@ -154,6 +138,22 @@ class EditorStylePickScreen extends ConsumerWidget {
                                 child: const Icon(Icons.check, color: Colors.white, size: 20.0),
                               ),
                             ),
+                          if (!thumbnails[index].active)
+                            SizedBox.expand(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.5),
+                                ),
+                                child: const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.lock, size: 48.0, color: Colors.white),
+                                    SizedBox(height: 10.0),
+                                    Text('추후 출시 예정', style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: Colors.white)),
+                                  ],
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     );
@@ -165,6 +165,44 @@ class EditorStylePickScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _thumbnailCard(String imagePath, double skeletonLogoWidth) {
+    return SizedBox(
+      width: double.infinity,
+      child: Image.network(
+        imagePath,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return SizedBox.expand(
+            child: Container(
+              color: HbColor.skeletonGrey,
+              child: Center(
+                child: Image.asset(
+                  'asset/img/skeleton_logo.webp',
+                  width: skeletonLogoWidth,
+                  fit: BoxFit.fitWidth,
+                ),
+              ),
+            ),
+          );
+        },
+        errorBuilder: (_, error, stackTrace) {
+          return SizedBox.expand(
+            child: Container(
+              color: HbColor.skeletonGrey,
+              child: Center(
+                child: Image.asset(
+                  'asset/img/skeleton_logo.webp',
+                  width: skeletonLogoWidth,
+                  fit: BoxFit.fitWidth,
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -205,20 +243,12 @@ class EditorStylePickScreen extends ConsumerWidget {
     );
   }
 
-  Widget _loadingThumbnail() {
-    return Container();
-  }
-
-  Widget _thumbnailCard() {
-    return Container();
-  }
-
   Widget _goPaymentPageButton(BuildContext context, WidgetRef ref) {
     final editorStylePickState = ref.watch(editorStylePickProvider);
-    bool maxSelect = editorStylePickState is AsyncData ? editorStylePickState.requireValue.countSelected>0 : false;
+    bool maxSelect = editorStylePickState is AsyncData ? editorStylePickState.requireValue.countSelected > 0 : false;
     return HbResponsiveButton(
       onTap: () {
-        if(maxSelect){
+        if (maxSelect) {
           ref.read(editorStylePickProvider.notifier).setSelectedStyle();
           context.push(EditorPaymentScreen.routeName);
         }

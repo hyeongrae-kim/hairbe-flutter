@@ -36,5 +36,20 @@ class EditorLocalDataSource {
     }
   }
 
-  String getOriginalImagePath(String imageName)=> '${_tempDirectory.path}/originImage/$imageName.png';
+  Future<void> saveResultImage(Uint8List rawData, String imageName) async {
+    try {
+      final String directoryPath = '${_tempDirectory.path}/resultImage';
+      if(!Directory(directoryPath).existsSync()){
+        await Directory(directoryPath).create();
+      }
+      final String imagePath = '$directoryPath/$imageName.png';
+      await File(imagePath).create();
+      await File(imagePath).writeAsBytes(rawData, flush: true);
+    } catch(e){
+      throw Exception("Exception when save file to local directory");
+    }
+  }
+
+  String getOriginalImagePath(String imageName) => '${_tempDirectory.path}/originImage/$imageName.png';
+  String getResultImagePath(String imageName) => '${_tempDirectory.path}/resultImage/$imageName.png';
 }

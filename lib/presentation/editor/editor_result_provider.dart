@@ -17,7 +17,9 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
       originImgPath: '',
       freeGeneration: true,
       hasResult: false,
-      imgRatio: 0,
+      imgSize: const Size(0, 0),
+      globalKeys: [],
+      selectedImageIndex: 0,
     );
   }
 
@@ -26,6 +28,7 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
     final String originImgPath = editorRepository.getOriginalImagePath(imageName);
     final Size imageSize = CameraAndPhotoUtils.getFileImageSize(originImgPath);
     final List<EditorRequestResultModel>? resultImages = await editorRepository.getEditorRequestResultImages(imageName);
+    final List<GlobalKey> globalKeys = resultImages == null ? [] : List.generate(resultImages.length, (index) => GlobalKey());
 
     state = state.copyWith(
       resultImages: resultImages,
@@ -33,8 +36,34 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
       freeGeneration: false,
       // Todo: free Generation값도 생성완료시 받기
       hasResult: true,
-      imgRatio: imageSize.width / imageSize.height,
+      imgSize: imageSize,
+      globalKeys: globalKeys,
+      selectedImageIndex: 0,
     );
+  }
+
+  void fetchDataFromRecord({
+    required List<EditorRequestResultModel> resultImages,
+    required String imageName,
+    required bool freeGeneration,
+  }) {
+    final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+    final String originImgPath = editorRepository.getOriginalImagePath(imageName);
+    final Size imageSize = CameraAndPhotoUtils.getFileImageSize(originImgPath);
+    final List<GlobalKey> globalKeys = List.generate(resultImages.length, (index) => GlobalKey());
+    state = state.copyWith(
+      resultImages: resultImages,
+      originImgPath: originImgPath,
+      freeGeneration: freeGeneration,
+      hasResult: true,
+      imgSize: imageSize,
+      globalKeys: globalKeys,
+      selectedImageIndex: 0,
+    );
+  }
+
+  void setSelectedIndex(int index) {
+    state = state.copyWith(selectedImageIndex: index);
   }
 
   void fetchDataWhenRequestImage(String imageName) {
@@ -46,7 +75,9 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
       originImgPath: originImgPath,
       freeGeneration: false,
       hasResult: false,
-      imgRatio: imageSize.width / imageSize.height,
+      imgSize: imageSize,
+      globalKeys: [],
+      selectedImageIndex: 0,
     );
   }
 }

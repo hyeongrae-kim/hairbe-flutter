@@ -1,36 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/presentation/user/user_editor_record_screen.dart';
+import 'package:hairbe_front/presentation/user/user_report_record_screen.dart';
 
 import '../ui/color/hb_color.dart';
-import '../ui/size/hb_round.dart';
 
-class UserRecordScreen extends StatefulWidget {
+class UserRecordScreen extends StatelessWidget {
   static String get routeName => '/user_record';
 
   const UserRecordScreen({super.key});
 
   @override
-  State<UserRecordScreen> createState() => _UserRecordScreenState();
-}
-
-class _UserRecordScreenState extends State<UserRecordScreen> {
-  @override
   Widget build(BuildContext context) {
+
     return DefaultTabController(
       initialIndex: 0,
       length: 2,
       child: Scaffold(
-        appBar: _appBar(),
+        appBar: _appBar(context),
         body: Column(
           children: [
             _tabBar(),
-            Expanded(
+            const Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(top: 20.0, left: 15.0, right: 15.0),
+                padding: EdgeInsets.only(top: 20.0, left: 20.0, right: 20.0),
                 child: TabBarView(
                   children: [
-                    _recordListView(),
-                    _recordListView(),
+                    UserEditorRecordScreen(),
+                    UserReportRecordScreen(),
                   ],
                 ),
               ),
@@ -41,7 +38,7 @@ class _UserRecordScreenState extends State<UserRecordScreen> {
     );
   }
 
-  AppBar _appBar() {
+  AppBar _appBar(BuildContext context) {
     return AppBar(
       title: const Text(
         '내 기록',
@@ -83,50 +80,6 @@ class _UserRecordScreenState extends State<UserRecordScreen> {
         fontWeight: FontWeight.w300,
       ),
       dividerColor: HbColor.midGrey,
-    );
-  }
-
-  Widget _recordListView() {
-    return RefreshIndicator(
-      color: HbColor.primaryColor,
-      strokeWidth: 3.0,
-      onRefresh: () async {
-        /// Todo: data fetch
-        await Future.delayed(const Duration(milliseconds: 500));
-      },
-      child: ListView.separated(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.zero,
-        itemBuilder: (BuildContext context, int index) {
-          return _recordCard();
-        },
-        separatorBuilder: (BuildContext context, int index) {
-          return const SizedBox(height: 10.0);
-        },
-        itemCount: 5,
-      ),
-    );
-  }
-
-  Widget _recordCard() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5.0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: HbColor.midGrey,
-          borderRadius: HbRound.borderRadiusXl,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 5.0,
-              spreadRadius: 0.0,
-              offset: const Offset(2, 5),
-            ),
-          ],
-        ),
-        width: double.infinity,
-        height: 180.0,
-      ),
     );
   }
 }

@@ -21,7 +21,10 @@ mixin _$EditorResultState {
   String get originImgPath => throw _privateConstructorUsedError;
   bool get freeGeneration => throw _privateConstructorUsedError;
   bool get hasResult => throw _privateConstructorUsedError;
-  double get imgRatio => throw _privateConstructorUsedError;
+  Size get imgSize => throw _privateConstructorUsedError;
+  List<GlobalKey<State<StatefulWidget>>> get globalKeys =>
+      throw _privateConstructorUsedError;
+  int get selectedImageIndex => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $EditorResultStateCopyWith<EditorResultState> get copyWith =>
@@ -39,7 +42,9 @@ abstract class $EditorResultStateCopyWith<$Res> {
       String originImgPath,
       bool freeGeneration,
       bool hasResult,
-      double imgRatio});
+      Size imgSize,
+      List<GlobalKey<State<StatefulWidget>>> globalKeys,
+      int selectedImageIndex});
 }
 
 /// @nodoc
@@ -59,7 +64,9 @@ class _$EditorResultStateCopyWithImpl<$Res, $Val extends EditorResultState>
     Object? originImgPath = null,
     Object? freeGeneration = null,
     Object? hasResult = null,
-    Object? imgRatio = null,
+    Object? imgSize = null,
+    Object? globalKeys = null,
+    Object? selectedImageIndex = null,
   }) {
     return _then(_value.copyWith(
       resultImages: freezed == resultImages
@@ -78,10 +85,18 @@ class _$EditorResultStateCopyWithImpl<$Res, $Val extends EditorResultState>
           ? _value.hasResult
           : hasResult // ignore: cast_nullable_to_non_nullable
               as bool,
-      imgRatio: null == imgRatio
-          ? _value.imgRatio
-          : imgRatio // ignore: cast_nullable_to_non_nullable
-              as double,
+      imgSize: null == imgSize
+          ? _value.imgSize
+          : imgSize // ignore: cast_nullable_to_non_nullable
+              as Size,
+      globalKeys: null == globalKeys
+          ? _value.globalKeys
+          : globalKeys // ignore: cast_nullable_to_non_nullable
+              as List<GlobalKey<State<StatefulWidget>>>,
+      selectedImageIndex: null == selectedImageIndex
+          ? _value.selectedImageIndex
+          : selectedImageIndex // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -99,7 +114,9 @@ abstract class _$$EditorResultStateImplCopyWith<$Res>
       String originImgPath,
       bool freeGeneration,
       bool hasResult,
-      double imgRatio});
+      Size imgSize,
+      List<GlobalKey<State<StatefulWidget>>> globalKeys,
+      int selectedImageIndex});
 }
 
 /// @nodoc
@@ -117,7 +134,9 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
     Object? originImgPath = null,
     Object? freeGeneration = null,
     Object? hasResult = null,
-    Object? imgRatio = null,
+    Object? imgSize = null,
+    Object? globalKeys = null,
+    Object? selectedImageIndex = null,
   }) {
     return _then(_$EditorResultStateImpl(
       resultImages: freezed == resultImages
@@ -136,10 +155,18 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
           ? _value.hasResult
           : hasResult // ignore: cast_nullable_to_non_nullable
               as bool,
-      imgRatio: null == imgRatio
-          ? _value.imgRatio
-          : imgRatio // ignore: cast_nullable_to_non_nullable
-              as double,
+      imgSize: null == imgSize
+          ? _value.imgSize
+          : imgSize // ignore: cast_nullable_to_non_nullable
+              as Size,
+      globalKeys: null == globalKeys
+          ? _value._globalKeys
+          : globalKeys // ignore: cast_nullable_to_non_nullable
+              as List<GlobalKey<State<StatefulWidget>>>,
+      selectedImageIndex: null == selectedImageIndex
+          ? _value.selectedImageIndex
+          : selectedImageIndex // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -152,8 +179,11 @@ class _$EditorResultStateImpl implements _EditorResultState {
       required this.originImgPath,
       required this.freeGeneration,
       required this.hasResult,
-      required this.imgRatio})
-      : _resultImages = resultImages;
+      required this.imgSize,
+      required final List<GlobalKey<State<StatefulWidget>>> globalKeys,
+      required this.selectedImageIndex})
+      : _resultImages = resultImages,
+        _globalKeys = globalKeys;
 
   final List<EditorRequestResultModel>? _resultImages;
   @override
@@ -172,11 +202,21 @@ class _$EditorResultStateImpl implements _EditorResultState {
   @override
   final bool hasResult;
   @override
-  final double imgRatio;
+  final Size imgSize;
+  final List<GlobalKey<State<StatefulWidget>>> _globalKeys;
+  @override
+  List<GlobalKey<State<StatefulWidget>>> get globalKeys {
+    if (_globalKeys is EqualUnmodifiableListView) return _globalKeys;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_globalKeys);
+  }
+
+  @override
+  final int selectedImageIndex;
 
   @override
   String toString() {
-    return 'EditorResultState(resultImages: $resultImages, originImgPath: $originImgPath, freeGeneration: $freeGeneration, hasResult: $hasResult, imgRatio: $imgRatio)';
+    return 'EditorResultState(resultImages: $resultImages, originImgPath: $originImgPath, freeGeneration: $freeGeneration, hasResult: $hasResult, imgSize: $imgSize, globalKeys: $globalKeys, selectedImageIndex: $selectedImageIndex)';
   }
 
   @override
@@ -192,8 +232,11 @@ class _$EditorResultStateImpl implements _EditorResultState {
                 other.freeGeneration == freeGeneration) &&
             (identical(other.hasResult, hasResult) ||
                 other.hasResult == hasResult) &&
-            (identical(other.imgRatio, imgRatio) ||
-                other.imgRatio == imgRatio));
+            (identical(other.imgSize, imgSize) || other.imgSize == imgSize) &&
+            const DeepCollectionEquality()
+                .equals(other._globalKeys, _globalKeys) &&
+            (identical(other.selectedImageIndex, selectedImageIndex) ||
+                other.selectedImageIndex == selectedImageIndex));
   }
 
   @override
@@ -203,7 +246,9 @@ class _$EditorResultStateImpl implements _EditorResultState {
       originImgPath,
       freeGeneration,
       hasResult,
-      imgRatio);
+      imgSize,
+      const DeepCollectionEquality().hash(_globalKeys),
+      selectedImageIndex);
 
   @JsonKey(ignore: true)
   @override
@@ -219,7 +264,9 @@ abstract class _EditorResultState implements EditorResultState {
       required final String originImgPath,
       required final bool freeGeneration,
       required final bool hasResult,
-      required final double imgRatio}) = _$EditorResultStateImpl;
+      required final Size imgSize,
+      required final List<GlobalKey<State<StatefulWidget>>> globalKeys,
+      required final int selectedImageIndex}) = _$EditorResultStateImpl;
 
   @override
   List<EditorRequestResultModel>? get resultImages;
@@ -230,7 +277,11 @@ abstract class _EditorResultState implements EditorResultState {
   @override
   bool get hasResult;
   @override
-  double get imgRatio;
+  Size get imgSize;
+  @override
+  List<GlobalKey<State<StatefulWidget>>> get globalKeys;
+  @override
+  int get selectedImageIndex;
   @override
   @JsonKey(ignore: true)
   _$$EditorResultStateImplCopyWith<_$EditorResultStateImpl> get copyWith =>
