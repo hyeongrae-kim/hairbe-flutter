@@ -7,6 +7,6 @@ part 'user_editor_record_state.freezed.dart';
 class UserEditorRecordState with _$UserEditorRecordState {
   factory UserEditorRecordState({
     required List<EditorRequestModel> editorRequests,
-    required List<bool> editorImgCardLoadings,
+    required String? snackBarMessage,
   }) = _UserEditorRecordState;
 }

@@ -8,6 +8,9 @@ class EditorRequestModel{
   final bool complete;
   final bool freeGeneration;
   final String imageName;
+  final int imageWidth;
+  final int imageHeight;
+  final String originalImageUrl;
   final String startTime;
   final List<EditorRequestResultModel> editorRequestResultList;
 
@@ -15,6 +18,9 @@ class EditorRequestModel{
     required this.complete,
     required this.freeGeneration,
     required this.imageName,
+    required this.imageWidth,
+    required this.imageHeight,
+    required this.originalImageUrl,
     required this.startTime,
     required this.editorRequestResultList,
 });

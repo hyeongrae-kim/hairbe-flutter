@@ -19,6 +19,7 @@ mixin _$EditorState {
   bool get freeGeneration => throw _privateConstructorUsedError;
   Gender get gender => throw _privateConstructorUsedError;
   String get originImageName => throw _privateConstructorUsedError;
+  Size get imageSize => throw _privateConstructorUsedError;
   List<String> get selectedThumbnailName => throw _privateConstructorUsedError;
   List<String> get selectedThumbnailUrl => throw _privateConstructorUsedError;
 
@@ -37,6 +38,7 @@ abstract class $EditorStateCopyWith<$Res> {
       {bool freeGeneration,
       Gender gender,
       String originImageName,
+      Size imageSize,
       List<String> selectedThumbnailName,
       List<String> selectedThumbnailUrl});
 }
@@ -57,6 +59,7 @@ class _$EditorStateCopyWithImpl<$Res, $Val extends EditorState>
     Object? freeGeneration = null,
     Object? gender = null,
     Object? originImageName = null,
+    Object? imageSize = null,
     Object? selectedThumbnailName = null,
     Object? selectedThumbnailUrl = null,
   }) {
@@ -73,6 +76,10 @@ class _$EditorStateCopyWithImpl<$Res, $Val extends EditorState>
           ? _value.originImageName
           : originImageName // ignore: cast_nullable_to_non_nullable
               as String,
+      imageSize: null == imageSize
+          ? _value.imageSize
+          : imageSize // ignore: cast_nullable_to_non_nullable
+              as Size,
       selectedThumbnailName: null == selectedThumbnailName
           ? _value.selectedThumbnailName
           : selectedThumbnailName // ignore: cast_nullable_to_non_nullable
@@ -97,6 +104,7 @@ abstract class _$$EditorStateImplCopyWith<$Res>
       {bool freeGeneration,
       Gender gender,
       String originImageName,
+      Size imageSize,
       List<String> selectedThumbnailName,
       List<String> selectedThumbnailUrl});
 }
@@ -115,6 +123,7 @@ class __$$EditorStateImplCopyWithImpl<$Res>
     Object? freeGeneration = null,
     Object? gender = null,
     Object? originImageName = null,
+    Object? imageSize = null,
     Object? selectedThumbnailName = null,
     Object? selectedThumbnailUrl = null,
   }) {
@@ -131,6 +140,10 @@ class __$$EditorStateImplCopyWithImpl<$Res>
           ? _value.originImageName
           : originImageName // ignore: cast_nullable_to_non_nullable
               as String,
+      imageSize: null == imageSize
+          ? _value.imageSize
+          : imageSize // ignore: cast_nullable_to_non_nullable
+              as Size,
       selectedThumbnailName: null == selectedThumbnailName
           ? _value._selectedThumbnailName
           : selectedThumbnailName // ignore: cast_nullable_to_non_nullable
@@ -150,6 +163,7 @@ class _$EditorStateImpl implements _EditorState {
       {required this.freeGeneration,
       required this.gender,
       required this.originImageName,
+      required this.imageSize,
       required final List<String> selectedThumbnailName,
       required final List<String> selectedThumbnailUrl})
       : _selectedThumbnailName = selectedThumbnailName,
@@ -161,6 +175,8 @@ class _$EditorStateImpl implements _EditorState {
   final Gender gender;
   @override
   final String originImageName;
+  @override
+  final Size imageSize;
   final List<String> _selectedThumbnailName;
   @override
   List<String> get selectedThumbnailName {
@@ -181,7 +197,7 @@ class _$EditorStateImpl implements _EditorState {
 
   @override
   String toString() {
-    return 'EditorState(freeGeneration: $freeGeneration, gender: $gender, originImageName: $originImageName, selectedThumbnailName: $selectedThumbnailName, selectedThumbnailUrl: $selectedThumbnailUrl)';
+    return 'EditorState(freeGeneration: $freeGeneration, gender: $gender, originImageName: $originImageName, imageSize: $imageSize, selectedThumbnailName: $selectedThumbnailName, selectedThumbnailUrl: $selectedThumbnailUrl)';
   }
 
   @override
@@ -194,6 +210,8 @@ class _$EditorStateImpl implements _EditorState {
             (identical(other.gender, gender) || other.gender == gender) &&
             (identical(other.originImageName, originImageName) ||
                 other.originImageName == originImageName) &&
+            (identical(other.imageSize, imageSize) ||
+                other.imageSize == imageSize) &&
             const DeepCollectionEquality()
                 .equals(other._selectedThumbnailName, _selectedThumbnailName) &&
             const DeepCollectionEquality()
@@ -206,6 +224,7 @@ class _$EditorStateImpl implements _EditorState {
       freeGeneration,
       gender,
       originImageName,
+      imageSize,
       const DeepCollectionEquality().hash(_selectedThumbnailName),
       const DeepCollectionEquality().hash(_selectedThumbnailUrl));
 
@@ -221,6 +240,7 @@ abstract class _EditorState implements EditorState {
       {required final bool freeGeneration,
       required final Gender gender,
       required final String originImageName,
+      required final Size imageSize,
       required final List<String> selectedThumbnailName,
       required final List<String> selectedThumbnailUrl}) = _$EditorStateImpl;
 
@@ -230,6 +250,8 @@ abstract class _EditorState implements EditorState {
   Gender get gender;
   @override
   String get originImageName;
+  @override
+  Size get imageSize;
   @override
   List<String> get selectedThumbnailName;
   @override

@@ -195,83 +195,71 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
 
   Widget _goodsCard() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5.0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFFEC7B4),
-          borderRadius: HbRound.borderRadiusXl,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: 5.0,
-              spreadRadius: 0.0,
-              offset: const Offset(2, 5),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: CustomPaint(
-                  painter: HalfBackgroundPainter(
-                    text: 'AI 헤어 스타일링 10set',
-                    context: context,
-                    textStyle: const TextStyle(
-                      fontSize: 24.0,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF595959),
-                    ),
-                  ),
-                  child: const Text(
-                    'AI 헤어 스타일링 10set',
-                    style: TextStyle(
-                      fontSize: 24.0,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF595959),
-                    ),
-                  ),
+        padding: const EdgeInsets.symmetric(horizontal: 5.0),
+        child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEC7B4),
+              borderRadius: HbRound.borderRadiusXl,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.3),
+                  blurRadius: 5.0,
+                  spreadRadius: 0.0,
+                  offset: const Offset(2, 5),
                 ),
-              ),
-              const SizedBox(height: 40.0),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '1500',
-                    style: TextStyle(
-                      fontSize: 24.0,
-                      fontWeight: FontWeight.w500,
+              ],
+            ),
+            child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: CustomPaint(
+                      painter: HalfBackgroundPainter(
+                        text: 'AI 헤어 스타일링 10set',
+                        context: context,
+                        textStyle: const TextStyle(
+                          fontSize: 24.0,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF595959),
+                        ),
+                      ),
+                      child: const Text(
+                        'AI 헤어 스타일링 10set',
+                        style: TextStyle(
+                          fontSize: 24.0,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF595959),
+                        ),
+                      ),
                     ),
                   ),
-                  SizedBox(width: 5.0),
-                  Text(
-                    'won',
-                    style: TextStyle(
-                      fontSize: 15.0,
-                      fontWeight: FontWeight.w700,
+                  const SizedBox(height: 40.0),
+                  const Row(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text(
+                      '1500',
+                      style: TextStyle(
+                        fontSize: 24.0,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+                    SizedBox(width: 5.0),
+                    Text('won',
+                        style: TextStyle(
+                          fontSize: 15.0,
+                          fontWeight: FontWeight.w700,
+                        ))
+                  ])
+                ]))));
   }
 
   Widget _paymentButton() {
     return HbResponsiveButton(
       onTap: () async {
-        try{
-          /// Todo: async & await
+        try {
           await ref.read(editorStateProvider.notifier).requestGenerateImage();
-          if(mounted) context.push(EditorResultScreen.routeName);
-        } catch(e) {
+          // if (mounted) context.push(EditorResultScreen.routeName);
+        } catch (e) {
           /// Todo: error 처리
         }
       },

@@ -8,6 +8,7 @@ import 'package:hairbe_front/datasource/datasource/editor_remote_datasource.dart
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_result_response_model.dart';
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
 
@@ -70,17 +71,31 @@ class EditorRepositoryImpl implements EditorRepository {
   }
 
   @override
-  Future<List<EditorRequestResultModel>?> getEditorRequestResultImages(String imageName) async {
+  Future<EditorRequestResultResponseModel> getEditorRequestResultImages(String imageName) async {
     final resp = await _editorRemoteDataSource.getEditorRequestResult(imgName: imageName);
-    if(resp.success==false){
+    if(resp.success==false || resp.data==null){
       throw Exception("server error");
     }
-    return resp.data;
+    return resp.data!;
   }
 
   @override
   Future<List<EditorRequestModel>> getEditorRequestList(String userName) async {
     final resp = await _editorRemoteDataSource.getEditorRequestList(userName: userName);
+    if(resp.success==false || resp.data==null){
+      throw Exception("server error");
+    }
+    return resp.data!;
+  }
+
+  @override
+  Future<Uint8List> downloadImageFromUrl(String url) async {
+    return await _editorImageRemoteDataSource.downloadImageFromRemoteStorage(url);
+  }
+
+  @override
+  Future<bool> deleteEditorRequest(String imageName) async {
+    final resp = await _editorRemoteDataSource.deleteEditorRequestResult(imageName: imageName);
     if(resp.success==false || resp.data==null){
       throw Exception("server error");
     }

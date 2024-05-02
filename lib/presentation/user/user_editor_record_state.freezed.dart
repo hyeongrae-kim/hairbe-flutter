@@ -18,7 +18,7 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$UserEditorRecordState {
   List<EditorRequestModel> get editorRequests =>
       throw _privateConstructorUsedError;
-  List<bool> get editorImgCardLoadings => throw _privateConstructorUsedError;
+  String? get snackBarMessage => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $UserEditorRecordStateCopyWith<UserEditorRecordState> get copyWith =>
@@ -31,9 +31,7 @@ abstract class $UserEditorRecordStateCopyWith<$Res> {
           $Res Function(UserEditorRecordState) then) =
       _$UserEditorRecordStateCopyWithImpl<$Res, UserEditorRecordState>;
   @useResult
-  $Res call(
-      {List<EditorRequestModel> editorRequests,
-      List<bool> editorImgCardLoadings});
+  $Res call({List<EditorRequestModel> editorRequests, String? snackBarMessage});
 }
 
 /// @nodoc
@@ -51,17 +49,17 @@ class _$UserEditorRecordStateCopyWithImpl<$Res,
   @override
   $Res call({
     Object? editorRequests = null,
-    Object? editorImgCardLoadings = null,
+    Object? snackBarMessage = freezed,
   }) {
     return _then(_value.copyWith(
       editorRequests: null == editorRequests
           ? _value.editorRequests
           : editorRequests // ignore: cast_nullable_to_non_nullable
               as List<EditorRequestModel>,
-      editorImgCardLoadings: null == editorImgCardLoadings
-          ? _value.editorImgCardLoadings
-          : editorImgCardLoadings // ignore: cast_nullable_to_non_nullable
-              as List<bool>,
+      snackBarMessage: freezed == snackBarMessage
+          ? _value.snackBarMessage
+          : snackBarMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -75,9 +73,7 @@ abstract class _$$UserEditorRecordStateImplCopyWith<$Res>
       __$$UserEditorRecordStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {List<EditorRequestModel> editorRequests,
-      List<bool> editorImgCardLoadings});
+  $Res call({List<EditorRequestModel> editorRequests, String? snackBarMessage});
 }
 
 /// @nodoc
@@ -93,17 +89,17 @@ class __$$UserEditorRecordStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? editorRequests = null,
-    Object? editorImgCardLoadings = null,
+    Object? snackBarMessage = freezed,
   }) {
     return _then(_$UserEditorRecordStateImpl(
       editorRequests: null == editorRequests
           ? _value._editorRequests
           : editorRequests // ignore: cast_nullable_to_non_nullable
               as List<EditorRequestModel>,
-      editorImgCardLoadings: null == editorImgCardLoadings
-          ? _value._editorImgCardLoadings
-          : editorImgCardLoadings // ignore: cast_nullable_to_non_nullable
-              as List<bool>,
+      snackBarMessage: freezed == snackBarMessage
+          ? _value.snackBarMessage
+          : snackBarMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -113,9 +109,8 @@ class __$$UserEditorRecordStateImplCopyWithImpl<$Res>
 class _$UserEditorRecordStateImpl implements _UserEditorRecordState {
   _$UserEditorRecordStateImpl(
       {required final List<EditorRequestModel> editorRequests,
-      required final List<bool> editorImgCardLoadings})
-      : _editorRequests = editorRequests,
-        _editorImgCardLoadings = editorImgCardLoadings;
+      required this.snackBarMessage})
+      : _editorRequests = editorRequests;
 
   final List<EditorRequestModel> _editorRequests;
   @override
@@ -125,18 +120,12 @@ class _$UserEditorRecordStateImpl implements _UserEditorRecordState {
     return EqualUnmodifiableListView(_editorRequests);
   }
 
-  final List<bool> _editorImgCardLoadings;
   @override
-  List<bool> get editorImgCardLoadings {
-    if (_editorImgCardLoadings is EqualUnmodifiableListView)
-      return _editorImgCardLoadings;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_editorImgCardLoadings);
-  }
+  final String? snackBarMessage;
 
   @override
   String toString() {
-    return 'UserEditorRecordState(editorRequests: $editorRequests, editorImgCardLoadings: $editorImgCardLoadings)';
+    return 'UserEditorRecordState(editorRequests: $editorRequests, snackBarMessage: $snackBarMessage)';
   }
 
   @override
@@ -146,15 +135,13 @@ class _$UserEditorRecordStateImpl implements _UserEditorRecordState {
             other is _$UserEditorRecordStateImpl &&
             const DeepCollectionEquality()
                 .equals(other._editorRequests, _editorRequests) &&
-            const DeepCollectionEquality()
-                .equals(other._editorImgCardLoadings, _editorImgCardLoadings));
+            (identical(other.snackBarMessage, snackBarMessage) ||
+                other.snackBarMessage == snackBarMessage));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      const DeepCollectionEquality().hash(_editorRequests),
-      const DeepCollectionEquality().hash(_editorImgCardLoadings));
+  int get hashCode => Object.hash(runtimeType,
+      const DeepCollectionEquality().hash(_editorRequests), snackBarMessage);
 
   @JsonKey(ignore: true)
   @override
@@ -166,14 +153,13 @@ class _$UserEditorRecordStateImpl implements _UserEditorRecordState {
 
 abstract class _UserEditorRecordState implements UserEditorRecordState {
   factory _UserEditorRecordState(
-          {required final List<EditorRequestModel> editorRequests,
-          required final List<bool> editorImgCardLoadings}) =
-      _$UserEditorRecordStateImpl;
+      {required final List<EditorRequestModel> editorRequests,
+      required final String? snackBarMessage}) = _$UserEditorRecordStateImpl;
 
   @override
   List<EditorRequestModel> get editorRequests;
   @override
-  List<bool> get editorImgCardLoadings;
+  String? get snackBarMessage;
   @override
   @JsonKey(ignore: true)
   _$$UserEditorRecordStateImplCopyWith<_$UserEditorRecordStateImpl>

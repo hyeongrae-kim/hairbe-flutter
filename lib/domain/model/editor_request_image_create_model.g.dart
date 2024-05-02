@@ -16,6 +16,8 @@ EditorRequestImageCreateModel _$EditorRequestImageCreateModelFromJson(
           .map((e) => e as String)
           .toList(),
       freeGeneration: json['freeGeneration'] as bool,
+      imageWidth: json['imageWidth'] as int,
+      imageHeight: json['imageHeight'] as int,
     );
 
 Map<String, dynamic> _$EditorRequestImageCreateModelToJson(
@@ -26,4 +28,6 @@ Map<String, dynamic> _$EditorRequestImageCreateModelToJson(
       'token': instance.token,
       'thumbnailNameList': instance.thumbnailNameList,
       'freeGeneration': instance.freeGeneration,
+      'imageWidth': instance.imageWidth,
+      'imageHeight': instance.imageHeight,
     };

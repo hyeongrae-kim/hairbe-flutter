@@ -18,6 +18,7 @@ class HbTextOnlyDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: HbRound.borderRadiusL,
       ),

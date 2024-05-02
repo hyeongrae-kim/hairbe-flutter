@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'gender.dart';
 
@@ -9,6 +11,7 @@ class EditorState with _$EditorState {
     required bool freeGeneration,
     required Gender gender,
     required String originImageName,
+    required Size imageSize,
     required List<String> selectedThumbnailName,
     required List<String> selectedThumbnailUrl,
   }) = _EditorState;

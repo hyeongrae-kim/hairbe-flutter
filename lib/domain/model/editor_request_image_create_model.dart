@@ -10,6 +10,8 @@ class EditorRequestImageCreateModel {
   final String token;
   final List<String> thumbnailNameList;
   final bool freeGeneration;
+  final int imageWidth;
+  final int imageHeight;
 
   EditorRequestImageCreateModel({
     required this.imgName,
@@ -17,6 +19,8 @@ class EditorRequestImageCreateModel {
     required this.token,
     required this.thumbnailNameList,
     required this.freeGeneration,
+    required this.imageWidth,
+    required this.imageHeight,
   });
 
   factory EditorRequestImageCreateModel.fromJson(Map<String, dynamic> json)
@@ -31,6 +35,8 @@ class EditorRequestImageCreateModel {
       token: token,
       thumbnailNameList: editorState.selectedThumbnailName,
       freeGeneration: editorState.freeGeneration,
+      imageWidth: editorState.imageSize.width.toInt(),
+      imageHeight: editorState.imageSize.height.toInt(),
     );
   }
 }

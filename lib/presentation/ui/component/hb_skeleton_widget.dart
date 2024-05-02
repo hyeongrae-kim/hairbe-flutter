@@ -35,11 +35,14 @@ class HbSkeletonWidget extends StatelessWidget {
     } else {
       return Container(
         color: HbColor.skeletonGrey,
-        child: Center(
-          child: Image.asset(
-            'asset/img/skeleton_logo.webp',
-            width: width / 4,
-            fit: BoxFit.fitWidth,
+        child: Padding(
+          padding: width!=double.infinity ? EdgeInsets.zero : const EdgeInsets.all(20.0),
+          child: Center(
+            child: Image.asset(
+              'asset/img/skeleton_logo.webp',
+              width: width / 4,
+              fit: BoxFit.fitWidth,
+            ),
           ),
         ),
       );

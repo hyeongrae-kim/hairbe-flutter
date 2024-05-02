@@ -25,6 +25,7 @@ class _UserImageRecordScreenState extends ConsumerState<UserEditorRecordScreen> 
   @override
   Widget build(BuildContext context) {
     final imageRecordState = ref.watch(userEditorRecordProvider);
+
     return switch (imageRecordState) {
       AsyncData(:final value) => _imageRecordView(value),
       AsyncError() => _errorView(),
@@ -47,7 +48,6 @@ class _UserImageRecordScreenState extends ConsumerState<UserEditorRecordScreen> 
         ref.read(userEditorRecordProvider.notifier).reloadData();
       },
       child: ListView.separated(
-        physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.zero,
         itemBuilder: (BuildContext context, int index) {
           bool complete = editorRequests[index].complete;
@@ -58,7 +58,7 @@ class _UserImageRecordScreenState extends ConsumerState<UserEditorRecordScreen> 
               cardSize: screenW - 40,
             );
           } else {
-            return EditorRecordLoadingCard(editorRequestModel: editorRequests[index]);
+            return EditorRecordLoadingCard(editorRequestModel: editorRequests[index], index: index);
           }
         },
         separatorBuilder: (BuildContext context, int index) {

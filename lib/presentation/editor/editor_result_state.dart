@@ -7,12 +7,14 @@ part 'editor_result_state.freezed.dart';
 @freezed
 class EditorResultState with _$EditorResultState {
   factory EditorResultState({
-    required List<EditorRequestResultModel>? resultImages,
+    required List<EditorRequestResultModel> resultImages,
     required String originImgPath,
+    required String originImgUrl,
     required bool freeGeneration,
     required bool hasResult,
     required Size imgSize,
     required List<GlobalKey> globalKeys,
     required int selectedImageIndex,
+    required bool fromRecord,
   }) = _EditorResultState;
 }

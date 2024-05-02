@@ -26,7 +26,7 @@ class UserEditorRecordNotifier extends AsyncNotifier<UserEditorRecordState> {
     List<EditorRequestModel> editorRequests = await _fetchRemoteData();
     return UserEditorRecordState(
       editorRequests: editorRequests,
-      editorImgCardLoadings: List.generate(editorRequests.length, (index) => true),
+      snackBarMessage: null,
     );
   }
 
@@ -36,24 +36,34 @@ class UserEditorRecordNotifier extends AsyncNotifier<UserEditorRecordState> {
       List<EditorRequestModel> editorRequests = await _fetchRemoteData();
       return UserEditorRecordState(
         editorRequests: editorRequests,
-        editorImgCardLoadings: List.generate(editorRequests.length, (index) => true),
+        snackBarMessage: null,
       );
     });
   }
 
-  String getOriginalImagePath(String imageName) {
+  String getLocalOriginalImagePath(String imageName) {
     EditorRepository editorRepository = ref.read(editorRepositoryProvider);
     return editorRepository.getOriginalImagePath(imageName);
   }
 
-  // void setLoading(int index) {
-  //   state.whenData((value) {
-  //     List<bool> newLoadings = List<bool>.from(value.editorImgCardLoadings);
-  //     newLoadings[index] = false;
-  //     state = AsyncData(UserEditorRecordState(
-  //       editorRequests: value.editorRequests,
-  //       editorImgCardLoadings: newLoadings,
-  //     ));
-  //   });
-  // }
+  Future<void> deleteRequestResult(String imageName) async {
+    List<EditorRequestModel> previousResults = state.requireValue.editorRequests;
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+      final resp = await editorRepository.deleteEditorRequest(imageName);
+      if (resp) {
+        List<EditorRequestModel> editorRequests = await _fetchRemoteData();
+        return UserEditorRecordState(
+          editorRequests: editorRequests,
+          snackBarMessage: '삭제되었습니다.',
+        );
+      } else {
+        return UserEditorRecordState(
+          editorRequests: previousResults,
+          snackBarMessage: '삭제에 실패하였습니다.',
+        );
+      }
+    });
+  }
 }

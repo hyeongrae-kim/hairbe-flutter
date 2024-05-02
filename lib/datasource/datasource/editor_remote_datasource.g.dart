@@ -144,14 +144,14 @@ class _EditorRemoteDataSource implements EditorRemoteDataSource {
   }
 
   @override
-  Future<Model<List<EditorRequestResultModel>>> getEditorRequestResult(
+  Future<Model<EditorRequestResultResponseModel>> getEditorRequestResult(
       {required imgName}) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'imgName': imgName};
     final _headers = <String, dynamic>{};
     final Map<String, dynamic>? _data = null;
     final _result = await _dio.fetch<Map<String, dynamic>>(
-        _setStreamType<Model<List<EditorRequestResultModel>>>(Options(
+        _setStreamType<Model<EditorRequestResultResponseModel>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -163,12 +163,36 @@ class _EditorRemoteDataSource implements EditorRemoteDataSource {
               data: _data,
             )
             .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
-    final value = Model<List<EditorRequestResultModel>>.fromJson(
+    final value = Model<EditorRequestResultResponseModel>.fromJson(
       _result.data!,
-      (json) => (json as List<dynamic>)
-          .map<EditorRequestResultModel>((i) =>
-              EditorRequestResultModel.fromJson(i as Map<String, dynamic>))
-          .toList(),
+      (json) => EditorRequestResultResponseModel.fromJson(
+          json as Map<String, dynamic>),
+    );
+    return value;
+  }
+
+  @override
+  Future<Model<bool>> deleteEditorRequestResult({required imageName}) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio
+        .fetch<Map<String, dynamic>>(_setStreamType<Model<bool>>(Options(
+      method: 'DELETE',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v3/HairEditTool/deleteRequest/${imageName}',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<bool>.fromJson(
+      _result.data!,
+      (json) => json as bool,
     );
     return value;
   }

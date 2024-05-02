@@ -7,6 +7,7 @@ import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
+import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
 import 'package:hairbe_front/presentation/user/user_record_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
@@ -70,7 +71,12 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 18.0),
         GestureDetector(
           // onTap: () => context.push('/report_history'),
-          onTap: () => context.push(UserRecordScreen.routeName),
+          onTap: () {
+            if(ref.read(userEditorRecordProvider).hasValue){
+              ref.read(userEditorRecordProvider.notifier).reloadData();
+            }
+            context.push(UserRecordScreen.routeName);
+          },
           child: menuButton(
             screenW,
             Intl.message('faceReportHistoryButton'),

@@ -1,41 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_screen.dart';
 import 'package:hairbe_front/presentation/user/user_report_record_screen.dart';
 
 import '../ui/color/hb_color.dart';
 
-class UserRecordScreen extends StatelessWidget {
+class UserRecordScreen extends ConsumerWidget {
   static String get routeName => '/user_record';
 
   const UserRecordScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final editorRecord = ref.watch(userEditorRecordProvider);
+
+    editorRecord.whenData((value) {
+      if(value.snackBarMessage!=null){
+        final snackBar = SnackBar(content: Text(value.snackBarMessage!), backgroundColor: Colors.black);
+        ScaffoldMessenger.of(context).showSnackBar(snackBar);
+      }
+    });
 
     return DefaultTabController(
-      initialIndex: 0,
-      length: 2,
-      child: Scaffold(
-        appBar: _appBar(context),
-        body: Column(
-          children: [
-            _tabBar(),
-            const Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(top: 20.0, left: 20.0, right: 20.0),
-                child: TabBarView(
-                  children: [
-                    UserEditorRecordScreen(),
-                    UserReportRecordScreen(),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+        initialIndex: 0,
+        length: 2,
+        child: Scaffold(
+            appBar: _appBar(context),
+            body: Column(children: [
+              _tabBar(),
+              const Expanded(
+                  child: Padding(
+                      padding: EdgeInsets.only(top: 20.0, left: 20.0, right: 20.0),
+                      child: TabBarView(children: [
+                        UserEditorRecordScreen(),
+                        UserReportRecordScreen(),
+                      ])))
+            ])));
   }
 
   AppBar _appBar(BuildContext context) {
@@ -48,11 +50,11 @@ class UserRecordScreen extends StatelessWidget {
           color: Colors.black,
         ),
       ),
-      leading: IconButton(
-        onPressed: () {
+      leading: GestureDetector(
+        onTap: () {
           context.pop();
         },
-        icon: const Icon(
+        child: const Icon(
           Icons.arrow_back_ios_new_rounded,
           size: 24.0,
           color: Colors.black,
@@ -69,10 +71,11 @@ class UserRecordScreen extends StatelessWidget {
       isScrollable: false,
       indicatorColor: Colors.black,
       indicatorSize: TabBarIndicatorSize.tab,
+      overlayColor: const MaterialStatePropertyAll(Colors.transparent),
       labelColor: Colors.black,
       labelStyle: const TextStyle(
         fontSize: 18.0,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
       ),
       unselectedLabelColor: Colors.black,
       unselectedLabelStyle: const TextStyle(

@@ -16,15 +16,17 @@ final _privateConstructorUsedError = UnsupportedError(
 
 /// @nodoc
 mixin _$EditorResultState {
-  List<EditorRequestResultModel>? get resultImages =>
+  List<EditorRequestResultModel> get resultImages =>
       throw _privateConstructorUsedError;
   String get originImgPath => throw _privateConstructorUsedError;
+  String get originImgUrl => throw _privateConstructorUsedError;
   bool get freeGeneration => throw _privateConstructorUsedError;
   bool get hasResult => throw _privateConstructorUsedError;
   Size get imgSize => throw _privateConstructorUsedError;
   List<GlobalKey<State<StatefulWidget>>> get globalKeys =>
       throw _privateConstructorUsedError;
   int get selectedImageIndex => throw _privateConstructorUsedError;
+  bool get fromRecord => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $EditorResultStateCopyWith<EditorResultState> get copyWith =>
@@ -38,13 +40,15 @@ abstract class $EditorResultStateCopyWith<$Res> {
       _$EditorResultStateCopyWithImpl<$Res, EditorResultState>;
   @useResult
   $Res call(
-      {List<EditorRequestResultModel>? resultImages,
+      {List<EditorRequestResultModel> resultImages,
       String originImgPath,
+      String originImgUrl,
       bool freeGeneration,
       bool hasResult,
       Size imgSize,
       List<GlobalKey<State<StatefulWidget>>> globalKeys,
-      int selectedImageIndex});
+      int selectedImageIndex,
+      bool fromRecord});
 }
 
 /// @nodoc
@@ -60,22 +64,28 @@ class _$EditorResultStateCopyWithImpl<$Res, $Val extends EditorResultState>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? resultImages = freezed,
+    Object? resultImages = null,
     Object? originImgPath = null,
+    Object? originImgUrl = null,
     Object? freeGeneration = null,
     Object? hasResult = null,
     Object? imgSize = null,
     Object? globalKeys = null,
     Object? selectedImageIndex = null,
+    Object? fromRecord = null,
   }) {
     return _then(_value.copyWith(
-      resultImages: freezed == resultImages
+      resultImages: null == resultImages
           ? _value.resultImages
           : resultImages // ignore: cast_nullable_to_non_nullable
-              as List<EditorRequestResultModel>?,
+              as List<EditorRequestResultModel>,
       originImgPath: null == originImgPath
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
+              as String,
+      originImgUrl: null == originImgUrl
+          ? _value.originImgUrl
+          : originImgUrl // ignore: cast_nullable_to_non_nullable
               as String,
       freeGeneration: null == freeGeneration
           ? _value.freeGeneration
@@ -97,6 +107,10 @@ class _$EditorResultStateCopyWithImpl<$Res, $Val extends EditorResultState>
           ? _value.selectedImageIndex
           : selectedImageIndex // ignore: cast_nullable_to_non_nullable
               as int,
+      fromRecord: null == fromRecord
+          ? _value.fromRecord
+          : fromRecord // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -110,13 +124,15 @@ abstract class _$$EditorResultStateImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {List<EditorRequestResultModel>? resultImages,
+      {List<EditorRequestResultModel> resultImages,
       String originImgPath,
+      String originImgUrl,
       bool freeGeneration,
       bool hasResult,
       Size imgSize,
       List<GlobalKey<State<StatefulWidget>>> globalKeys,
-      int selectedImageIndex});
+      int selectedImageIndex,
+      bool fromRecord});
 }
 
 /// @nodoc
@@ -130,22 +146,28 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? resultImages = freezed,
+    Object? resultImages = null,
     Object? originImgPath = null,
+    Object? originImgUrl = null,
     Object? freeGeneration = null,
     Object? hasResult = null,
     Object? imgSize = null,
     Object? globalKeys = null,
     Object? selectedImageIndex = null,
+    Object? fromRecord = null,
   }) {
     return _then(_$EditorResultStateImpl(
-      resultImages: freezed == resultImages
+      resultImages: null == resultImages
           ? _value._resultImages
           : resultImages // ignore: cast_nullable_to_non_nullable
-              as List<EditorRequestResultModel>?,
+              as List<EditorRequestResultModel>,
       originImgPath: null == originImgPath
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
+              as String,
+      originImgUrl: null == originImgUrl
+          ? _value.originImgUrl
+          : originImgUrl // ignore: cast_nullable_to_non_nullable
               as String,
       freeGeneration: null == freeGeneration
           ? _value.freeGeneration
@@ -167,6 +189,10 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
           ? _value.selectedImageIndex
           : selectedImageIndex // ignore: cast_nullable_to_non_nullable
               as int,
+      fromRecord: null == fromRecord
+          ? _value.fromRecord
+          : fromRecord // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -175,28 +201,30 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
 
 class _$EditorResultStateImpl implements _EditorResultState {
   _$EditorResultStateImpl(
-      {required final List<EditorRequestResultModel>? resultImages,
+      {required final List<EditorRequestResultModel> resultImages,
       required this.originImgPath,
+      required this.originImgUrl,
       required this.freeGeneration,
       required this.hasResult,
       required this.imgSize,
       required final List<GlobalKey<State<StatefulWidget>>> globalKeys,
-      required this.selectedImageIndex})
+      required this.selectedImageIndex,
+      required this.fromRecord})
       : _resultImages = resultImages,
         _globalKeys = globalKeys;
 
-  final List<EditorRequestResultModel>? _resultImages;
+  final List<EditorRequestResultModel> _resultImages;
   @override
-  List<EditorRequestResultModel>? get resultImages {
-    final value = _resultImages;
-    if (value == null) return null;
+  List<EditorRequestResultModel> get resultImages {
     if (_resultImages is EqualUnmodifiableListView) return _resultImages;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
+    return EqualUnmodifiableListView(_resultImages);
   }
 
   @override
   final String originImgPath;
+  @override
+  final String originImgUrl;
   @override
   final bool freeGeneration;
   @override
@@ -213,10 +241,12 @@ class _$EditorResultStateImpl implements _EditorResultState {
 
   @override
   final int selectedImageIndex;
+  @override
+  final bool fromRecord;
 
   @override
   String toString() {
-    return 'EditorResultState(resultImages: $resultImages, originImgPath: $originImgPath, freeGeneration: $freeGeneration, hasResult: $hasResult, imgSize: $imgSize, globalKeys: $globalKeys, selectedImageIndex: $selectedImageIndex)';
+    return 'EditorResultState(resultImages: $resultImages, originImgPath: $originImgPath, originImgUrl: $originImgUrl, freeGeneration: $freeGeneration, hasResult: $hasResult, imgSize: $imgSize, globalKeys: $globalKeys, selectedImageIndex: $selectedImageIndex, fromRecord: $fromRecord)';
   }
 
   @override
@@ -228,6 +258,8 @@ class _$EditorResultStateImpl implements _EditorResultState {
                 .equals(other._resultImages, _resultImages) &&
             (identical(other.originImgPath, originImgPath) ||
                 other.originImgPath == originImgPath) &&
+            (identical(other.originImgUrl, originImgUrl) ||
+                other.originImgUrl == originImgUrl) &&
             (identical(other.freeGeneration, freeGeneration) ||
                 other.freeGeneration == freeGeneration) &&
             (identical(other.hasResult, hasResult) ||
@@ -236,7 +268,9 @@ class _$EditorResultStateImpl implements _EditorResultState {
             const DeepCollectionEquality()
                 .equals(other._globalKeys, _globalKeys) &&
             (identical(other.selectedImageIndex, selectedImageIndex) ||
-                other.selectedImageIndex == selectedImageIndex));
+                other.selectedImageIndex == selectedImageIndex) &&
+            (identical(other.fromRecord, fromRecord) ||
+                other.fromRecord == fromRecord));
   }
 
   @override
@@ -244,11 +278,13 @@ class _$EditorResultStateImpl implements _EditorResultState {
       runtimeType,
       const DeepCollectionEquality().hash(_resultImages),
       originImgPath,
+      originImgUrl,
       freeGeneration,
       hasResult,
       imgSize,
       const DeepCollectionEquality().hash(_globalKeys),
-      selectedImageIndex);
+      selectedImageIndex,
+      fromRecord);
 
   @JsonKey(ignore: true)
   @override
@@ -260,18 +296,22 @@ class _$EditorResultStateImpl implements _EditorResultState {
 
 abstract class _EditorResultState implements EditorResultState {
   factory _EditorResultState(
-      {required final List<EditorRequestResultModel>? resultImages,
+      {required final List<EditorRequestResultModel> resultImages,
       required final String originImgPath,
+      required final String originImgUrl,
       required final bool freeGeneration,
       required final bool hasResult,
       required final Size imgSize,
       required final List<GlobalKey<State<StatefulWidget>>> globalKeys,
-      required final int selectedImageIndex}) = _$EditorResultStateImpl;
+      required final int selectedImageIndex,
+      required final bool fromRecord}) = _$EditorResultStateImpl;
 
   @override
-  List<EditorRequestResultModel>? get resultImages;
+  List<EditorRequestResultModel> get resultImages;
   @override
   String get originImgPath;
+  @override
+  String get originImgUrl;
   @override
   bool get freeGeneration;
   @override
@@ -282,6 +322,8 @@ abstract class _EditorResultState implements EditorResultState {
   List<GlobalKey<State<StatefulWidget>>> get globalKeys;
   @override
   int get selectedImageIndex;
+  @override
+  bool get fromRecord;
   @override
   @JsonKey(ignore: true)
   _$$EditorResultStateImplCopyWith<_$EditorResultStateImpl> get copyWith =>

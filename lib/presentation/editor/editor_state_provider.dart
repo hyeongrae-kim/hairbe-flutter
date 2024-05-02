@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
@@ -22,6 +23,7 @@ class EditorStateNotifier extends Notifier<EditorState> {
       freeGeneration: false,
       selectedThumbnailName: [],
       selectedThumbnailUrl: [],
+      imageSize: const Size(0, 0),
     );
   }
 
@@ -39,6 +41,10 @@ class EditorStateNotifier extends Notifier<EditorState> {
 
   void setFreeGeneration(bool free) {
     state = state.copyWith(freeGeneration: free);
+  }
+
+  void setImageSize(Size imageSize){
+    state = state.copyWith(imageSize: imageSize);
   }
 
   Future<void> setOriginImage(Uint8List originImgRawData) async {
@@ -79,9 +85,11 @@ class EditorStateNotifier extends Notifier<EditorState> {
     try {
       final String uploadImageUrl = await editorRepository.getOriginalImageUploadUrl(state.gender.genderEn, state.originImageName);
       await editorRepository.uploadImageToRemoteStorage(File(imgPath), uploadImageUrl);
+      /// Todo: Mq 사용할 때 순서 바뀐 주석된 버전 사용하기
       // await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
       // ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName);
-      ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName);
+
+      ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName, state.imageSize);
       editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
     } catch (e) {
       throw Exception("server error");

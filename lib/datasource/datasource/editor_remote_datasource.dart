@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_result_response_model.dart';
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 import 'package:hairbe_front/domain/model/editor_upload_url_model.dart';
 import 'package:retrofit/retrofit.dart';
@@ -46,7 +47,12 @@ abstract class EditorRemoteDataSource {
   });
 
   @GET('/api/v3/HairEditTool/getResultImages')
-  Future<Model<List<EditorRequestResultModel>>> getEditorRequestResult({
+  Future<Model<EditorRequestResultResponseModel>> getEditorRequestResult({
     @Query('imgName') required String imgName,
+  });
+
+  @DELETE('/api/v3/HairEditTool/deleteRequest/{imageName}')
+  Future<Model<bool>> deleteEditorRequestResult({
+    @Path() required String imageName,
   });
 }

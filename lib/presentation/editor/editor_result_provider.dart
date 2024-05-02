@@ -1,9 +1,13 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/datasource/repository/editor_repository_impl.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_photo_save_provider.dart';
+import 'package:image_gallery_saver/image_gallery_saver.dart';
 
 import 'editor_result_state.dart';
 
@@ -15,30 +19,54 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
     return EditorResultState(
       resultImages: [],
       originImgPath: '',
+      originImgUrl: '',
       freeGeneration: true,
       hasResult: false,
       imgSize: const Size(0, 0),
       globalKeys: [],
       selectedImageIndex: 0,
+      fromRecord: false,
+    );
+  }
+
+  void fetchDataWhenRequestImage(String imageName, Size imageSize) {
+    final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+    final String originImgPath = editorRepository.getOriginalImagePath(imageName);
+    state = state.copyWith(
+      resultImages: [],
+      originImgPath: originImgPath,
+      originImgUrl: '',
+      freeGeneration: false,
+      hasResult: false,
+      imgSize: imageSize,
+      globalKeys: [],
+      selectedImageIndex: 0,
+      fromRecord: false,
     );
   }
 
   Future<void> fetchDataWhenComplete(String imageName) async {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+    final resp = await editorRepository.getEditorRequestResultImages(imageName);
     final String originImgPath = editorRepository.getOriginalImagePath(imageName);
-    final Size imageSize = CameraAndPhotoUtils.getFileImageSize(originImgPath);
-    final List<EditorRequestResultModel>? resultImages = await editorRepository.getEditorRequestResultImages(imageName);
-    final List<GlobalKey> globalKeys = resultImages == null ? [] : List.generate(resultImages.length, (index) => GlobalKey());
+
+    final String originImgUrl = resp.originImageUrl;
+    final Size imageSize = Size(resp.imageWidth.toDouble(), resp.imageHeight.toDouble());
+    final bool freeGeneration = resp.freeGeneration;
+    final List<EditorRequestResultModel> resultImages = resp.editorRequestResultDtoList;
+
+    final List<GlobalKey> globalKeys = List.generate(resultImages.length, (index) => GlobalKey());
 
     state = state.copyWith(
       resultImages: resultImages,
-      originImgPath: originImgPath,
-      freeGeneration: false,
-      // Todo: free Generation값도 생성완료시 받기
+      originImgPath: File(originImgPath).existsSync() ? originImgPath  : '',
+      originImgUrl: originImgUrl,
+      freeGeneration: freeGeneration,
       hasResult: true,
       imgSize: imageSize,
       globalKeys: globalKeys,
       selectedImageIndex: 0,
+      fromRecord: false,
     );
   }
 
@@ -46,19 +74,23 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
     required List<EditorRequestResultModel> resultImages,
     required String imageName,
     required bool freeGeneration,
+    required Size imageSize,
+    required String originImgUrl,
   }) {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
     final String originImgPath = editorRepository.getOriginalImagePath(imageName);
-    final Size imageSize = CameraAndPhotoUtils.getFileImageSize(originImgPath);
     final List<GlobalKey> globalKeys = List.generate(resultImages.length, (index) => GlobalKey());
+
     state = state.copyWith(
       resultImages: resultImages,
-      originImgPath: originImgPath,
+      originImgPath: File(originImgPath).existsSync() ? originImgPath  : '' ,
+      originImgUrl: originImgUrl,
       freeGeneration: freeGeneration,
       hasResult: true,
       imgSize: imageSize,
       globalKeys: globalKeys,
       selectedImageIndex: 0,
+      fromRecord: true,
     );
   }
 
@@ -66,18 +98,44 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
     state = state.copyWith(selectedImageIndex: index);
   }
 
-  void fetchDataWhenRequestImage(String imageName) {
-    final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-    final String originImgPath = editorRepository.getOriginalImagePath(imageName);
-    final Size imageSize = CameraAndPhotoUtils.getFileImageSize(originImgPath);
-    state = state.copyWith(
-      resultImages: [],
-      originImgPath: originImgPath,
-      freeGeneration: false,
-      hasResult: false,
-      imgSize: imageSize,
-      globalKeys: [],
-      selectedImageIndex: 0,
-    );
+  Future<bool> saveSingleImage() async {
+    try{
+      final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+      String imageUrl = state.resultImages[state.selectedImageIndex].imgUrl;
+      Uint8List rawData = await editorRepository.downloadImageFromUrl(imageUrl);
+      final result = await ImageGallerySaver.saveImage(rawData, quality: 100);
+      if(!result['isSuccess']){
+        return false;
+      }
+      return true;
+    } catch(e){
+      return false;
+    }
   }
+
+  Future<void> saveAllImage() async {
+    int maxCount = 0;
+    int currentCount = 0;
+    try{
+      final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+      final List<String> urls = state.resultImages.map((e) => e.imgUrl).toList();
+      maxCount = urls.length;
+
+      for (final url in urls) {
+        Uint8List rawData = await editorRepository.downloadImageFromUrl(url);
+        final result = await ImageGallerySaver.saveImage(rawData, quality: 100);
+        if(!result['isSuccess']){
+          ref.read(editorPhotoSaveStateProvider.notifier).updateState(null, '에러가 발생했습니다. ($currentCount / $maxCount)', true);
+          return;
+        } else{
+          currentCount += 1;
+          ref.read(editorPhotoSaveStateProvider.notifier).updateState(currentCount/maxCount, '$currentCount / $maxCount', false);
+        }
+      }
+    } catch(e){
+      ref.read(editorPhotoSaveStateProvider.notifier).updateState(null, '에러가 발생했습니다. ($currentCount / $maxCount)', true);
+    }
+    ref.read(editorPhotoSaveStateProvider.notifier).updateState(1, '성공!', true);
+  }
+
 }
