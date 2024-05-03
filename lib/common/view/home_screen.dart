@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/core/notification/outbound_route_service.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
 import 'package:hairbe_front/presentation/user/user_record_screen.dart';

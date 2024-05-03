@@ -5,7 +5,7 @@ import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/model/splash_state.dart';
 import 'package:hairbe_front/common/model/update_state_enum.dart';
 import 'package:hairbe_front/common/repository/app_info_repository_impl.dart';
-import 'package:hairbe_front/common/utills/initialize_util.dart';
+import 'package:hairbe_front/common/initialize/initialize_util.dart';
 
 final splashNotifierProvider = AsyncNotifierProvider<SplashNotifier, SplashState>(SplashNotifier.new);
 
