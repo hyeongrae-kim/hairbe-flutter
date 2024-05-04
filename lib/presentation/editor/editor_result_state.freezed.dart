@@ -18,6 +18,7 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$EditorResultState {
   List<EditorRequestResultModel> get resultImages =>
       throw _privateConstructorUsedError;
+  String get imageName => throw _privateConstructorUsedError;
   String get originImgPath => throw _privateConstructorUsedError;
   String get originImgUrl => throw _privateConstructorUsedError;
   bool get freeGeneration => throw _privateConstructorUsedError;
@@ -41,6 +42,7 @@ abstract class $EditorResultStateCopyWith<$Res> {
   @useResult
   $Res call(
       {List<EditorRequestResultModel> resultImages,
+      String imageName,
       String originImgPath,
       String originImgUrl,
       bool freeGeneration,
@@ -65,6 +67,7 @@ class _$EditorResultStateCopyWithImpl<$Res, $Val extends EditorResultState>
   @override
   $Res call({
     Object? resultImages = null,
+    Object? imageName = null,
     Object? originImgPath = null,
     Object? originImgUrl = null,
     Object? freeGeneration = null,
@@ -79,6 +82,10 @@ class _$EditorResultStateCopyWithImpl<$Res, $Val extends EditorResultState>
           ? _value.resultImages
           : resultImages // ignore: cast_nullable_to_non_nullable
               as List<EditorRequestResultModel>,
+      imageName: null == imageName
+          ? _value.imageName
+          : imageName // ignore: cast_nullable_to_non_nullable
+              as String,
       originImgPath: null == originImgPath
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
@@ -125,6 +132,7 @@ abstract class _$$EditorResultStateImplCopyWith<$Res>
   @useResult
   $Res call(
       {List<EditorRequestResultModel> resultImages,
+      String imageName,
       String originImgPath,
       String originImgUrl,
       bool freeGeneration,
@@ -147,6 +155,7 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? resultImages = null,
+    Object? imageName = null,
     Object? originImgPath = null,
     Object? originImgUrl = null,
     Object? freeGeneration = null,
@@ -161,6 +170,10 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
           ? _value._resultImages
           : resultImages // ignore: cast_nullable_to_non_nullable
               as List<EditorRequestResultModel>,
+      imageName: null == imageName
+          ? _value.imageName
+          : imageName // ignore: cast_nullable_to_non_nullable
+              as String,
       originImgPath: null == originImgPath
           ? _value.originImgPath
           : originImgPath // ignore: cast_nullable_to_non_nullable
@@ -202,6 +215,7 @@ class __$$EditorResultStateImplCopyWithImpl<$Res>
 class _$EditorResultStateImpl implements _EditorResultState {
   _$EditorResultStateImpl(
       {required final List<EditorRequestResultModel> resultImages,
+      required this.imageName,
       required this.originImgPath,
       required this.originImgUrl,
       required this.freeGeneration,
@@ -221,6 +235,8 @@ class _$EditorResultStateImpl implements _EditorResultState {
     return EqualUnmodifiableListView(_resultImages);
   }
 
+  @override
+  final String imageName;
   @override
   final String originImgPath;
   @override
@@ -246,7 +262,7 @@ class _$EditorResultStateImpl implements _EditorResultState {
 
   @override
   String toString() {
-    return 'EditorResultState(resultImages: $resultImages, originImgPath: $originImgPath, originImgUrl: $originImgUrl, freeGeneration: $freeGeneration, hasResult: $hasResult, imgSize: $imgSize, globalKeys: $globalKeys, selectedImageIndex: $selectedImageIndex, fromRecord: $fromRecord)';
+    return 'EditorResultState(resultImages: $resultImages, imageName: $imageName, originImgPath: $originImgPath, originImgUrl: $originImgUrl, freeGeneration: $freeGeneration, hasResult: $hasResult, imgSize: $imgSize, globalKeys: $globalKeys, selectedImageIndex: $selectedImageIndex, fromRecord: $fromRecord)';
   }
 
   @override
@@ -256,6 +272,8 @@ class _$EditorResultStateImpl implements _EditorResultState {
             other is _$EditorResultStateImpl &&
             const DeepCollectionEquality()
                 .equals(other._resultImages, _resultImages) &&
+            (identical(other.imageName, imageName) ||
+                other.imageName == imageName) &&
             (identical(other.originImgPath, originImgPath) ||
                 other.originImgPath == originImgPath) &&
             (identical(other.originImgUrl, originImgUrl) ||
@@ -277,6 +295,7 @@ class _$EditorResultStateImpl implements _EditorResultState {
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(_resultImages),
+      imageName,
       originImgPath,
       originImgUrl,
       freeGeneration,
@@ -297,6 +316,7 @@ class _$EditorResultStateImpl implements _EditorResultState {
 abstract class _EditorResultState implements EditorResultState {
   factory _EditorResultState(
       {required final List<EditorRequestResultModel> resultImages,
+      required final String imageName,
       required final String originImgPath,
       required final String originImgUrl,
       required final bool freeGeneration,
@@ -308,6 +328,8 @@ abstract class _EditorResultState implements EditorResultState {
 
   @override
   List<EditorRequestResultModel> get resultImages;
+  @override
+  String get imageName;
   @override
   String get originImgPath;
   @override

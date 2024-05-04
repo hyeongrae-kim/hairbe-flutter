@@ -40,21 +40,17 @@ class OutboundRouteService {
   void _onMessage(RemoteMessage message) async {
     String? type = message.data['type'];
     if (type != null && type == 'editor') {
-      String imageName = message.data['imgName'];
-      await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
+      String? imageName = message.data['imgName'];
 
-      final length = _goRoute.routerDelegate.currentConfiguration.matches.length;
-      String currentRoutePath = _goRoute.routerDelegate.currentConfiguration.matches[length - 1].matchedLocation;
+      final currentRoutePath = _goRoute.routerDelegate.currentConfiguration.matches.last.matchedLocation;
+      final currentImageName = _ref.read(editorResultProvider).imageName;
+
       if(currentRoutePath==EditorPaymentScreen.routeName){
-        // 결제 화면에서는 routing불가
         return;
-      } else if(currentRoutePath==EditorResultScreen.routeName){
-        // editor result screen에서 대기중 일때
-        // 다른 결과를 보고있을 때
-
+      } else if(currentRoutePath==EditorResultScreen.routeName && currentImageName != imageName){
+          await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName!);
       } else {
-        // 그 외의 페이지들
-        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
+        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName!);
         _goRoute.push(EditorResultScreen.routeName);
       }
     }

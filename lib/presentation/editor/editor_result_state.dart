@@ -8,6 +8,7 @@ part 'editor_result_state.freezed.dart';
 class EditorResultState with _$EditorResultState {
   factory EditorResultState({
     required List<EditorRequestResultModel> resultImages,
+    required String imageName,
     required String originImgPath,
     required String originImgUrl,
     required bool freeGeneration,

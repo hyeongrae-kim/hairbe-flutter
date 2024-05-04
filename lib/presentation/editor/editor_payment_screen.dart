@@ -152,7 +152,6 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
                   thumbnailUrls[index],
                   errorBuilder: (_, error, stackTrace) {
                     return Container(
-                      color: Colors.red,
                       width: double.infinity,
                     );
                   },
@@ -258,7 +257,7 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
       onTap: () async {
         try {
           await ref.read(editorStateProvider.notifier).requestGenerateImage();
-          // if (mounted) context.push(EditorResultScreen.routeName);
+          if (mounted) context.push(EditorResultScreen.routeName);
         } catch (e) {
           /// Todo: error 처리
         }

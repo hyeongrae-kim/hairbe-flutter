@@ -1,11 +1,13 @@
-import 'package:dio/dio.dart';
+import 'dart:io';
+
+import 'package:dio/dio.dart' hide Headers;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
-import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_response_model.dart';
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 import 'package:hairbe_front/domain/model/editor_upload_url_model.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../common/dio/dio.dart';
@@ -49,6 +51,12 @@ abstract class EditorRemoteDataSource {
   @GET('/api/v3/HairEditTool/getResultImages')
   Future<Model<EditorRequestResultResponseModel>> getEditorRequestResult({
     @Query('imgName') required String imgName,
+  });
+
+  @POST('/api/v3/HairEditTool/validateImage')
+  @MultiPart()
+  Future<Model<String>> validateImage({
+    @Part(contentType: "image/jpeg") required File file,
   });
 
   @DELETE('/api/v3/HairEditTool/deleteRequest/{imageName}')

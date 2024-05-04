@@ -269,8 +269,15 @@ class ImagesGeneratingLoadingScreen extends ConsumerWidget {
         children: [
           IconButton(
             onPressed: () {
-              /// Todo: go home
-              context.pop();
+              final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
+              for (var i = length; i > 0; i--) {
+                String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
+                if (routeName != '/') {
+                  context.pop();
+                } else {
+                  break;
+                }
+              }
             },
             icon: const Icon(
               Icons.close,

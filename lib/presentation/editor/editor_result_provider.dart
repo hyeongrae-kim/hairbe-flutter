@@ -18,6 +18,7 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
   EditorResultState build() {
     return EditorResultState(
       resultImages: [],
+      imageName: '',
       originImgPath: '',
       originImgUrl: '',
       freeGeneration: true,
@@ -34,6 +35,7 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
     final String originImgPath = editorRepository.getOriginalImagePath(imageName);
     state = state.copyWith(
       resultImages: [],
+      imageName: imageName,
       originImgPath: originImgPath,
       originImgUrl: '',
       freeGeneration: false,
@@ -59,6 +61,7 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
 
     state = state.copyWith(
       resultImages: resultImages,
+      imageName: imageName,
       originImgPath: File(originImgPath).existsSync() ? originImgPath  : '',
       originImgUrl: originImgUrl,
       freeGeneration: freeGeneration,
@@ -83,6 +86,7 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
 
     state = state.copyWith(
       resultImages: resultImages,
+      imageName: imageName,
       originImgPath: File(originImgPath).existsSync() ? originImgPath  : '' ,
       originImgUrl: originImgUrl,
       freeGeneration: freeGeneration,

@@ -41,7 +41,7 @@ class EditorRepositoryImpl implements EditorRepository {
   @override
   Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language) async {
     final resp = await _editorRemoteDataSource.getEditorThumbnailImagePath(gender: gender, language: language);
-    if(resp.data==null || resp.success==false){
+    if (resp.data == null || resp.success == false) {
       throw Exception("server error");
     }
     return resp.data!;
@@ -50,7 +50,7 @@ class EditorRepositoryImpl implements EditorRepository {
   @override
   Future<int> requestCreateWomanHairImage(EditorRequestImageCreateModel editorRequestImageCreateModel) async {
     final resp = await _editorRemoteDataSource.requestCreateWomanHairImage(editorRequestImageCreateModel: editorRequestImageCreateModel);
-    if(resp.data==null || resp.success==false){
+    if (resp.data == null || resp.success == false) {
       throw Exception("server error");
     }
     return resp.data!;
@@ -59,7 +59,7 @@ class EditorRepositoryImpl implements EditorRepository {
   @override
   Future<String> getOriginalImageUploadUrl(String gender, String imageName) async {
     final resp = await _editorRemoteDataSource.getOriginalImageUploadUrl(imgName: imageName, gender: gender);
-    if(resp.data==null || resp.success==false){
+    if (resp.data == null || resp.success == false) {
       throw Exception("server error");
     }
     return resp.data!.presignedUrl;
@@ -73,7 +73,7 @@ class EditorRepositoryImpl implements EditorRepository {
   @override
   Future<EditorRequestResultResponseModel> getEditorRequestResultImages(String imageName) async {
     final resp = await _editorRemoteDataSource.getEditorRequestResult(imgName: imageName);
-    if(resp.success==false || resp.data==null){
+    if (resp.success == false || resp.data == null) {
       throw Exception("server error");
     }
     return resp.data!;
@@ -82,7 +82,7 @@ class EditorRepositoryImpl implements EditorRepository {
   @override
   Future<List<EditorRequestModel>> getEditorRequestList(String userName) async {
     final resp = await _editorRemoteDataSource.getEditorRequestList(userName: userName);
-    if(resp.success==false || resp.data==null){
+    if (resp.success == false || resp.data == null) {
       throw Exception("server error");
     }
     return resp.data!;
@@ -94,13 +94,20 @@ class EditorRepositoryImpl implements EditorRepository {
   }
 
   @override
-  Future<bool> deleteEditorRequest(String imageName) async {
-    final resp = await _editorRemoteDataSource.deleteEditorRequestResult(imageName: imageName);
-    if(resp.success==false || resp.data==null){
+  Future<String> validateImage(File file) async {
+    final resp = await _editorRemoteDataSource.validateImage(file: file);
+    if (resp.success == false || resp.data == null) {
       throw Exception("server error");
     }
     return resp.data!;
   }
 
-
+  @override
+  Future<bool> deleteEditorRequest(String imageName) async {
+    final resp = await _editorRemoteDataSource.deleteEditorRequestResult(imageName: imageName);
+    if (resp.success == false || resp.data == null) {
+      throw Exception("server error");
+    }
+    return resp.data!;
+  }
 }

@@ -2,11 +2,14 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
+import 'package:image/image.dart' as img;
 
 import '../../datasource/repository/editor_repository_impl.dart';
 import '../../domain/repository/editor_repository.dart';
@@ -43,14 +46,74 @@ class EditorStateNotifier extends Notifier<EditorState> {
     state = state.copyWith(freeGeneration: free);
   }
 
-  void setImageSize(Size imageSize){
+  void setImageSize(Size imageSize) {
     state = state.copyWith(imageSize: imageSize);
   }
 
-  Future<void> setOriginImage(Uint8List originImgRawData) async {
+  Future<int> setOriginImage(File file, Size imageSize) async {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-    final String imgName = await editorRepository.saveOriginalImageToLocal(originImgRawData);
-    state = state.copyWith(originImageName: imgName);
+
+    /// 이미지 사람 수 확인
+    final options = FaceDetectorOptions(
+      performanceMode: FaceDetectorMode.accurate,
+    );
+    final faceDetector = FaceDetector(options: options);
+    List<Face> faces = await faceDetector.processImage(
+      InputImage.fromFile(file),
+    );
+    if (faces.isEmpty) {
+      return 0;
+    } else if (faces.length > 1) {
+      return faces.length;
+    }
+
+    /// 이미지 압축
+    final Uint8List originImgRawData = file.readAsBytesSync();
+    Uint8List compressImgRawData = originImgRawData;
+    const int compressSize = 1024;
+    double imgWidth = imageSize.width;
+    double imgHeight = imageSize.height;
+    if (imgWidth > imgHeight) {
+      if (imgWidth > compressSize) {
+        compressImgRawData = await FlutterImageCompress.compressWithList(
+          originImgRawData,
+          minWidth: compressSize,
+          minHeight: ((compressSize / imgWidth) * imgHeight).toInt(),
+          format: CompressFormat.jpeg,
+        );
+        imgWidth = compressSize.toDouble();
+        imgHeight = ((compressSize / imgWidth) * imgHeight).toInt().toDouble();
+      } else {
+        img.Image? image = img.decodeImage(originImgRawData);
+        if (image == null) return 0;
+        compressImgRawData = img.encodeJpg(image);
+      }
+    } else {
+      if (imgHeight > compressSize) {
+        compressImgRawData = await FlutterImageCompress.compressWithList(
+          originImgRawData,
+          minWidth: ((compressSize / imgHeight) * imgWidth).toInt(),
+          minHeight: compressSize,
+          format: CompressFormat.jpeg,
+        );
+        imgWidth = ((compressSize / imgHeight) * imgWidth).toInt().toDouble();
+        imgHeight = compressSize.toDouble();
+      } else {
+        img.Image? image = img.decodeImage(originImgRawData);
+        if (image == null) return 0;
+        compressImgRawData = img.encodeJpg(image);
+      }
+    }
+
+    /// 이미지 유효 검사
+    final String imgName = await editorRepository.saveOriginalImageToLocal(compressImgRawData);
+    final String imagePath = editorRepository.getOriginalImagePath(imgName);
+
+    final String result = await editorRepository.validateImage(File(imagePath));
+    if (result != 'Ok') return 0;
+
+    state = state.copyWith(originImageName: imgName, imageSize: imageSize);
+    return 1;
   }
 
   void setSelectedThumbnail({
@@ -85,6 +148,7 @@ class EditorStateNotifier extends Notifier<EditorState> {
     try {
       final String uploadImageUrl = await editorRepository.getOriginalImageUploadUrl(state.gender.genderEn, state.originImageName);
       await editorRepository.uploadImageToRemoteStorage(File(imgPath), uploadImageUrl);
+
       /// Todo: Mq 사용할 때 순서 바뀐 주석된 버전 사용하기
       // await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
       // ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName);

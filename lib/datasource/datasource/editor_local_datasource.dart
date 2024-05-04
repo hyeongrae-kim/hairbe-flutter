@@ -26,7 +26,7 @@ class EditorLocalDataSource {
         await Directory(directoryPath).create();
       }
 
-      final String imagePath = '$directoryPath/$imageName.jpeg';
+      final String imagePath = '$directoryPath/$imageName.png';
       await File(imagePath).create();
       await File(imagePath).writeAsBytes(rawData, flush: true);
 
@@ -50,6 +50,6 @@ class EditorLocalDataSource {
     }
   }
 
-  String getOriginalImagePath(String imageName) => '${_tempDirectory.path}/originImage/$imageName.jpeg';
+  String getOriginalImagePath(String imageName) => '${_tempDirectory.path}/originImage/$imageName.png';
   String getResultImagePath(String imageName) => '${_tempDirectory.path}/resultImage/$imageName.png';
 }

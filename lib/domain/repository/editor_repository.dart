@@ -30,5 +30,7 @@ abstract interface class EditorRepository {
 
   Future<Uint8List> downloadImageFromUrl(String url);
 
+  Future<String> validateImage(File file);
+
   Future<bool> deleteEditorRequest(String imageName);
 }
