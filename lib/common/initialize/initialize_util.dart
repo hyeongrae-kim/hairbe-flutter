@@ -9,12 +9,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hairbe_front/common/model/update_state_enum.dart';
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/env/build_config.dart';
+import 'package:hairbe_front/env/env.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:hairbe_front/core/firebase/firebase_options.dart' as prod;
 import 'package:hairbe_front/core/firebase/firebase_options_dev.dart' as dev;
 import 'package:hairbe_front/core/firebase/firebase_options_qa.dart' as qa;
+import 'package:purchases_flutter/purchases_flutter.dart';
 
 class InitializeUtil {
   static Future<void> initialize() async {
@@ -23,14 +25,15 @@ class InitializeUtil {
     await initializeFirebase();
     await initializeFirebaseNotification();
     initializeFirebaseCrashlytics();
+    await configureRevenueCatSDK();
   }
 
   static Future<void> initializeFirebase() async {
     FirebaseOptions currentPlatform = await initializeFirebaseOptions();
     await Firebase.initializeApp(
-      name: Env.instance.getType() == BuildType.dev
+      name: BuildConfig.instance.getType() == BuildConfigType.dev
           ? "hairbe_dev"
-          : Env.instance.getType() == BuildType.prod
+          : BuildConfig.instance.getType() == BuildConfigType.prod
           ? "hairbe_prod"
           : "hairbe_qa",
       options: currentPlatform,
@@ -49,7 +52,7 @@ class InitializeUtil {
   }
 
   static void initializeFirebaseCrashlytics(){
-    if (Env.instance.getType() == BuildType.prod) {
+    if (BuildConfig.instance.getType() == BuildConfigType.prod) {
       // Pass all uncaught "fatal" errors from the framework to Crashlytics
       FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
       // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
@@ -118,6 +121,21 @@ class InitializeUtil {
         badge: false,
         sound: true,
       );
+    }
+  }
+
+  static Future<void> configureRevenueCatSDK() async {
+    await Purchases.setLogLevel(LogLevel.debug);
+    PurchasesConfiguration? configuration;
+
+    if(Platform.isAndroid){
+      configuration = PurchasesConfiguration(Env.rcAosKey);
+    } else if(Platform.isIOS){
+      configuration = PurchasesConfiguration(Env.rcIosKey);
+    }
+
+    if(configuration !=null){
+      await Purchases.configure(configuration);
     }
   }
 

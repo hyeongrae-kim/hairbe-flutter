@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/datasource/repository/editor_repository_impl.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
-import 'package:hairbe_front/presentation/editor/provider/editor_photo_save_provider.dart';
+import 'package:hairbe_front/presentation/editor/editor_photo_save_provider.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
 
 import 'editor_result_state.dart';

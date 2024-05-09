@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/dio/dio.dart';
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/domain/model/user/user_payment_id_update_model.dart';
+import 'package:hairbe_front/env/build_config.dart';
 import 'package:hairbe_front/user/model/user_collect_model.dart';
 import 'package:hairbe_front/user/model/user_collect_request_model.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
@@ -16,7 +17,7 @@ final userRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
   final remoteDataSource = UserRemoteDataSource(
     dio,
-    baseUrl: 'http://${Env.instance.getHost()}/user',
+    baseUrl: '${BuildConfig.instance.getScheme()}${BuildConfig.instance.getHost()}/user',
   );
 
   return remoteDataSource;
@@ -44,5 +45,10 @@ abstract class UserRemoteDataSource {
   @POST('/token')
   Future<Model<bool?>> updateUserFCMToken({
     @Body() required UserFCMUpdateModel userFCMUpdateModel,
+  });
+
+  @POST('/paymentId')
+  Future<Model<bool>> updatePaymentId({
+    @Body() required UserPaymentIdUpdateModel userPaymentIdUpdateModel,
   });
 }

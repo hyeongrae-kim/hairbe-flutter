@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
-import 'package:hairbe_front/presentation/editor/editor_payment_screen.dart';
-import 'package:hairbe_front/presentation/editor/editor_style_pick_provider.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_payment_screen.dart';
+import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_provider.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 
-import '../../common/view/error_screen.dart';
+import '../../../common/view/error_screen.dart';
 
 class EditorStylePickScreen extends ConsumerWidget {
   static String get routeName => '/editor_style_pick';

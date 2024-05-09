@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart' hide Headers;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/env/build_config.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_upload_url_model.dart';
 import 'package:retrofit/retrofit.dart';
@@ -15,7 +15,7 @@ part 'hair_editor_remote_data_source.g.dart';
 
 final hairEditorRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final remoteDataSource = HairEditorRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}');
+  final remoteDataSource = HairEditorRemoteDataSource(dio, baseUrl: '${BuildConfig.instance.getScheme()}${BuildConfig.instance.getHost()}');
 
   return remoteDataSource;
 });

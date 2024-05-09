@@ -14,6 +14,7 @@ UserCreateModel _$UserCreateModelFromJson(Map<String, dynamic> json) =>
           PrivacyPolicyAgreementRequestModel.fromJson(
               json['privacyPolicyAgreementRequest'] as Map<String, dynamic>),
       language: json['language'] as String,
+      paymentId: json['paymentId'] as String,
     );
 
 Map<String, dynamic> _$UserCreateModelToJson(UserCreateModel instance) =>
@@ -21,6 +22,7 @@ Map<String, dynamic> _$UserCreateModelToJson(UserCreateModel instance) =>
       'deviceInfoRequest': instance.deviceInfoRequest,
       'privacyPolicyAgreementRequest': instance.privacyPolicyAgreementRequest,
       'language': instance.language,
+      'paymentId': instance.paymentId,
     };
 
 DeviceInfoRequestModel _$DeviceInfoRequestModelFromJson(

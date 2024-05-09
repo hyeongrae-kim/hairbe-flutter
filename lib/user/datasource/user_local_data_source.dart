@@ -25,6 +25,8 @@ class UserLocalDataSource {
 
   String? getUserToken() => _sharedPreferences.getString(FCM_TOKEN_KEY);
 
+  String? getUserPaymentId() => _sharedPreferences.getString("paymentId");
+
   Future<int> getUserOsVersion() async {
     if(Platform.isAndroid){
       final AndroidDeviceInfo androidDeviceInfo = await _deviceInfo.androidInfo;
@@ -55,6 +57,12 @@ class UserLocalDataSource {
 
   Future<void> setUserUuid(String uuid) async {
     final resp = await _sharedPreferences.setString(USER_NAME_KEY, uuid);
+    if (!resp) throw (errorMsg);
+    await _sharedPreferences.reload();
+  }
+
+  Future<void> setUserPaymentId(String paymentId) async {
+    final resp = await _sharedPreferences.setString("paymentId", paymentId);
     if (!resp) throw (errorMsg);
     await _sharedPreferences.reload();
   }

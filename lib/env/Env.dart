@@ -1,62 +1,21 @@
-import 'package:hairbe_front/main.dart';
+import 'package:envied/envied.dart';
 
-enum BuildType { dev, prod, qa }
+part 'env.g.dart';
 
-class Env {
-  static Env? _instance;
+@Envied(path: '.env')
+final class Env {
+  @EnviedField(varName: 'RC_AOS_KEY', obfuscate: true)
+  static String rcAosKey = _Env.rcAosKey;
 
-  static get instance => _instance;
+  @EnviedField(varName: 'RC_IOS_KEY', obfuscate: true)
+  static String rcIosKey = _Env.rcIosKey;
 
-  late BuildType _buildType;
+  @EnviedField(varName: 'DEV_API_URL', obfuscate: true)
+  static String devApiUrl = _Env.devApiUrl;
 
-  Env(BuildType buildType) {
-    _buildType = buildType;
-  }
+  @EnviedField(varName: 'QA_API_URL', obfuscate: true)
+  static String qaApiUrl = _Env.qaApiUrl;
 
-  String getScheme() {
-    if (_buildType == BuildType.dev) {
-      return 'http://';
-    } else if (_buildType == BuildType.qa) {
-      return 'http://';
-    } else {
-      return 'http://';
-    }
-  }
-
-  String getHost() {
-    if (_buildType == BuildType.dev) {
-      return '43.200.123.217:8080';
-    } else if (_buildType == BuildType.qa) {
-      return '13.124.92.50:8080';
-    } else {
-      return '13.124.92.50:8080';
-    }
-  }
-
-  BuildType getType() {
-    if (_buildType == BuildType.dev) {
-      return BuildType.dev;
-    } else if(_buildType == BuildType.qa){
-      return BuildType.qa;
-    } else {
-      return BuildType.prod;
-    }
-  }
-
-  // String getApiKey() {
-  //   if (_buildType == BuildType.dev) {
-  //     return '${apikey.dev}';
-  //   } else {
-  //     return '${apikey.prod}';
-  //   }
-  // }
-
-  factory Env.newInstance(BuildType buildType) {
-    _instance ??= Env(buildType);
-    return _instance!;
-  }
-
-  void run() {
-    main();
-  }
+  @EnviedField(varName: 'PROD_API_URL', obfuscate: true)
+  static String prodApiUrl = _Env.prodApiUrl;
 }

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
-import 'package:hairbe_front/presentation/editor/editor_payment_screen.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_payment_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
@@ -15,7 +15,7 @@ import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 import 'package:intl/intl.dart';
 
-import '../../user/repository/user_repository_impl.dart';
+import '../../../user/repository/user_repository_impl.dart';
 
 class EditorInitScreen extends ConsumerWidget {
   static String get routeName => '/editor_init';

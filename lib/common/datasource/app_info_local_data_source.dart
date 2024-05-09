@@ -2,23 +2,23 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/env/build_config.dart';
 import 'package:yaml/yaml.dart';
 
 final appInfoLocalDataSourceProvider = Provider((ref) {
   // 이게맞나?
-  Env env = Env.instance;
+  BuildConfig env = BuildConfig.instance;
   return AppInfoLocalDataSource._(env);
 });
 
 class AppInfoLocalDataSource {
-  final Env env;
+  final BuildConfig env;
 
   AppInfoLocalDataSource._(this.env);
 
   String get deviceLnCode => Platform.localeName.split('_')[0];
 
-  BuildType get deviceBuildType => env.getType();
+  BuildConfigType get deviceBuildType => env.getType();
 
   Future<String> getCurrentVersion() async {
     final yamlValue = await rootBundle.loadString("pubspec.yaml");

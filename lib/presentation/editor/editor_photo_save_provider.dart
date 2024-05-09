@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/presentation/editor/state/editor_photo_save_state.dart';
+import 'package:hairbe_front/presentation/editor/editor_photo_save_state.dart';
 
 final editorPhotoSaveStateProvider = AutoDisposeNotifierProvider<EditorPhotoSaveNotifier, EditorPhotoSaveState>(EditorPhotoSaveNotifier.new);
 

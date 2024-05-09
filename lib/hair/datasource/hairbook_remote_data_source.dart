@@ -1,6 +1,6 @@
 import 'package:hairbe_front/common/dio/dio.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/env/build_config.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod/riverpod.dart';
@@ -11,7 +11,7 @@ part 'hairbook_remote_data_source.g.dart';
 
 final hairBookRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final remoteDataSource = HairBookRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}/hairBook');
+  final remoteDataSource = HairBookRemoteDataSource(dio, baseUrl: 'http://${BuildConfig.instance.getHost()}/hairBook');
 
   return remoteDataSource;
 });

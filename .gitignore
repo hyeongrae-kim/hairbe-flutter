@@ -45,3 +45,4 @@ app.*.map.json
 
 /asset
 /lib/env
+.env

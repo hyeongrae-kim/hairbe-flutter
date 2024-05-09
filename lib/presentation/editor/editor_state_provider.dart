@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:hairbe_front/datasource/datasource/payment_remote_datasource.dart';
+import 'package:hairbe_front/datasource/repository/payment_repository_impl.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
+import 'package:hairbe_front/domain/repository/payment_repository.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
+import 'package:hairbe_front/presentation/editor/service/editor_service.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:image/image.dart' as img;
 
@@ -138,17 +142,29 @@ class EditorStateNotifier extends Notifier<EditorState> {
 
   Future<void> requestGenerateImage() async {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+    final PaymentRepository paymentRepository = ref.read(paymentRepositoryProvider);
     final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
     String? userUuid = userRepositoryImpl.getLocalUserUuid();
     String? token = userRepositoryImpl.getLocalUserToken();
     String imgPath = editorRepository.getOriginalImagePath(state.originImageName);
     if (userUuid == null || token == null) {
-      throw Exception("user info error");
+      throw Exception("유저 정보에 오류가 있습니다.");
     }
+
+    if(!state.freeGeneration) {
+      try{
+        await paymentRepository.purchaseAiHairShop();
+      } on PaymentException catch(e){
+        if (e.message != PaymentException.rejectFromUser) {
+          throw Exception(e.message);
+        }
+      }
+    }
+    return;
+
     try {
       final String uploadImageUrl = await editorRepository.getOriginalImageUploadUrl(state.gender.genderEn, state.originImageName);
       await editorRepository.uploadImageToRemoteStorage(File(imgPath), uploadImageUrl);
-
       /// Todo: Mq 사용할 때 순서 바뀐 주석된 버전 사용하기
       // await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
       // ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName);
@@ -156,7 +172,7 @@ class EditorStateNotifier extends Notifier<EditorState> {
       ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName, state.imageSize);
       editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
     } catch (e) {
-      throw Exception("server error");
+      throw Exception("이미지 생성 요청 중\n서버에 문제가 생겼습니다.");
     }
   }
 }

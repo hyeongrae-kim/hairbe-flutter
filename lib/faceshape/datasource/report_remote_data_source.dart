@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/dio/dio.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/env/build_config.dart';
 import 'package:hairbe_front/faceshape/model/face_report_data_model.dart';
 import 'package:hairbe_front/faceshape/model/report_create_request_model.dart';
 import 'package:hairbe_front/faceshape/model/face_shape_report_history_model.dart';
@@ -12,7 +12,7 @@ part 'report_remote_data_source.g.dart';
 
 final reportRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final remoteDataSource = ReportRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}/report');
+  final remoteDataSource = ReportRemoteDataSource(dio, baseUrl: '${BuildConfig.instance.getScheme()}${BuildConfig.instance.getHost()}/report');
 
   return remoteDataSource;
 });

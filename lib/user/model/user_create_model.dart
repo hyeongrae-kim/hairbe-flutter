@@ -7,22 +7,26 @@ class UserCreateModel {
   final DeviceInfoRequestModel deviceInfoRequest;
   final PrivacyPolicyAgreementRequestModel privacyPolicyAgreementRequest;
   final String language;
+  final String paymentId;
 
   UserCreateModel({
     required this.deviceInfoRequest,
     required this.privacyPolicyAgreementRequest,
     required this.language,
+    required this.paymentId,
   });
 
   UserCreateModel copyWith({
     DeviceInfoRequestModel? deviceInfoRequest,
     PrivacyPolicyAgreementRequestModel? privacyPolicyAgreementRequest,
     String? language,
+    String? paymentId,
   }) {
     return UserCreateModel(
       deviceInfoRequest: deviceInfoRequest ?? this.deviceInfoRequest,
       privacyPolicyAgreementRequest: privacyPolicyAgreementRequest ?? this.privacyPolicyAgreementRequest,
       language: language ?? this.language,
+      paymentId: paymentId ?? this.paymentId,
     );
   }
 

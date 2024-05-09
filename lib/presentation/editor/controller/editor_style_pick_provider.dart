@@ -5,7 +5,7 @@ import 'package:hairbe_front/datasource/repository/editor_repository_impl.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
-import 'package:hairbe_front/presentation/editor/editor_style_pick_state.dart';
+import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_state.dart';
 
 final editorStylePickProvider = AsyncNotifierProvider<EditorStylePickNotifier, EditorStylePickState>(EditorStylePickNotifier.new);
 

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:hairbe_front/common/dio/dio.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/env/build_config.dart';
 import 'package:hairbe_front/faceshape/model/analysis_photo_model.dart';
 import 'package:hairbe_front/faceshape/model/report_id_model.dart';
 import 'package:http_parser/http_parser.dart';
@@ -16,7 +16,7 @@ final faceAnalysisRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
   final remoteDataSource = FaceAnalysisRemoteDataSource(
     dio,
-    baseUrl: 'http://${Env.instance.getHost()}/face',
+    baseUrl: '${BuildConfig.instance.getScheme()}${BuildConfig.instance.getHost()}/face',
   );
 
   return remoteDataSource;

@@ -12,13 +12,13 @@ import 'package:retrofit/retrofit.dart';
 
 import '../../common/dio/dio.dart';
 import '../../common/model/base_model.dart';
-import '../../env/Env.dart';
+import '../../env/build_config.dart';
 
 part 'editor_remote_datasource.g.dart';
 
 final editorRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final remoteDataSource = EditorRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}');
+  final remoteDataSource = EditorRemoteDataSource(dio, baseUrl: '${BuildConfig.instance.getScheme()}${BuildConfig.instance.getHost()}');
   return remoteDataSource;
 });
 

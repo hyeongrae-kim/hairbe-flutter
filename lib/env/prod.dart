@@ -1,3 +1,3 @@
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/env/build_config.dart';
 
-main() => Env.newInstance(BuildType.prod).run();
+main() => BuildConfig.newInstance(BuildConfigType.prod).run();

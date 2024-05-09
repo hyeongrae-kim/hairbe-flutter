@@ -317,7 +317,7 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
           Positioned.fill(
             child: _body(
               hasResult: editorResultState.hasResult,
-              resultImages: editorResultState.resultImages!,
+              resultImages: editorResultState.resultImages,
               originImgPath: editorResultState.originImgPath,
               gridElementRatio: gridElementRatio,
               context: context,

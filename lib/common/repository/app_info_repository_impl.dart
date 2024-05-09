@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/datasource/app_info_remote_data_source.dart';
-import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/env/build_config.dart';
 
 import '../datasource/app_info_local_data_source.dart';
 
@@ -24,7 +24,7 @@ class AppInfoRepositoryImpl {
 
   String get deviceLnCode => appInfoLocalDataSource.deviceLnCode;
 
-  BuildType get deviceBuildType => appInfoLocalDataSource.deviceBuildType;
+  BuildConfigType get deviceBuildType => appInfoLocalDataSource.deviceBuildType;
 
   String getServerRepairMessage() {
     if (deviceLnCode == ENGLISH) {

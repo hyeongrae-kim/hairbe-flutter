@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_state.dart';
@@ -255,12 +256,13 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
   Widget _paymentButton() {
     return HbResponsiveButton(
       onTap: () async {
-        try {
+        try{
           await ref.read(editorStateProvider.notifier).requestGenerateImage();
-          if (mounted) context.push(EditorResultScreen.routeName);
-        } catch (e) {
-          /// Todo: error 처리
+        } on Exception catch(e){
+          if(mounted) showErrorDialog(context, e.toString());
+          return;
         }
+        // if (mounted) context.push(EditorResultScreen.routeName);
       },
       buttonText: '헤어스타일 생성하기',
       buttonTextStyle: HbTypos.btnTextStyleL.copyWith(color: Colors.white),

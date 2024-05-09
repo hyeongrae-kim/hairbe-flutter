@@ -6,8 +6,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
-import 'package:hairbe_front/presentation/editor/editor_style_pick_provider.dart';
-import 'package:hairbe_front/presentation/editor/editor_style_pick_screen.dart';
+import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_provider.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 

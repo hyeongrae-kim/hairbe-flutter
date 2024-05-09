@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/domain/model/user/user_payment_id_update_model.dart';
 import 'package:hairbe_front/user/datasource/user_local_data_source.dart';
 import 'package:hairbe_front/user/model/user_create_model.dart';
 import 'package:hairbe_front/user/model/user_fcm_update_model.dart';
@@ -25,9 +26,13 @@ class UserRepositoryImpl {
 
   String? getLocalUserToken() => userLocalDataSource.getUserToken();
 
+  String? getLocalUserPaymentId() => userLocalDataSource.getUserPaymentId();
+
   Future<void> setLocalUserToken(String token) async => await userLocalDataSource.setUserToken(token);
 
   Future<void> setLocalUserUuid(String uuid) async => await userLocalDataSource.setUserUuid(uuid);
+
+  Future<void> setLocalUserPaymentId(String paymentId) async => await userLocalDataSource.setUserPaymentId(paymentId);
 
   Future<int> getUserOsVersion() async => await userLocalDataSource.getUserOsVersion();
 
@@ -46,6 +51,12 @@ class UserRepositoryImpl {
 
   Future<bool> updateUserFcmToken(UserFCMUpdateModel userFCMUpdateModel) async {
     final resp = await userRemoteDataSource.updateUserFCMToken(userFCMUpdateModel: userFCMUpdateModel);
+    if (resp.data == null || resp.data == false || !resp.success) throw Exception("Fail to update User FCM Token");
+    return resp.data!;
+  }
+
+  Future<bool> updateUserPaymentId(UserPaymentIdUpdateModel userPaymentIdUpdateModel) async {
+    final resp = await userRemoteDataSource.updatePaymentId(userPaymentIdUpdateModel: userPaymentIdUpdateModel);
     if (resp.data == null || resp.data == false || !resp.success) throw Exception("Fail to update User FCM Token");
     return resp.data!;
   }

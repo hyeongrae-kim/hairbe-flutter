@@ -15,7 +15,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../../presentation/editor/editor_init_screen.dart';
+import '../../presentation/editor/view/editor_init_screen.dart';
 import '../component/permission_dialog.dart';
 import '../const/default_values.dart';
 import '../utills/ga_log_event.dart';

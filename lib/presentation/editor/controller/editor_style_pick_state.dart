@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../domain/model/editor_thumbnail_model.dart';
+import '../../../domain/model/editor_thumbnail_model.dart';
 
 part 'editor_style_pick_state.freezed.dart';
 
