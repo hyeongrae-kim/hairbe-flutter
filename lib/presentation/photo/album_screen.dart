@@ -116,12 +116,14 @@ class AlbumScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Text(
-            '📣 헤어 생성에 사용할 사진 한장을 골라주세요.',
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 17.0,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              '📣 헤어 생성에 사용할 사진 한장을 골라주세요.',
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 15.0,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],

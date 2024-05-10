@@ -2,12 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
-import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
-
-import '../component/permission_dialog.dart';
 
 class CameraAndPhotoUtils {
   static Future<bool> processAlbumPermission(int version) async {
@@ -33,14 +29,30 @@ class CameraAndPhotoUtils {
     }
   }
 
-  static Size getFileImageSize(String imgPath){
+  static Future<bool> processCameraPermission() async {
+    PermissionStatus status = await Permission.camera.status;
+    if (status.isDenied) {
+      await Permission.camera.request();
+      if (await Permission.camera.isGranted) {
+        return true;
+      } else {
+        return false;
+      }
+    } else if (status.isPermanentlyDenied) {
+      return false;
+    } else {
+      return true;
+    }
+  }
+
+  static Size getFileImageSize(String imgPath) {
     File imageFile = File(imgPath);
     Uint8List rawData = imageFile.readAsBytesSync();
 
     img.Image? image = img.decodeImage(rawData);
-    if(image!=null){
+    if (image != null) {
       return Size(image.width.toDouble(), image.height.toDouble());
-    } else{
+    } else {
       throw Exception("Fail to calculate image size from image util");
     }
   }

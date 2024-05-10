@@ -40,4 +40,10 @@ class HbTypos{
     fontWeight: FontWeight.w500,
     color: Colors.black,
   );
+
+  static TextStyle get cameraButtonTextStyle => const TextStyle(
+    color: Colors.black,
+    fontSize: 18.0,
+    fontWeight: FontWeight.w500,
+  );
 }

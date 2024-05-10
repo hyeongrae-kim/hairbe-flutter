@@ -26,60 +26,55 @@ class EditorInitScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final safePadding = MediaQuery.of(context).padding.bottom;
     return Scaffold(
-      body: Stack(
-        children: [
-          _backgroundImg(),
-          _header(context),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Padding(
+        body: Stack(children: [
+      _backgroundImg(),
+      _header(context),
+      Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          child: Padding(
               padding: EdgeInsets.only(left: 20.0, right: 20.0, bottom: safePadding + 10),
-              child: Column(
-                children: [
-                  _editorPayServiceButton(context, ref),
-                  const SizedBox(height: 10.0),
-                  _editorFreeServiceButton(context, ref),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+              child: Column(children: [
+                _editorPayServiceButton(context, ref),
+                const SizedBox(height: 10.0),
+                _editorFreeServiceButton(context, ref),
+              ]))),
+    ]));
   }
 
   Widget _backgroundImg() {
-    return Container(
+    return SizedBox(
       width: double.infinity,
       height: double.infinity,
-      child: Image.asset('asset/img/editor_init_image.png', fit: BoxFit.fitWidth,),
+      child: Image.asset(
+        'asset/img/editor_init_image.png',
+        fit: BoxFit.fitWidth,
+      ),
     );
   }
 
   Widget _header(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
     final appbarSize = AppBar().preferredSize.height;
-    return Container(
-      width: double.infinity,
-      height: appbarSize,
-      margin: EdgeInsets.only(top: topPadding),
-      color: null,
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () {
-              context.pop();
-            },
-            icon: const Icon(
-              Icons.close,
-              size: 24.0,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+      child: Container(
+          width: double.infinity,
+          height: appbarSize,
+          margin: EdgeInsets.only(top: topPadding),
+          color: null,
+          child: Row(children: [
+            GestureDetector(
+                onTap: () {
+                  context.pop();
+                },
+                child: const Icon(
+                  Icons.close,
+                  size: 24.0,
+                  color: Colors.white,
+                )),
+          ])),
     );
   }
 
@@ -114,105 +109,97 @@ class EditorInitScreen extends ConsumerWidget {
   }
 
   void _showSelectGenderBottomSheet(BuildContext context) {
-    const String title = '성별을 선택해주세요.';
-    const String subTitle = '선택된 성별로, 두장의 헤어스타일이 생성됩니다.';
-    const String buttonText = '사진 선택하러 가기';
-
     showModalBottomSheet(
-      context: context,
-      builder: (context) {
-        return Consumer(
-          builder: (context, ref, _) {
+        context: context,
+        builder: (context) {
+          return Consumer(builder: (context, ref, _) {
             EditorState editorState = ref.watch(editorStateProvider);
+            bool freeGeneration = editorState.freeGeneration;
+
+            const String title = '성별을 선택해주세요.';
+            const String buttonText = '사진 선택하러 가기';
+            final String subTitle = freeGeneration ? '선택된 성별로, 두장의 헤어스타일이 생성됩니다.' : '선택된 성별로, 10장의 헤어스타일이 생성됩니다.';
+
             return Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.only(topLeft: HbRound.radiusXl, topRight: HbRound.radiusXl),
-                color: Colors.white,
-              ),
-              width: double.infinity,
-              child: SafeArea(
-                bottom: true,
-                child: IntrinsicHeight(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 20.0, bottom: 10.0, left: 20.0, right: 20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 5.0),
-                        Text(
-                          title,
-                          style: HbTypos.btmSheetTitleTextStyle,
-                        ),
-                        const SizedBox(height: 5.0),
-                        Text(
-                          subTitle,
-                          style: HbTypos.btmSheetSubTitleTextStyle,
-                        ),
-                        const SizedBox(height: 20.0),
-                        Transform.translate(
-                          offset: const Offset(-8, 0),
-                          child: RadioListTile(
-                            title: Text(Gender.women.genderKo),
-                            value: Gender.women,
-                            groupValue: editorState.gender,
-                            activeColor: HbColor.primaryColor,
-                            onChanged: (value) {
-                              if (value != null) {
-                                ref.read(editorStateProvider.notifier).setGender(value);
-                              }
-                            },
-                            visualDensity: const VisualDensity(
-                              horizontal: VisualDensity.minimumDensity,
-                              vertical: VisualDensity.minimumDensity,
-                            ),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                        const SizedBox(height: 5.0),
-                        Transform.translate(
-                          offset: const Offset(-8, 0),
-                          child: RadioListTile(
-                            title: Text('${Gender.man.genderKo} (추후 업데이트 예정)'),
-                            value: Gender.man,
-                            groupValue: editorState.gender,
-                            activeColor: HbColor.primaryColor,
-                            onChanged: null,
-                            visualDensity: const VisualDensity(
-                              horizontal: VisualDensity.minimumDensity,
-                              vertical: VisualDensity.minimumDensity,
-                            ),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                        const SizedBox(height: 20.0),
-                        HbResponsiveButton(
-                          onTap: () async {
-                            int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
-                            bool permission = await CameraAndPhotoUtils.processAlbumPermission(version);
-                            if (permission) {
-                              if (context.mounted) {
-                                context.pop();
-                                context.push(AlbumScreen.routeName);
-                              }
-                            } else {
-                              if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
-                            }
-                          },
-                          buttonText: buttonText,
-                          buttonTextStyle: HbTypos.btnTextStyleS.copyWith(color: Colors.white),
-                          btnSize: HbSize.btnS.size,
-                          color: HbColor.primaryColor,
-                          borderRadius: HbRound.borderRadiusM,
-                        ),
-                      ],
-                    ),
-                  ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.only(topLeft: HbRound.radiusXl, topRight: HbRound.radiusXl),
+                  color: Colors.white,
                 ),
-              ),
-            );
-          },
-        );
-      },
-    );
+                width: double.infinity,
+                child: SafeArea(
+                    bottom: true,
+                    child: IntrinsicHeight(
+                        child: Padding(
+                            padding: const EdgeInsets.only(top: 20.0, bottom: 10.0, left: 20.0, right: 20.0),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              const SizedBox(height: 5.0),
+                              Text(
+                                title,
+                                style: HbTypos.btmSheetTitleTextStyle,
+                              ),
+                              const SizedBox(height: 5.0),
+                              Text(
+                                subTitle,
+                                style: HbTypos.btmSheetSubTitleTextStyle,
+                              ),
+                              const SizedBox(height: 20.0),
+                              Transform.translate(
+                                offset: const Offset(-8, 0),
+                                child: RadioListTile(
+                                  title: Text(Gender.women.genderKo),
+                                  value: Gender.women,
+                                  groupValue: editorState.gender,
+                                  activeColor: HbColor.primaryColor,
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      ref.read(editorStateProvider.notifier).setGender(value);
+                                    }
+                                  },
+                                  visualDensity: const VisualDensity(
+                                    horizontal: VisualDensity.minimumDensity,
+                                    vertical: VisualDensity.minimumDensity,
+                                  ),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ),
+                              const SizedBox(height: 5.0),
+                              Transform.translate(
+                                offset: const Offset(-8, 0),
+                                child: RadioListTile(
+                                  title: Text('${Gender.man.genderKo} (추후 업데이트 예정)'),
+                                  value: Gender.man,
+                                  groupValue: editorState.gender,
+                                  activeColor: HbColor.primaryColor,
+                                  onChanged: null,
+                                  visualDensity: const VisualDensity(
+                                    horizontal: VisualDensity.minimumDensity,
+                                    vertical: VisualDensity.minimumDensity,
+                                  ),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ),
+                              const SizedBox(height: 20.0),
+                              HbResponsiveButton(
+                                onTap: () async {
+                                  int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
+                                  bool permission = await CameraAndPhotoUtils.processAlbumPermission(version);
+                                  if (permission) {
+                                    if (context.mounted) {
+                                      context.pop();
+                                      context.push(AlbumScreen.routeName);
+                                    }
+                                  } else {
+                                    if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+                                  }
+                                },
+                                buttonText: buttonText,
+                                buttonTextStyle: HbTypos.btnTextStyleS.copyWith(color: Colors.white),
+                                btnSize: HbSize.btnS.size,
+                                color: HbColor.primaryColor,
+                                borderRadius: HbRound.borderRadiusM,
+                              )
+                            ])))));
+          });
+        });
   }
 }

@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/permission_dialog.dart';
+import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
+import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
 import 'package:hairbe_front/presentation/photo/component/grid_photo_item.dart';
 import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
-import 'package:image_picker/image_picker.dart';
 
 import 'album_view_model.dart';
 
@@ -88,11 +92,22 @@ class _PhotoGridScreenState extends ConsumerState<AlbumGridScreen> {
       ),
       child: GestureDetector(
         onTap: () async {
-          /// 급할때 이거쓰기
-          // final ImagePicker picker = ImagePicker();
-          // final XFile? photo = await picker.pickImage(source: ImageSource.camera);
+          bool granted = await CameraAndPhotoUtils.processCameraPermission();
+          if(!granted){
+            if(mounted) showPermissionDialog(context, '카메라 접근 권한을 허용해주세요.');
+          } else{
+            if(!mounted) return;
+            String? path = await context.push(HbCameraScreen.routeName);
 
-          context.push(HbCameraScreen.routeName);
+            if(path==null) return;
+            final bool free = ref.read(editorStateProvider).freeGeneration;
+            if (free) {
+              /// Todo: 무료 이미지 생성하기
+              if (mounted) context.push(EditorResultScreen.routeName);
+            } else {
+              if (mounted) context.push(EditorStylePickScreen.routeName);
+            }
+          }
         },
         child: Container(
           color: Colors.grey.withOpacity(0.5),
