@@ -102,7 +102,7 @@ class _PhotoGridScreenState extends ConsumerState<AlbumGridScreen> {
             if(path==null) return;
             final bool free = ref.read(editorStateProvider).freeGeneration;
             if (free) {
-              /// Todo: 무료 이미지 생성하기
+              await ref.read(editorStateProvider.notifier).requestGenerateFreeImage();
               if (mounted) context.push(EditorResultScreen.routeName);
             } else {
               if (mounted) context.push(EditorStylePickScreen.routeName);

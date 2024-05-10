@@ -1,13 +1,15 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/datasource/datasource/editor_image_remote_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/editor_local_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/editor_remote_datasource.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
-import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_response_model.dart';
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
@@ -16,15 +18,17 @@ final editorRepositoryProvider = Provider<EditorRepository>((ref) {
   EditorLocalDataSource editorLocalDataSource = ref.watch(editorLocalDataSourceProvider);
   EditorRemoteDataSource editorRemoteDataSource = ref.watch(editorRemoteDataSourceProvider);
   EditorImageRemoteDataSource editorImageRemoteDataSource = ref.watch(editorImageRemoteDataSourceProvider);
-  return EditorRepositoryImpl._(editorLocalDataSource, editorRemoteDataSource, editorImageRemoteDataSource);
+  FirebaseRemoteConfig firebaseRemoteConfig = ref.watch(firebaseRemoteConfigProvider).requireValue;
+  return EditorRepositoryImpl._(editorLocalDataSource, editorRemoteDataSource, editorImageRemoteDataSource, firebaseRemoteConfig);
 });
 
 class EditorRepositoryImpl implements EditorRepository {
   final EditorLocalDataSource _editorLocalDataSource;
   final EditorRemoteDataSource _editorRemoteDataSource;
   final EditorImageRemoteDataSource _editorImageRemoteDataSource;
+  final FirebaseRemoteConfig _firebaseRemoteConfig;
 
-  EditorRepositoryImpl._(this._editorLocalDataSource, this._editorRemoteDataSource, this._editorImageRemoteDataSource);
+  EditorRepositoryImpl._(this._editorLocalDataSource, this._editorRemoteDataSource, this._editorImageRemoteDataSource, this._firebaseRemoteConfig);
 
   @override
   String getOriginalImagePath(String imgName) => _editorLocalDataSource.getOriginalImagePath(imgName);
@@ -109,5 +113,24 @@ class EditorRepositoryImpl implements EditorRepository {
       throw Exception("server error");
     }
     return resp.data!;
+  }
+
+  // Todo: firebaseRemoteConfig 데이터를 어디서 받아와야하지..?
+  @override
+  List<String> getFreeHairStyles() {
+    final resp = _firebaseRemoteConfig.getString("free_generated_hair");
+    if(resp.isEmpty) throw Exception("Firebase remote config error");
+    final respJson = json.decode(resp);
+    List<dynamic> style = respJson['style'];
+    return style.map((e) => e.toString()).toList();
+  }
+
+  @override
+  List<String> getFreePreviewNames() {
+    final resp = _firebaseRemoteConfig.getString("free_preview_names");
+    if(resp.isEmpty) throw Exception("Firebase remote config error");
+    final respJson = json.decode(resp);
+    List<dynamic> style = respJson['names'];
+    return style.map((e) => e.toString()).toList();
   }
 }

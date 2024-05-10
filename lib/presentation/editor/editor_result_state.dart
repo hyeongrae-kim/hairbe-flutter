@@ -12,10 +12,12 @@ class EditorResultState with _$EditorResultState {
     required String originImgPath,
     required String originImgUrl,
     required bool freeGeneration,
+    required List<String> freePreviewNames,
     required bool hasResult,
     required Size imgSize,
     required List<GlobalKey> globalKeys,
     required int selectedImageIndex,
     required bool fromRecord,
+    required int waitRank,
   }) = _EditorResultState;
 }

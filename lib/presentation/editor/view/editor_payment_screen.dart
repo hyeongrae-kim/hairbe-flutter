@@ -257,7 +257,7 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
     return HbResponsiveButton(
       onTap: () async {
         try{
-          await ref.read(editorStateProvider.notifier).requestGenerateImage();
+          await ref.read(editorStateProvider.notifier).requestGeneratePaidImage();
         } on Exception catch(e){
           if(mounted) showErrorDialog(context, e.toString());
           return;

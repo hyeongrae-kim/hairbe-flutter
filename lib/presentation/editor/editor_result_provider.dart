@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/datasource/repository/editor_repository_impl.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
+import 'package:hairbe_front/domain/model/editor_request_result_response_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
 import 'package:hairbe_front/presentation/editor/editor_photo_save_provider.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
@@ -22,15 +23,17 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
       originImgPath: '',
       originImgUrl: '',
       freeGeneration: true,
+      freePreviewNames: [],
       hasResult: false,
       imgSize: const Size(0, 0),
       globalKeys: [],
       selectedImageIndex: 0,
       fromRecord: false,
+      waitRank: 0,
     );
   }
 
-  void fetchDataWhenRequestImage(String imageName, Size imageSize) {
+  void fetchDataWhenRequestImage(String imageName, Size imageSize, int waitRank) {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
     final String originImgPath = editorRepository.getOriginalImagePath(imageName);
     state = state.copyWith(
@@ -44,17 +47,19 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
       globalKeys: [],
       selectedImageIndex: 0,
       fromRecord: false,
+      waitRank: waitRank,
     );
   }
 
   Future<void> fetchDataWhenComplete(String imageName) async {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-    final resp = await editorRepository.getEditorRequestResultImages(imageName);
+    final EditorRequestResultResponseModel resp = await editorRepository.getEditorRequestResultImages(imageName);
     final String originImgPath = editorRepository.getOriginalImagePath(imageName);
 
     final String originImgUrl = resp.originImageUrl;
     final Size imageSize = Size(resp.imageWidth.toDouble(), resp.imageHeight.toDouble());
     final bool freeGeneration = resp.freeGeneration;
+    final List<String> freePreviewNames = freeGeneration ? editorRepository.getFreePreviewNames() : [];
     final List<EditorRequestResultModel> resultImages = resp.editorRequestResultDtoList;
 
     final List<GlobalKey> globalKeys = List.generate(resultImages.length, (index) => GlobalKey());
@@ -65,6 +70,7 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
       originImgPath: File(originImgPath).existsSync() ? originImgPath  : '',
       originImgUrl: originImgUrl,
       freeGeneration: freeGeneration,
+      freePreviewNames: freePreviewNames,
       hasResult: true,
       imgSize: imageSize,
       globalKeys: globalKeys,
@@ -84,12 +90,15 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
     final String originImgPath = editorRepository.getOriginalImagePath(imageName);
     final List<GlobalKey> globalKeys = List.generate(resultImages.length, (index) => GlobalKey());
 
+    final List<String> freePreviewNames = freeGeneration ? editorRepository.getFreePreviewNames() : [];
+
     state = state.copyWith(
       resultImages: resultImages,
       imageName: imageName,
       originImgPath: File(originImgPath).existsSync() ? originImgPath  : '' ,
       originImgUrl: originImgUrl,
       freeGeneration: freeGeneration,
+      freePreviewNames: freePreviewNames,
       hasResult: true,
       imgSize: imageSize,
       globalKeys: globalKeys,

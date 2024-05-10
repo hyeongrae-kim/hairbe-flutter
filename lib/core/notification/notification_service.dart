@@ -8,12 +8,15 @@ import 'package:hairbe_front/core/router/route_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
+import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 
 final notificationProvider = Provider<NotificationService>((ref) {
   final goRouter = ref.watch(routerProvider);
+  final userRepositoryImpl = ref.watch(userRepositoryImplProvider);
   return NotificationService._(
     FirebaseMessaging.instance,
     FlutterLocalNotificationsPlugin(),
+    userRepositoryImpl,
     goRouter,
     ref,
   );
@@ -22,10 +25,11 @@ final notificationProvider = Provider<NotificationService>((ref) {
 class NotificationService {
   final FirebaseMessaging _firebaseMessagingInstance;
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
+  final UserRepositoryImpl _userRepositoryImpl;
   final GoRouter _goRouter;
   final Ref _ref;
 
-  NotificationService._(this._firebaseMessagingInstance, this._flutterLocalNotificationsPlugin, this._goRouter, this._ref);
+  NotificationService._(this._firebaseMessagingInstance, this._flutterLocalNotificationsPlugin, this._userRepositoryImpl, this._goRouter, this._ref);
 
   void initialize() {
     _subscribeForegroundMessage();
@@ -55,6 +59,29 @@ class NotificationService {
       await _flutterLocalNotificationsPlugin.show(0, title, body, details);
     }
   }
+
+  // Future<void> getNotificationPermission() async {
+  //   if(Platform.isAndroid){
+  //     int version = await _userRepositoryImpl.getUserOsVersion();
+  //     if(version<13) return;
+  //   }
+  //   final resp = await _firebaseMessagingInstance.requestPermission(
+  //     alert: true,
+  //     announcement: false,
+  //     badge: false,
+  //     carPlay: false,
+  //     criticalAlert: false,
+  //     provisional: false,
+  //     sound: true,
+  //   );
+  //   if(Platform.isIOS){
+  //     await _firebaseMessagingInstance.setForegroundNotificationPresentationOptions(
+  //       alert: true,
+  //       badge: false,
+  //       sound: true,
+  //     );
+  //   }
+  // }
 
 // @pragma('vm:entry-point') // prevent delete when tree shaking
 // Future<void> _onBackgroundMessage(RemoteMessage message) async {}

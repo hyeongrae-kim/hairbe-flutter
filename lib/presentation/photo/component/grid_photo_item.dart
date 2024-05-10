@@ -143,7 +143,7 @@ class GridPhotoItem extends ConsumerWidget {
             builder: (context) {
               return const HbTextOnlyDialog(
                 title: '올바른 사진을 선택해주세요',
-                guide: '여러명이 있는 사진은 헤어 변경이 불가능합니다.',
+                guide: '여러 명이 있는 사진은 헤어 변경이 불가능합니다.',
                 btnText: '확인',
               );
             });
@@ -156,7 +156,7 @@ class GridPhotoItem extends ConsumerWidget {
         final bool free = ref.read(editorStateProvider).freeGeneration;
         ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
         if (free) {
-          /// Todo: 무료 이미지 생성하기
+          await ref.read(editorStateProvider.notifier).requestGenerateFreeImage();
           if (context.mounted) context.push(EditorResultScreen.routeName);
         } else {
           if (context.mounted) context.push(EditorStylePickScreen.routeName);

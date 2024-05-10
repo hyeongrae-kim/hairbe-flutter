@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
-import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_response_model.dart';
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 
@@ -33,4 +32,8 @@ abstract interface class EditorRepository {
   Future<String> validateImage(File file);
 
   Future<bool> deleteEditorRequest(String imageName);
+
+  List<String> getFreeHairStyles();
+
+  List<String> getFreePreviewNames();
 }

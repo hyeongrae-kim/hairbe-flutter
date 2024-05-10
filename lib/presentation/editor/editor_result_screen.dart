@@ -8,6 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/core/notification/notification_service.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/presentation/editor/component/image_save_dialog.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_photo_screen.dart';
@@ -145,8 +146,8 @@ class ImagesGeneratingLoadingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final double imgWidth = MediaQuery.sizeOf(context).width / 1.5;
     final editorResultState = ref.watch(editorResultProvider);
+    final int waitRank = editorResultState.waitRank;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 20.0, left: 20.0, right: 20.0),
@@ -202,28 +203,31 @@ class ImagesGeneratingLoadingScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 10.0),
               Text(
-                '대기순위: 10',
+                '대기 순위: ${waitRank+1}',
                 style: TextStyle(
                   fontSize: 13.0,
                   fontWeight: FontWeight.w500,
                   color: HbColor.darkGrey,
                 ),
               ),
-              Text(
-                '예상 완료시간: 100초',
-                style: TextStyle(
-                  fontSize: 13.0,
-                  fontWeight: FontWeight.w500,
-                  color: HbColor.darkGrey,
-                ),
-              ),
+              // Text(
+              //   '예상 완료시간: 100초',
+              //   style: TextStyle(
+              //     fontSize: 13.0,
+              //     fontWeight: FontWeight.w500,
+              //     color: HbColor.darkGrey,
+              //   ),
+              // ),
             ],
           ),
           const SizedBox(height: 50.0),
           Column(
             children: [
               HbResponsiveButton(
-                onTap: () {},
+                onTap: () {
+                  // NotificationService notificationService = ref.read(notificationProvider);
+                  // await notificationService.getNotificationPermission();
+                },
                 buttonText: '🔔 생성 완료시 알림받기',
                 buttonTextStyle: HbTypos.btnTextStyleS.copyWith(color: Colors.white),
                 btnSize: HbSize.btnS.size,
@@ -318,6 +322,7 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
             child: _body(
               hasResult: editorResultState.hasResult,
               resultImages: editorResultState.resultImages,
+              previewNames: editorResultState.freePreviewNames,
               originImgPath: editorResultState.originImgPath,
               gridElementRatio: gridElementRatio,
               context: context,
@@ -356,10 +361,17 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
   Widget _body({
     required bool hasResult,
     required List<EditorRequestResultModel> resultImages,
+    required List<String> previewNames,
     required String originImgPath,
     required double gridElementRatio,
     required BuildContext context,
   }) {
+    final screenW = MediaQuery.sizeOf(context).width;
+    final int itemCount = hasResult
+        ? previewNames.isEmpty
+            ? resultImages.length
+            : resultImages.length + previewNames.length
+        : 8;
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
@@ -379,22 +391,29 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
                   crossAxisSpacing: 5,
                   childAspectRatio: gridElementRatio,
                 ),
-                itemCount: hasResult ? resultImages.length : 8,
+                itemCount: itemCount,
                 itemBuilder: (BuildContext context, int index) {
-                  final double iconSize = (MediaQuery.sizeOf(context).width - 40 - 5) / 2 / 5.5;
+                  final double iconSize = (screenW - 40 - 5) / 2 / 5.5;
                   if (hasResult) {
-                    return _resultImg(
-                      imgPath: resultImages[index].imgUrl,
-                      hairStyleName: resultImages[index].displayName,
-                      iconSize: iconSize,
-                      index: index,
-                    );
+                    if (index < resultImages.length) {
+                      return _resultImg(
+                        imgPath: resultImages[index].imgUrl,
+                        hairStyleName: resultImages[index].displayName,
+                        iconSize: iconSize,
+                        index: index,
+                      );
+                    } else {
+                      return _previewImage(
+                        imgPath: resultImages[0].imgUrl,
+                        hairStyleName: previewNames[index - resultImages.length],
+                        iconSize: iconSize,
+                      );
+                    }
                   } else {
                     return _mockImg(
                       imgPath: originImgPath,
                       hairStyleName: '생성중입니다',
                       iconSize: iconSize,
-                      context: context,
                     );
                   }
                 })),
@@ -406,54 +425,122 @@ class ImagesGeneratingCompleteScreen extends ConsumerWidget {
     required String imgPath,
     required String hairStyleName,
     required double iconSize,
-    required BuildContext context,
   }) {
-    return Column(
-      children: [
-        Stack(
-          children: [
-            ClipRRect(
-              borderRadius: HbRound.borderRadiusM,
-              child: Image.file(
-                File(imgPath),
-                fit: BoxFit.fitWidth,
-              ),
+    return Consumer(builder: (context, ref, _) {
+      final imageWidth = ref.read(editorResultProvider).imgSize.width;
+      final imageHeight = ref.read(editorResultProvider).imgSize.height;
+      final widgetWidth = (MediaQuery.sizeOf(context).width - 40 - 5) / 2;
+      final ratio = widgetWidth / imageWidth;
+      final widgetHeight = imageHeight * ratio;
+
+      return Column(
+        children: [
+          ClipRRect(
+            borderRadius: HbRound.borderRadiusM,
+            child: Image.file(
+              File(imgPath),
+              fit: BoxFit.fitWidth,
+              width: widgetWidth,
+              height: widgetHeight,
             ),
-            Positioned(
-                bottom: 0.0,
-                right: 0.0,
-                child: Container(
-                    width: iconSize,
-                    height: iconSize,
-                    margin: const EdgeInsets.all(10.0),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.4),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Padding(
-                        padding: EdgeInsets.all(iconSize / 4),
-                        child: SvgPicture.asset(
-                          'asset/icons/custom_zoom.svg',
-                          fit: BoxFit.fitWidth,
-                        )))),
-          ],
-        ),
-        const SizedBox(height: 5.0),
-        SizedBox(
-          width: double.infinity,
-          height: 30.0,
-          child: Text(
-            hairStyleName,
-            style: const TextStyle(
-              fontSize: 15.0,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-            textAlign: TextAlign.left,
           ),
-        ),
-      ],
-    );
+          const SizedBox(height: 5.0),
+          SizedBox(
+              width: double.infinity,
+              height: 30.0,
+              child: Text(
+                hairStyleName,
+                style: const TextStyle(
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+                textAlign: TextAlign.left,
+              ))
+        ],
+      );
+    });
+  }
+
+  Widget _previewImage({
+    required String imgPath,
+    required String hairStyleName,
+    required double iconSize,
+  }) {
+    return Consumer(builder: (context, ref, _) {
+      final imageWidth = ref.read(editorResultProvider).imgSize.width;
+      final imageHeight = ref.read(editorResultProvider).imgSize.height;
+      final widgetWidth = (MediaQuery.sizeOf(context).width - 40 - 5) / 2;
+      final ratio = widgetWidth / imageWidth;
+      final widgetHeight = imageHeight * ratio;
+
+      return Column(
+        children: [
+          SizedBox(
+              width: widgetWidth,
+              height: widgetHeight,
+              child: Stack(children: [
+                ClipRRect(
+                    borderRadius: HbRound.borderRadiusM,
+                    child: CachedNetworkImage(
+                        width: widgetWidth,
+                        height: widgetHeight,
+                        imageUrl: imgPath,
+                        placeholder: (context, url) {
+                          return HbSkeletonWidget(
+                            animate: true,
+                            width: widgetWidth,
+                            height: widgetHeight,
+                            radius: HbRound.m,
+                          );
+                        },
+                        errorWidget: (context, url, error) {
+                          return Container(
+                              width: widgetWidth,
+                              height: widgetHeight,
+                              decoration: BoxDecoration(
+                                borderRadius: HbRound.borderRadiusM,
+                                color: Colors.black,
+                              ),
+                              child: const Center(
+                                  child: Text(
+                                '이미지를 불러올 수 없습니다.',
+                                style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.w400, color: Colors.white),
+                              )));
+                        },
+                        imageBuilder: (context, imageProvider) {
+                          return Image(
+                            image: imageProvider,
+                            fit: BoxFit.cover,
+                          );
+                        })),
+                Positioned.fill(
+                    child: ClipRRect(
+                        borderRadius: HbRound.borderRadiusM,
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(
+                            sigmaX: 10,
+                            sigmaY: 10,
+                          ),
+                          child: Container(color: Colors.transparent),
+                        )))
+              ])),
+          const SizedBox(height: 5.0),
+          SizedBox(
+              width: double.infinity,
+              height: 30.0,
+              child: Text(
+                hairStyleName,
+                style: const TextStyle(
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+                textAlign: TextAlign.left,
+              ))
+        ],
+      );
+    });
   }
 
   Widget _resultImg({
