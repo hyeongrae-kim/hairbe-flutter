@@ -1,13 +1,19 @@
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
 import 'package:hairbe_front/presentation/photo/album_state.dart';
 import 'package:hairbe_front/presentation/photo/album_view_model.dart';
 import 'package:hairbe_front/presentation/photo/album_grid_screen.dart';
+import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 
 class AlbumScreen extends ConsumerWidget {
@@ -22,7 +28,7 @@ class AlbumScreen extends ConsumerWidget {
     const String errorStr = '앨범을 불러오는데 실패하였습니다.';
 
     return switch (albumState) {
-      AsyncData(:final value) => _albumTabBarView(value, context, freeGeneration),
+      AsyncData(:final value) => _albumTabBarView(value, context, ref, freeGeneration),
       AsyncError() => const ErrorScreen(errorText: errorStr),
       _ => _loadingView(context, freeGeneration),
     };
@@ -70,9 +76,9 @@ class AlbumScreen extends ConsumerWidget {
     );
   }
 
-  Widget _albumTabBarView(AlbumState albumState, BuildContext context, bool freeGeneration) {
+  Widget _albumTabBarView(AlbumState albumState, BuildContext context, WidgetRef ref, bool freeGeneration) {
     if (albumState.albums.isEmpty) {
-      return _emptyView(context, freeGeneration);
+      return _emptyView(context, ref, freeGeneration);
     }
 
     return DefaultTabController(
@@ -131,7 +137,7 @@ class AlbumScreen extends ConsumerWidget {
     );
   }
 
-  Widget _emptyView(BuildContext context, bool freeGeneration) {
+  Widget _emptyView(BuildContext context, WidgetRef ref, bool freeGeneration) {
     return Scaffold(
       appBar: _appBar(context, freeGeneration),
       body: Center(
@@ -150,7 +156,34 @@ class AlbumScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 30.0),
               HbResponsiveButton(
-                onTap: () {},
+                onTap: () async {
+                  final cameraAndPhotoUtils = ref.read(cameraAndPhotoUtilsProvider);
+                  bool granted = await cameraAndPhotoUtils.processCameraPermission();
+                  if(!granted){
+                    if(context.mounted){
+                      showDialog(
+                          context: context,
+                          builder: (context) {
+                            return HbPermissionDialog(
+                              purpose: '카메라 접근을 위해\n접근 권한을 허용해주세요',
+                              openSettings: () async => AppSettings.openAppSettings(),
+                            );
+                          });
+                    }
+                  } else{
+                    if(!context.mounted) return;
+                    String? path = await context.push(HbCameraScreen.routeName);
+
+                    if(path==null) return;
+                    final bool free = ref.read(editorStateProvider).freeGeneration;
+                    if (free) {
+                      await ref.read(editorStateProvider.notifier).requestGenerateFreeImage();
+                      if (context.mounted) context.push(EditorResultScreen.routeName);
+                    } else {
+                      if (context.mounted) context.push(EditorStylePickScreen.routeName);
+                    }
+                  }
+                },
                 buttonText: '사진 촬영하러 가기',
                 buttonTextStyle: const TextStyle(
                   fontSize: 15.0,

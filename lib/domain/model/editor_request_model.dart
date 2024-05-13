@@ -7,6 +7,7 @@ part 'editor_request_model.g.dart';
 class EditorRequestModel{
   final bool complete;
   final bool freeGeneration;
+  final bool hasError;
   final String imageName;
   final int imageWidth;
   final int imageHeight;
@@ -17,6 +18,7 @@ class EditorRequestModel{
   EditorRequestModel({
     required this.complete,
     required this.freeGeneration,
+    required this.hasError,
     required this.imageName,
     required this.imageWidth,
     required this.imageHeight,

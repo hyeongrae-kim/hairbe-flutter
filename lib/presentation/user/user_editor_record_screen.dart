@@ -9,6 +9,7 @@ import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 import 'package:hairbe_front/presentation/user/component/editor_record_complete_card.dart';
+import 'package:hairbe_front/presentation/user/component/editor_record_error_card.dart';
 import 'package:hairbe_front/presentation/user/component/editor_record_loading_card.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_state.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
@@ -51,12 +52,15 @@ class _UserImageRecordScreenState extends ConsumerState<UserEditorRecordScreen> 
         padding: EdgeInsets.zero,
         itemBuilder: (BuildContext context, int index) {
           bool complete = editorRequests[index].complete;
-          if (complete) {
+          bool error = editorRequests[index].hasError;
+          if (complete && !error) {
             return EditorRecordCompleteCard(
               index: index,
               editorRequestModel: editorRequests[index],
               cardSize: screenW - 40,
             );
+          } else if (error){
+            return EditorRecordErrorCard(editorRequestModel: editorRequests[index], index: index);
           } else {
             return EditorRecordLoadingCard(editorRequestModel: editorRequests[index], index: index);
           }

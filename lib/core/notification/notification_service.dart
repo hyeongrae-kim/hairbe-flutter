@@ -1,14 +1,16 @@
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/core/router/route_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
-import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
+import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 final notificationProvider = Provider<NotificationService>((ref) {
   final goRouter = ref.watch(routerProvider);
@@ -51,7 +53,7 @@ class NotificationService {
     final currentRoutePath = _goRouter.routerDelegate.currentConfiguration.matches.last.matchedLocation;
     final currentImageName = _ref.read(editorResultProvider).imageName;
 
-    if(currentRoutePath==EditorResultScreen.routeName && currentImageName==messageImageName){
+    if (currentRoutePath == EditorResultScreen.routeName && currentImageName == messageImageName) {
       await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(messageImageName!);
     }
     if (title != null && body != null && Platform.isAndroid) {
@@ -60,28 +62,11 @@ class NotificationService {
     }
   }
 
-  // Future<void> getNotificationPermission() async {
-  //   if(Platform.isAndroid){
-  //     int version = await _userRepositoryImpl.getUserOsVersion();
-  //     if(version<13) return;
-  //   }
-  //   final resp = await _firebaseMessagingInstance.requestPermission(
-  //     alert: true,
-  //     announcement: false,
-  //     badge: false,
-  //     carPlay: false,
-  //     criticalAlert: false,
-  //     provisional: false,
-  //     sound: true,
-  //   );
-  //   if(Platform.isIOS){
-  //     await _firebaseMessagingInstance.setForegroundNotificationPresentationOptions(
-  //       alert: true,
-  //       badge: false,
-  //       sound: true,
-  //     );
-  //   }
-  // }
+  Future<PermissionStatus> getNotificationPermission() async {
+    final status = await Permission.notification.request();
+    print(status);
+    return status;
+  }
 
 // @pragma('vm:entry-point') // prevent delete when tree shaking
 // Future<void> _onBackgroundMessage(RemoteMessage message) async {}

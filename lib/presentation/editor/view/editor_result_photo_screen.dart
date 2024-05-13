@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_skeleton_widget.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_text_only_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
@@ -342,8 +344,8 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
   }
 
   Future<void> savePhoto() async {
-    int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
-    bool permission = await CameraAndPhotoUtils.processAlbumPermission(version);
+    final cameraAndPhotoUtils = ref.read(cameraAndPhotoUtilsProvider);
+    final bool permission = await cameraAndPhotoUtils.processAlbumPermission();
     if (permission) {
       final result = await ref.read(editorResultProvider.notifier).saveSingleImage();
       if (mounted) {
@@ -362,7 +364,16 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
         }
       }
     } else {
-      if (mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+      if (mounted) {
+        showDialog(
+            context: context,
+            builder: (context) {
+              return HbPermissionDialog(
+                purpose: '헤어비 서비스를 사용하기 위해서\n앨범 권한을 전체 허용해주세요.',
+                openSettings: () async => AppSettings.openAppSettings(),
+              );
+            });
+      }
     }
   }
 }

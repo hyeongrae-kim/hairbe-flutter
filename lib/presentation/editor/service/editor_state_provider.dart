@@ -9,15 +9,14 @@ import 'package:hairbe_front/datasource/datasource/payment_remote_datasource.dar
 import 'package:hairbe_front/datasource/repository/payment_repository_impl.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
-import 'package:hairbe_front/presentation/editor/editor_state.dart';
+import 'package:hairbe_front/presentation/editor/service/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
-import 'package:hairbe_front/presentation/editor/service/editor_service.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:image/image.dart' as img;
 
-import '../../datasource/repository/editor_repository_impl.dart';
-import '../../domain/repository/editor_repository.dart';
-import 'editor_result_provider.dart';
+import '../../../datasource/repository/editor_repository_impl.dart';
+import '../../../domain/repository/editor_repository.dart';
+import '../editor_result_provider.dart';
 
 final editorStateProvider = NotifierProvider<EditorStateNotifier, EditorState>(EditorStateNotifier.new);
 

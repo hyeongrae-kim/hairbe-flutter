@@ -1,16 +1,18 @@
 import 'dart:async';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_screen.dart';
-import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
+import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
 import 'package:hairbe_front/presentation/photo/component/grid_photo_item.dart';
 import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 
 import 'album_view_model.dart';
 
@@ -92,9 +94,19 @@ class _PhotoGridScreenState extends ConsumerState<AlbumGridScreen> {
       ),
       child: GestureDetector(
         onTap: () async {
-          bool granted = await CameraAndPhotoUtils.processCameraPermission();
+          final cameraAndPhotoUtils = ref.read(cameraAndPhotoUtilsProvider);
+          bool granted = await cameraAndPhotoUtils.processCameraPermission();
           if(!granted){
-            if(mounted) showPermissionDialog(context, '카메라 접근 권한을 허용해주세요.');
+            if(mounted){
+              showDialog(
+                  context: context,
+                  builder: (context) {
+                    return HbPermissionDialog(
+                      purpose: '카메라 접근을 위해\n접근 권한을 허용해주세요',
+                      openSettings: () async => AppSettings.openAppSettings(),
+                    );
+                  });
+            }
           } else{
             if(!mounted) return;
             String? path = await context.push(HbCameraScreen.routeName);

@@ -10,6 +10,7 @@ EditorRequestModel _$EditorRequestModelFromJson(Map<String, dynamic> json) =>
     EditorRequestModel(
       complete: json['complete'] as bool,
       freeGeneration: json['freeGeneration'] as bool,
+      hasError: json['hasError'] as bool,
       imageName: json['imageName'] as String,
       imageWidth: json['imageWidth'] as int,
       imageHeight: json['imageHeight'] as int,
@@ -26,6 +27,7 @@ Map<String, dynamic> _$EditorRequestModelToJson(EditorRequestModel instance) =>
     <String, dynamic>{
       'complete': instance.complete,
       'freeGeneration': instance.freeGeneration,
+      'hasError': instance.hasError,
       'imageName': instance.imageName,
       'imageWidth': instance.imageWidth,
       'imageHeight': instance.imageHeight,

@@ -94,20 +94,8 @@ class _EditorRecordLoadingCardState extends ConsumerState<EditorRecordLoadingCar
   }
 
   Widget _blurredImage(double cardWidth, double cardHeight) {
-    // String originalLocalImagePath = ref.read(userEditorRecordProvider.notifier).getLocalOriginalImagePath(widget.editorRequestModel.imageName);
     return Stack(
       children: [
-        // Positioned.fill(
-        //   child: Image.file(
-        //     File(originalLocalImagePath),
-        //     fit: BoxFit.cover,
-        //     errorBuilder: (context, error, stackTrace) {
-        //       return Container(
-        //         color: HbColor.skeletonGrey,
-        //       );
-        //     },
-        //   ),
-        // ),
         Positioned.fill(
             child: CachedNetworkImage(
                 imageUrl: widget.editorRequestModel.originalImageUrl,

@@ -1,21 +1,18 @@
+import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
-import 'package:hairbe_front/presentation/editor/view/editor_payment_screen.dart';
-import 'package:hairbe_front/presentation/editor/editor_state.dart';
-import 'package:hairbe_front/presentation/editor/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/service/editor_state.dart';
+import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
 import 'package:hairbe_front/presentation/photo/album_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
-import 'package:intl/intl.dart';
-
-import '../../../user/repository/user_repository_impl.dart';
 
 class EditorInitScreen extends ConsumerWidget {
   static String get routeName => '/editor_init';
@@ -130,7 +127,7 @@ class EditorInitScreen extends ConsumerWidget {
                     bottom: true,
                     child: IntrinsicHeight(
                         child: Padding(
-                            padding: const EdgeInsets.only(top: 20.0, bottom: 10.0, left: 20.0, right: 20.0),
+                            padding: const EdgeInsets.only(top: 20.0, bottom: 20.0, left: 20.0, right: 20.0),
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               const SizedBox(height: 5.0),
                               Text(
@@ -179,24 +176,35 @@ class EditorInitScreen extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(height: 20.0),
-                              HbResponsiveButton(
-                                onTap: () async {
-                                  int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
-                                  bool permission = await CameraAndPhotoUtils.processAlbumPermission(version);
-                                  if (permission) {
-                                    if (context.mounted) {
-                                      context.pop();
-                                      context.push(AlbumScreen.routeName);
+                              Expanded(
+                                child: HbResponsiveButton(
+                                  onTap: () async {
+                                    final cameraAndPhotoUtils = ref.read(cameraAndPhotoUtilsProvider);
+                                    final bool permission = await cameraAndPhotoUtils.processAlbumPermission();
+                                    if (permission) {
+                                      if (context.mounted) {
+                                        context.pop();
+                                        context.push(AlbumScreen.routeName);
+                                      }
+                                    } else {
+                                      if (context.mounted) {
+                                        showDialog(
+                                            context: context,
+                                            builder: (context) {
+                                              return HbPermissionDialog(
+                                                purpose: '헤어비 서비스를 사용하기 위해서\n앨범 권한을 전체 허용해주세요.',
+                                                openSettings: () async => AppSettings.openAppSettings(),
+                                              );
+                                            });
+                                      }
                                     }
-                                  } else {
-                                    if (context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
-                                  }
-                                },
-                                buttonText: buttonText,
-                                buttonTextStyle: HbTypos.btnTextStyleS.copyWith(color: Colors.white),
-                                btnSize: HbSize.btnS.size,
-                                color: HbColor.primaryColor,
-                                borderRadius: HbRound.borderRadiusM,
+                                  },
+                                  buttonText: buttonText,
+                                  buttonTextStyle: HbTypos.btnTextStyleS.copyWith(color: Colors.white),
+                                  btnSize: HbSize.btnS.size,
+                                  color: HbColor.primaryColor,
+                                  borderRadius: HbRound.borderRadiusM,
+                                ),
                               )
                             ])))));
           });
