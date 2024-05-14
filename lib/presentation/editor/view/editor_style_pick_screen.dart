@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,14 +45,14 @@ class EditorStylePickScreen extends ConsumerWidget {
             onTap: () {
               context.pop();
             },
-            child: const Row(
+            child: Row(
               children: [
                 Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  size: 24.0,
+                  size: HbSize.appBarIcon.size,
                   color: Colors.black,
                 ),
-                Text(
+                const Text(
                   '사진 변경하기',
                   style: TextStyle(
                     fontSize: 15.0,
@@ -116,6 +117,7 @@ class EditorStylePickScreen extends ConsumerWidget {
                           _thumbnailCard(thumbnails[index].thumbnailPath, thumbnailWidth / 4),
                           if (thumbnails[index].active && ref.read(editorStylePickProvider).requireValue.selected[index])
                             SizedBox.expand(
+                              // 선택된 스타일 테두리
                               child: Container(
                                 decoration: BoxDecoration(
                                   color: Colors.transparent,
@@ -125,6 +127,7 @@ class EditorStylePickScreen extends ConsumerWidget {
                             ),
                           if (thumbnails[index].active && ref.read(editorStylePickProvider).requireValue.selected[index])
                             Positioned(
+                              // 선택된 스타일 체크 아이콘
                               top: 0,
                               right: 0,
                               child: Container(
@@ -170,40 +173,36 @@ class EditorStylePickScreen extends ConsumerWidget {
   }
 
   Widget _thumbnailCard(String imagePath, double skeletonLogoWidth) {
-    return SizedBox(
-      width: double.infinity,
-      child: Image.network(
-        imagePath,
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return SizedBox.expand(
+    return CachedNetworkImage(
+      imageUrl: imagePath,
+      imageBuilder: (context, imageProvider) {
+        return Image(
+          image: imageProvider,
+          fit: BoxFit.fitWidth,
+        );
+      },
+      placeholder: (context, url) {
+        return SizedBox.expand(
             child: Container(
-              color: HbColor.skeletonGrey,
-              child: Center(
-                child: Image.asset(
+                color: HbColor.skeletonGrey,
+                child: Center(
+                    child: Image.asset(
                   'asset/img/skeleton_logo.webp',
                   width: skeletonLogoWidth,
                   fit: BoxFit.fitWidth,
-                ),
-              ),
-            ),
-          );
-        },
-        errorBuilder: (_, error, stackTrace) {
-          return SizedBox.expand(
+                ))));
+      },
+      errorWidget: (context, url, error) {
+        return SizedBox.expand(
             child: Container(
-              color: HbColor.skeletonGrey,
-              child: Center(
-                child: Image.asset(
+                color: HbColor.skeletonGrey,
+                child: Center(
+                    child: Image.asset(
                   'asset/img/skeleton_logo.webp',
                   width: skeletonLogoWidth,
                   fit: BoxFit.fitWidth,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+                ))));
+      },
     );
   }
 

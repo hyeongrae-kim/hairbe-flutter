@@ -168,9 +168,9 @@ class EditorResultLoadingScreen extends ConsumerWidget {
                 }
               }
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.close,
-              size: 24.0,
+              size: HbSize.appBarIcon.size,
               color: Colors.white,
             ),
           ),

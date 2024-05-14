@@ -23,21 +23,23 @@ class EditorInitScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final safePadding = MediaQuery.of(context).padding.bottom;
     return Scaffold(
-        body: Stack(children: [
-      _backgroundImg(),
-      _header(context),
-      Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: Padding(
+      body: Stack(children: [
+        _backgroundImg(),
+        _header(context),
+        Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Padding(
               padding: EdgeInsets.only(left: 20.0, right: 20.0, bottom: safePadding + 10),
               child: Column(children: [
                 _editorPayServiceButton(context, ref),
                 const SizedBox(height: 10.0),
                 _editorFreeServiceButton(context, ref),
-              ]))),
-    ]));
+              ]),
+            )),
+      ]),
+    );
   }
 
   Widget _backgroundImg() {
@@ -66,9 +68,9 @@ class EditorInitScreen extends ConsumerWidget {
                 onTap: () {
                   context.pop();
                 },
-                child: const Icon(
+                child: Icon(
                   Icons.close,
-                  size: 24.0,
+                  size: HbSize.appBarIcon.size,
                   color: Colors.white,
                 )),
           ])),

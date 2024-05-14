@@ -8,9 +8,11 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HbErrorDialog extends StatelessWidget {
+  final String errorType;
   final String errorText;
 
   const HbErrorDialog({
+    required this.errorType,
     required this.errorText,
     super.key,
   });
@@ -39,16 +41,18 @@ class HbErrorDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20.0),
-              Text(
-                Intl.message('errorDialogTitle'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 20.0,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black,
+              Flexible(
+                child: Text(
+                  errorType,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 20.0,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.black,
+                  ),
                 ),
               ),
-              const SizedBox(height: 20.0),
+              const SizedBox(height: 10.0),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

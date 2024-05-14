@@ -47,19 +47,24 @@ class NotificationService {
   // }
 
   Future<void> _onForegroundMessage(RemoteMessage message) async {
-    final String? title = message.notification?.title;
-    final String? body = message.notification?.body;
-    final String? messageImageName = message.data['imgName'];
+    try{
+      final String? title = message.notification?.title;
+      final String? body = message.notification?.body;
+      final String? messageImageName = message.data['imgName'];
 
-    final currentRoutePath = _goRouter.routerDelegate.currentConfiguration.matches.last.matchedLocation;
-    final currentImageName = _ref.read(editorResultProvider).imageName;
+      final currentRoutePath = _goRouter.routerDelegate.currentConfiguration.matches.last.matchedLocation;
+      final currentImageName = _ref.read(editorResultProvider).imageName;
 
-    if (currentRoutePath == EditorResultScreen.routeName && currentImageName == messageImageName) {
-      await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(messageImageName!);
-    }
-    if (title != null && body != null && Platform.isAndroid) {
-      const details = NotificationDetails(android: AndroidNotificationDetails('high_importance_channel', 'high_importance_notification'));
-      await _flutterLocalNotificationsPlugin.show(0, title, body, details, payload: jsonEncode(message.data));
+      if (currentRoutePath == EditorResultScreen.routeName && currentImageName == messageImageName) {
+        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(messageImageName!);
+      }
+      if (title != null && body != null && Platform.isAndroid) {
+        const details = NotificationDetails(android: AndroidNotificationDetails('high_importance_channel', 'high_importance_notification'));
+        await _flutterLocalNotificationsPlugin.show(0, title, body, details, payload: jsonEncode(message.data));
+      }
+    } catch(e) {
+      /// Todo: logging error
+      return;
     }
   }
 

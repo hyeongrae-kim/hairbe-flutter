@@ -2,8 +2,10 @@ import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/exception/base_exception.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
+import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_provider.dart';
 import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
@@ -13,6 +15,7 @@ import 'package:hairbe_front/presentation/photo/album_grid_screen.dart';
 import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 
@@ -56,9 +59,9 @@ class AlbumScreen extends ConsumerWidget {
         onPressed: () {
           context.pop();
         },
-        icon: const Icon(
+        icon: Icon(
           Icons.arrow_back_ios_new_rounded,
-          size: 24.0,
+          size: HbSize.appBarIcon.size,
           color: Colors.black,
         ),
       ),
@@ -173,13 +176,22 @@ class AlbumScreen extends ConsumerWidget {
                   } else{
                     if(!context.mounted) return;
                     String? path = await context.push(HbCameraScreen.routeName);
-
                     if(path==null) return;
+
                     final bool free = ref.read(editorStateProvider).freeGeneration;
                     if (free) {
-                      await ref.read(editorStateProvider.notifier).requestGenerateFreeImage();
-                      if (context.mounted) context.push(EditorResultScreen.routeName);
+                      try{
+                        await ref.read(editorStateProvider.notifier).requestGenerateFreeImage();
+                        if (context.mounted) context.push(EditorResultScreen.routeName);
+                      } on BaseException catch(e){
+                        if(context.mounted){
+                          showDialog(context: context, builder: (context){
+                            return HbErrorDialog(errorType: e.type, errorText: e.message);
+                          });
+                        }
+                      }
                     } else {
+                      if (ref.read(editorStylePickProvider).hasValue) await ref.read(editorStylePickProvider.notifier).fetchData();
                       if (context.mounted) context.push(EditorStylePickScreen.routeName);
                     }
                   }

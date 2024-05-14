@@ -1,9 +1,11 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/datasource/datasource/payment_remote_datasource.dart';
+import 'package:hairbe_front/common/exception/base_exception.dart';
+import 'package:hairbe_front/common/exception/custom_payment_exception.dart';
 import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/service/editor_state.dart';
@@ -133,13 +135,11 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
           color: Colors.black,
         ),
       ),
-      leading: IconButton(
-        onPressed: () {
-          context.pop();
-        },
-        icon: const Icon(
+      leading: GestureDetector(
+        onTap: () => context.pop(),
+        child: Icon(
           Icons.arrow_back_ios_new_rounded,
-          size: 24.0,
+          size: HbSize.appBarIcon.size,
           color: Colors.black,
         ),
       ),
@@ -150,6 +150,7 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
     final EditorState editorState = ref.watch(editorStateProvider);
     List<String> thumbnailUrls = editorState.selectedThumbnailUrl;
     const double thumbnailImageRatio = 3 / 4;
+    final double imageWidth = (MediaQuery.sizeOf(context).width - 40 - 10) / 3;
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),
@@ -166,12 +167,34 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
               ),
               itemCount: thumbnailUrls.length,
               itemBuilder: (BuildContext context, int index) {
-                return Image.network(
-                  thumbnailUrls[index],
-                  errorBuilder: (_, error, stackTrace) {
-                    return Container(
-                      width: double.infinity,
-                    );
+                return CachedNetworkImage(
+                  imageUrl: thumbnailUrls[index],
+                  imageBuilder: (context, imageProvider) {
+                    return Image(image: imageProvider);
+                  },
+                  placeholder: (context, url) {
+                    return SizedBox.expand(
+                        child: Container(
+                            color: HbColor.skeletonGrey,
+                            child: Padding(
+                              padding: EdgeInsets.all(imageWidth / 3),
+                              child: Center(
+                                  child: Image.asset(
+                                'asset/img/skeleton_logo.webp',
+                              )),
+                            )));
+                  },
+                  errorWidget: (context, url, error) {
+                    return SizedBox.expand(
+                        child: Container(
+                            color: HbColor.skeletonGrey,
+                            child: Padding(
+                              padding: EdgeInsets.all(imageWidth / 3),
+                              child: Center(
+                                  child: Image.asset(
+                                'asset/img/skeleton_logo.webp',
+                              )),
+                            )));
                   },
                 );
               },
@@ -310,7 +333,7 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
   Widget _paymentButton() {
     return HbResponsiveButton(
       onTap: () async {
-        if(_paying) return;
+        if (_paying) return;
         setState(() {
           _paying = true;
         });
@@ -319,14 +342,13 @@ class _EditorPaymentScreenState extends ConsumerState<EditorPaymentScreen> {
           setState(() {
             _paying = false;
           });
-        } on Exception catch (e) {
+        } on BaseException catch (e) {
           setState(() {
             _paying = false;
           });
-          if(e is PaymentException && e.message != PaymentException.rejectFromUser && mounted){
-            showDialog(context: context, builder: (context){
-              return HbErrorDialog(errorText: e.toString());
-            });
+          if (e is CustomPaymentException && e.message == CustomPaymentException.rejectFromUser) return;
+          if (mounted) {
+            showDialog(context: context, builder: (context) => HbErrorDialog(errorType: e.type, errorText: e.message));
           }
           return;
         }

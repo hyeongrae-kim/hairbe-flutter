@@ -40,12 +40,17 @@ class OutboundRouteService {
   }
 
   Future<void> _openFromTerminatedWithFcm() async {
-    final RemoteMessage? message = await _firebaseMessagingInstance.getInitialMessage();
+    try {
+      final RemoteMessage? message = await _firebaseMessagingInstance.getInitialMessage();
 
-    if (message != null && message.data['type'] == 'editor') {
-      String imageName = message.data['imgName'];
-      await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
-      _goRoute.push(EditorResultScreen.routeName);
+      if (message != null && message.data['type'] == 'editor') {
+        String imageName = message.data['imgName'];
+        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
+        _goRoute.push(EditorResultScreen.routeName);
+      }
+    } catch(e){
+      /// Todo: error logging
+      return;
     }
   }
 
@@ -56,24 +61,29 @@ class OutboundRouteService {
   }
 
   Future<void> _onMessage(Map<String, dynamic> data) async {
-    String? type = data['type'];
-    if (type != null && type == 'editor') {
-      String? imageName = data['imgName'];
-      if (imageName == null) return;
+    try{
+      String? type = data['type'];
+      if (type != null && type == 'editor') {
+        String? imageName = data['imgName'];
+        if (imageName == null) return;
 
-      final String currentRoutePath = _goRoute.routerDelegate.currentConfiguration.matches.last.matchedLocation;
-      final String currentImageName = _ref.read(editorResultProvider).imageName;
-      final bool hasResult = _ref.read(editorResultProvider).hasResult;
+        final String currentRoutePath = _goRoute.routerDelegate.currentConfiguration.matches.last.matchedLocation;
+        final String currentImageName = _ref.read(editorResultProvider).imageName;
+        final bool hasResult = _ref.read(editorResultProvider).hasResult;
 
-      if (currentRoutePath == EditorPaymentScreen.routeName) {
-        return;
-      } else if (currentRoutePath == EditorResultScreen.routeName) {
-        if (currentImageName == imageName && hasResult) return;
-        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
-      } else {
-        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
-        _goRoute.push(EditorResultScreen.routeName);
+        if (currentRoutePath == EditorPaymentScreen.routeName) {
+          return;
+        } else if (currentRoutePath == EditorResultScreen.routeName) {
+          if (currentImageName == imageName && hasResult) return;
+          await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
+        } else {
+          await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
+          _goRoute.push(EditorResultScreen.routeName);
+        }
       }
+    } catch(e){
+      /// Todo: logging error
+      return;
     }
   }
 

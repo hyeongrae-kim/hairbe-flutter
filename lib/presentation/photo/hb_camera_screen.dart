@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_text_only_dialog.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 import 'package:image/image.dart' as img;
@@ -366,12 +367,33 @@ class _HbCameraScreenState extends ConsumerState<HbCameraScreen> with WidgetsBin
       img.Image croppedImg = img.copyCrop(image, x: 0, y: 0, width: image.width, height: image.width * 4 ~/ 3);
       imageCache.clear();
       File(_imageFile!.path).writeAsBytesSync(img.encodeJpg(croppedImg), mode: FileMode.write);
-      result = await ref
-          .read(editorStateProvider.notifier)
-          .setOriginImage(File(_imageFile!.path), Size(croppedImg.width.toDouble(), croppedImg.height.toDouble()));
+      try {
+        result = await ref
+            .read(editorStateProvider.notifier)
+            .setOriginImage(File(_imageFile!.path), Size(croppedImg.width.toDouble(), croppedImg.height.toDouble()));
+      } catch (e) {
+        if (mounted) {
+          showDialog(
+              context: context,
+              builder: (context) {
+                return const HbErrorDialog(errorType: '사진 검증 오류', errorText: '유효한 사진인지 검사하던 중\n에러가 발생하였습니다.');
+              });
+        }
+      }
     } else {
-      result =
-          await ref.read(editorStateProvider.notifier).setOriginImage(File(_imageFile!.path), Size(image.width.toDouble(), image.height.toDouble()));
+      try {
+        result = await ref
+            .read(editorStateProvider.notifier)
+            .setOriginImage(File(_imageFile!.path), Size(image.width.toDouble(), image.height.toDouble()));
+      } catch (e) {
+        if (mounted) {
+          showDialog(
+              context: context,
+              builder: (context) {
+                return const HbErrorDialog(errorType: '사진 검증 오류', errorText: '유효한 사진인지 검사하던 중\n에러가 발생하였습니다.');
+              });
+        }
+      }
     }
 
     if (result == 0 && mounted) {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/exception/base_exception.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_provider.dart';
@@ -46,7 +47,7 @@ class GridPhotoItem extends ConsumerWidget {
             showDialog(
                 context: context,
                 builder: (BuildContext context) {
-                  return const HbErrorDialog(errorText: errorText);
+                  return const HbErrorDialog(errorType: '사진 불러오기 실패', errorText: errorText);
                 });
             ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
           } else {
@@ -123,7 +124,16 @@ class GridPhotoItem extends ConsumerWidget {
   }
 
   Future<void> _onPhotoTap(File photoFile, Size originalImgSize, BuildContext context, WidgetRef ref) async {
-    final int result = await ref.read(editorStateProvider.notifier).setOriginImage(photoFile, originalImgSize);
+    int result = 1;
+    try{
+      result = await ref.read(editorStateProvider.notifier).setOriginImage(photoFile, originalImgSize);
+    } catch(e){
+      if(context.mounted){
+        showDialog(context: context, builder: (context){
+          return const HbErrorDialog(errorType: '사진 검증 오류', errorText: '유효한 사진인지 검사하던 중\n에러가 발생하였습니다.');
+        });
+      }
+    }
 
     if (context.mounted) {
       if (result == 0) {
@@ -149,16 +159,21 @@ class GridPhotoItem extends ConsumerWidget {
             });
         ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
       } else {
-        if (ref.read(editorStylePickProvider).hasValue) {
-          await ref.read(editorStylePickProvider.notifier).fetchData();
-        }
-
         final bool free = ref.read(editorStateProvider).freeGeneration;
         ref.read(selectPhotoStateProvider.notifier).update((state) => -1);
         if (free) {
-          await ref.read(editorStateProvider.notifier).requestGenerateFreeImage();
-          if (context.mounted) context.push(EditorResultScreen.routeName);
+          try{
+            await ref.read(editorStateProvider.notifier).requestGenerateFreeImage();
+            if (context.mounted) context.push(EditorResultScreen.routeName);
+          } on BaseException catch(e){
+            if(context.mounted){
+              showDialog(context: context, builder: (context){
+                return HbErrorDialog(errorType: e.type, errorText: e.message);
+              });
+            }
+          }
         } else {
+          if (ref.read(editorStylePickProvider).hasValue) await ref.read(editorStylePickProvider.notifier).fetchData();
           if (context.mounted) context.push(EditorStylePickScreen.routeName);
         }
       }

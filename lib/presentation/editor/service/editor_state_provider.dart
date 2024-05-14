@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
-import 'package:hairbe_front/datasource/datasource/payment_remote_datasource.dart';
+import 'package:hairbe_front/common/exception/base_exception.dart';
+import 'package:hairbe_front/common/exception/custom_payment_exception.dart';
 import 'package:hairbe_front/datasource/repository/payment_repository_impl.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
@@ -130,60 +131,59 @@ class EditorStateNotifier extends Notifier<EditorState> {
   }
 
   Future<void> requestGenerateFreeImage() async {
-    final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-    final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
-
-    final List<String> freeStyles = editorRepository.getFreeHairStyles();
-    state = state.copyWith(selectedThumbnailName: freeStyles);
-
-    String? userUuid = userRepositoryImpl.getLocalUserUuid();
-    String? token = userRepositoryImpl.getLocalUserToken();
-    String imgPath = editorRepository.getOriginalImagePath(state.originImageName);
-    if (userUuid == null || token == null) throw Exception("유저 정보에 오류가 있습니다.");
-
     try {
+      final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+      final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
+
+      final List<String> freeStyles = editorRepository.getFreeHairStyles();
+      state = state.copyWith(selectedThumbnailName: freeStyles);
+
+      String? userUuid = userRepositoryImpl.getLocalUserUuid();
+      String? token = userRepositoryImpl.getLocalUserToken();
+      String imgPath = editorRepository.getOriginalImagePath(state.originImageName);
+      if (userUuid == null || token == null) throw BaseException(BaseException.userInfoException, '사용자 정보를 불러올 수 없습니다.');
+
       // 유저 이미지 s3서버 업로드
       final String uploadImageUrl = await editorRepository.getOriginalImageUploadUrl(state.gender.genderEn, state.originImageName);
       await editorRepository.uploadImageToRemoteStorage(File(imgPath), uploadImageUrl);
 
       // 이미지 생성 요청 전송
-      final int waitRank = await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
+      final int waitRank =
+          await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
       ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName, state.imageSize, waitRank);
     } catch (e) {
-      throw Exception("이미지 생성 요청 중\n서버에 문제가 생겼습니다.");
+      throw BaseException('이미지 생성 오류', '이미지 생성 요청 중\n오류가 발생하였습니다');
     }
   }
 
   Future<void> requestGeneratePaidImage() async {
-    final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-    final PaymentRepository paymentRepository = ref.read(paymentRepositoryProvider);
-    final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
-    String? userUuid = userRepositoryImpl.getLocalUserUuid();
-    String? token = userRepositoryImpl.getLocalUserToken();
-    String imgPath = editorRepository.getOriginalImagePath(state.originImageName);
-    if (userUuid == null || token == null) throw Exception("유저 정보에 오류가 있습니다.");
+    try {
+      final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
+      final PaymentRepository paymentRepository = ref.read(paymentRepositoryProvider);
+      final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
 
-    // 유저 이미지 s3서버 업로드
-    try{
+      String? userUuid = userRepositoryImpl.getLocalUserUuid();
+      String? token = userRepositoryImpl.getLocalUserToken();
+      String imgPath = editorRepository.getOriginalImagePath(state.originImageName);
+      if (userUuid == null || token == null) throw BaseException(BaseException.userInfoException, '사용자 정보를 불러올 수 없습니다.');
+
+      // 유저 이미지 s3서버 업로드
       final String uploadImageUrl = await editorRepository.getOriginalImageUploadUrl(state.gender.genderEn, state.originImageName);
       await editorRepository.uploadImageToRemoteStorage(File(imgPath), uploadImageUrl);
-    } catch(e){
-      throw Exception("이미지를 서버에 업로드 중 에러가 발생했습니다.");
-    }
 
-    // 결제 진행
-    try{
+      // 결제 진행
       await paymentRepository.purchaseAiHairShop();
-    } on PaymentException catch(e){
-      throw Exception(e.message);
-    }
-
-    // 이미지 생성 요청 전송
-    try {
-      final int waitRank = await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
-      ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName, state.imageSize, waitRank);
-    } catch (e) {
-      throw Exception("이미지 생성 요청 중\n서버에 문제가 생겼습니다.");
+      // 이미지 생성 요청 전송
+      try {
+        final int waitRank =
+        await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
+        ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName, state.imageSize, waitRank);
+      } catch (e) {
+        throw BaseException('서버 오류', '이미지 생성 요청 중\n서버에서 에러가 발생했습니다.');
+      }
+    } catch(e){
+      if(e is BaseException) rethrow;
+      throw BaseException('이미지 생성 오류', '이미지 생성 요청 중\n오류가 발생하였습니다');
     }
   }
 }

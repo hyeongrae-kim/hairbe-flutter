@@ -1,32 +1,16 @@
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:app_settings/app_settings.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
-import 'package:hairbe_front/core/notification/notification_service.dart';
-import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/presentation/editor/component/image_save_dialog.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_complete_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_loading_screen.dart';
-import 'package:hairbe_front/presentation/editor/view/editor_result_photo_screen.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_state.dart';
-import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
-import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
-import 'package:hairbe_front/presentation/ui/component/hb_skeleton_widget.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
-import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
-import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
-import 'package:hairbe_front/user/repository/user_repository_impl.dart';
-import 'package:intl/intl.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class EditorResultScreen extends ConsumerStatefulWidget {
   static String get routeName => '/editor_result_screen';
@@ -99,7 +83,7 @@ class _EditorResultScreenState extends ConsumerState<EditorResultScreen> {
                         },
                         child: Icon(
                           fromRecord ? Icons.arrow_back_ios_new_rounded : Icons.home_filled,
-                          size: 24.0,
+                          size: HbSize.appBarIcon.size,
                           color: Colors.black,
                         ),
                       ),

@@ -93,7 +93,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => const NoTransitionPage(child: SplashScreen()),
       ),
 
-      /// Common Pages
+      /// Init Pages
       GoRoute(
         path: '/',
         pageBuilder: (context, state) => const NoTransitionPage(child: RootTab()),
@@ -116,12 +116,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/camera/:type',
         builder: (context, state) => CameraScreen(type: state.pathParameters['type']!),
       ),
-      GoRoute(
-        path: ImageCropScreen.routeName,
-        pageBuilder: (context, state) {
-          return NoTransitionPage(child: ImageCropScreen(imgFilePath: state.uri.queryParameters['image_path']!));
-        },
-      ),
 
       /// Camera Pages New Version
       GoRoute(
@@ -138,10 +132,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       /// Editor Routes
-      GoRoute(
-        path: UserRecordScreen.routeName,
-        builder: (context, state) => const UserRecordScreen(),
-      ),
       GoRoute(
         path: EditorInitScreen.routeName,
         builder: (context, state) => const EditorInitScreen(),
@@ -163,13 +153,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const EditorResultPhotoScreen(),
       ),
 
-      /// Editor Old Routes
+      /// User Routes
       GoRoute(
-        path: EditorScreen.routeName,
-        builder: (context, state) => const EditorScreen(),
+        path: UserRecordScreen.routeName,
+        builder: (context, state) => const UserRecordScreen(),
       ),
-
-
 
       /// Report Routes
       GoRoute(
