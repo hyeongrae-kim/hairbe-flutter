@@ -163,18 +163,23 @@ class EditorStateNotifier extends Notifier<EditorState> {
     String imgPath = editorRepository.getOriginalImagePath(state.originImageName);
     if (userUuid == null || token == null) throw Exception("유저 정보에 오류가 있습니다.");
 
+    // 유저 이미지 s3서버 업로드
+    try{
+      final String uploadImageUrl = await editorRepository.getOriginalImageUploadUrl(state.gender.genderEn, state.originImageName);
+      await editorRepository.uploadImageToRemoteStorage(File(imgPath), uploadImageUrl);
+    } catch(e){
+      throw Exception("이미지를 서버에 업로드 중 에러가 발생했습니다.");
+    }
+
     // 결제 진행
     try{
       await paymentRepository.purchaseAiHairShop();
     } on PaymentException catch(e){
-      if (e.message != PaymentException.rejectFromUser) throw Exception(e.message);
+      throw Exception(e.message);
     }
 
+    // 이미지 생성 요청 전송
     try {
-      // 유저 이미지 s3서버 업로드
-      final String uploadImageUrl = await editorRepository.getOriginalImageUploadUrl(state.gender.genderEn, state.originImageName);
-      await editorRepository.uploadImageToRemoteStorage(File(imgPath), uploadImageUrl);
-      // 이미지 생성 요청 전송
       final int waitRank = await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
       ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName, state.imageSize, waitRank);
     } catch (e) {

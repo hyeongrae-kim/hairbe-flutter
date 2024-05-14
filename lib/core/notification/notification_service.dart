@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -58,14 +59,12 @@ class NotificationService {
     }
     if (title != null && body != null && Platform.isAndroid) {
       const details = NotificationDetails(android: AndroidNotificationDetails('high_importance_channel', 'high_importance_notification'));
-      await _flutterLocalNotificationsPlugin.show(0, title, body, details);
+      await _flutterLocalNotificationsPlugin.show(0, title, body, details, payload: jsonEncode(message.data));
     }
   }
 
-  Future<PermissionStatus> getNotificationPermission() async {
-    final status = await Permission.notification.request();
-    print(status);
-    return status;
+  Future<bool> getNotificationPermission() async {
+    return await Permission.notification.isGranted;
   }
 
 // @pragma('vm:entry-point') // prevent delete when tree shaking

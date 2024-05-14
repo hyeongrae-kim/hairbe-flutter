@@ -48,7 +48,7 @@ class _EditorResultScreenState extends ConsumerState<EditorResultScreen> {
           children: [
             const EditorResultCompleteScreen(),
             if (!editorResultState.hasResult) _blurBackground(),
-            if (editorResultState.hasResult) const EditorResultLoadingScreen(),
+            if (!editorResultState.hasResult) const EditorResultLoadingScreen(),
             if (editorResultState.hasResult) _completeHeader(editorResultState.fromRecord),
           ],
         ),

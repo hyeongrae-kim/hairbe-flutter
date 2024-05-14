@@ -50,6 +50,7 @@ class UserRecordScreen extends ConsumerWidget {
           color: Colors.black,
         ),
       ),
+      centerTitle: true,
       leading: GestureDetector(
         onTap: () {
           context.pop();

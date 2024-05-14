@@ -7,7 +7,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hairbe_front/common/model/update_state_enum.dart';
 import 'package:hairbe_front/env/build_config.dart';
 import 'package:hairbe_front/env/env.dart';
@@ -64,23 +63,11 @@ class InitializeUtil {
   }
 
   static Future<void> initializeFirebaseNotification() async {
-    final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
     FirebaseMessaging messaging = FirebaseMessaging.instance;
     /// 런타임 시 FCM 자동 초기화 다시 사용 설정
     await messaging.setAutoInitEnabled(true);
 
-    /// Android는 기본 설정이 foreground에서 푸시알림 수신 불가.
-    /// 이를 FlutterLocalNotificationsPlugin으로 해결
     if (Platform.isAndroid) {
-      await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(
-          const AndroidNotificationChannel('high_importance_channel', 'high_importance_notification', importance: Importance.max));
-
-      await flutterLocalNotificationsPlugin.initialize(
-        const InitializationSettings(
-          android: AndroidInitializationSettings("@mipmap/ic_launcher"),
-        ),
-      );
-
       final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
       final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
       String releaseVersion = androidInfo.version.release;
@@ -92,7 +79,6 @@ class InitializeUtil {
       } else {
         androidVersion = int.parse(releaseVersion.substring(0, dotIndex));
       }
-
 
       /// 안드로이드 버전이 13 이상일 경우 알림 허가를 받아야함.
       if (androidVersion >= 13) {

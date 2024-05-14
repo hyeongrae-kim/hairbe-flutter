@@ -21,12 +21,12 @@ if (localPropertiesFile.exists()) {
 
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
 if (flutterVersionCode == null) {
-    flutterVersionCode = '15'
+    flutterVersionCode = '17'
 }
 
 def flutterVersionName = localProperties.getProperty('flutter.versionName')
 if (flutterVersionName == null) {
-    flutterVersionName = '2.0.11'
+    flutterVersionName = '2.0.13'
 }
 
 //apply plugin: 'com.android.application'
@@ -100,7 +100,7 @@ android {
             applicationIdSuffix ".dev"
             resValue "string", "app_name", "HAIRBE_DEV"
         }
-        dev {
+        qa {
             dimension "build-type"
             applicationIdSuffix ".qa"
             resValue "string", "app_name", "HAIRBE_QA"

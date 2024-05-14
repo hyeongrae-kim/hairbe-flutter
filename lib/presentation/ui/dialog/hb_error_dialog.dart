@@ -21,6 +21,7 @@ class HbErrorDialog extends StatelessWidget {
 
     return Dialog(
       backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: HbRound.borderRadiusL,
       ),

@@ -9,6 +9,7 @@ import 'package:hairbe_front/core/notification/notification_service.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_one_btn_dialog.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
@@ -93,19 +94,23 @@ class EditorResultLoadingScreen extends ConsumerWidget {
                 onTap: () async {
                   NotificationService notificationService = ref.read(notificationProvider);
                   final status = await notificationService.getNotificationPermission();
-                  if (status == PermissionStatus.permanentlyDenied) {
+                  if (!status) {
                     if (context.mounted) {
                       showDialog(
                           context: context,
                           builder: (context) {
                             return HbPermissionDialog(
-                              purpose: '알림 수신을 위해\n설정에서 알림 설정을 허용해주세요.',
+                              purpose: '생성완료 알림 수신을 위해\n설정에서 알림을 허용해주세요.',
                               openSettings: () async => AppSettings.openNotificationSettings(),
                             );
                           });
                     }
                   } else {
-                    // 이미 알림설정이 완료됨.
+                    if(context.mounted){
+                      showDialog(context: context, builder: (context){
+                        return HbOneBtnDialog(guide: '알림 설정을 완료하였습니다.', btnText: '확인', onBtnTap: () => context.pop());
+                      });
+                    }
                   }
                 },
                 buttonText: '🔔 생성 완료시 알림받기',

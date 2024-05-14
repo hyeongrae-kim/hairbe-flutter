@@ -46,4 +46,10 @@ class HbTypos{
     fontSize: 18.0,
     fontWeight: FontWeight.w500,
   );
+
+  static TextStyle get termsTextStyle => const TextStyle(
+    fontSize: 10.0,
+    fontWeight: FontWeight.w400,
+    height: 0.0,
+  );
 }

@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/core/router/route_provider.dart';
@@ -8,25 +12,37 @@ import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart'
 
 final outboundRouteProvider = Provider<OutboundRouteService>((ref) {
   final goRoute = ref.watch(routerProvider);
-  return OutboundRouteService(FirebaseMessaging.instance, goRoute, ref);
+  return OutboundRouteService(
+    FirebaseMessaging.instance,
+    FlutterLocalNotificationsPlugin(),
+    goRoute,
+    ref,
+  );
 });
 
 class OutboundRouteService {
   final FirebaseMessaging _firebaseMessagingInstance;
+  final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
   final GoRouter _goRoute;
   final Ref _ref;
 
-  OutboundRouteService(this._firebaseMessagingInstance, this._goRoute, this._ref);
+  OutboundRouteService(
+    this._firebaseMessagingInstance,
+    this._flutterLocalNotificationsPlugin,
+    this._goRoute,
+    this._ref,
+  );
 
   void initializeOutboundRoute() async {
     await _openFromTerminatedWithFcm();
     _openFromNotTerminatedWithFcm();
+    _openFromAndroidForeground();
   }
 
   Future<void> _openFromTerminatedWithFcm() async {
     final RemoteMessage? message = await _firebaseMessagingInstance.getInitialMessage();
 
-    if(message!=null && message.data['type'] == 'editor'){
+    if (message != null && message.data['type'] == 'editor') {
       String imageName = message.data['imgName'];
       await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
       _goRoute.push(EditorResultScreen.routeName);
@@ -34,25 +50,47 @@ class OutboundRouteService {
   }
 
   void _openFromNotTerminatedWithFcm() {
-    FirebaseMessaging.onMessageOpenedApp.listen(_onMessage);
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
+      await _onMessage(message.data);
+    });
   }
 
-  void _onMessage(RemoteMessage message) async {
-    String? type = message.data['type'];
+  Future<void> _onMessage(Map<String, dynamic> data) async {
+    String? type = data['type'];
     if (type != null && type == 'editor') {
-      String? imageName = message.data['imgName'];
+      String? imageName = data['imgName'];
+      if (imageName == null) return;
 
-      final currentRoutePath = _goRoute.routerDelegate.currentConfiguration.matches.last.matchedLocation;
-      final currentImageName = _ref.read(editorResultProvider).imageName;
+      final String currentRoutePath = _goRoute.routerDelegate.currentConfiguration.matches.last.matchedLocation;
+      final String currentImageName = _ref.read(editorResultProvider).imageName;
+      final bool hasResult = _ref.read(editorResultProvider).hasResult;
 
-      if(currentRoutePath==EditorPaymentScreen.routeName){
+      if (currentRoutePath == EditorPaymentScreen.routeName) {
         return;
-      } else if(currentRoutePath==EditorResultScreen.routeName && currentImageName != imageName){
-          await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName!);
+      } else if (currentRoutePath == EditorResultScreen.routeName) {
+        if (currentImageName == imageName && hasResult) return;
+        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
       } else {
-        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName!);
+        await _ref.read(editorResultProvider.notifier).fetchDataWhenComplete(imageName);
         _goRoute.push(EditorResultScreen.routeName);
       }
     }
+  }
+
+  Future<void> _openFromAndroidForeground() async {
+    if (Platform.isIOS) return;
+    await _flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(
+        const AndroidNotificationChannel('high_importance_channel', 'high_importance_notification', importance: Importance.max));
+
+    await _flutterLocalNotificationsPlugin.initialize(
+      const InitializationSettings(
+        android: AndroidInitializationSettings("@mipmap/ic_launcher"),
+      ),
+      onDidReceiveNotificationResponse: (details) async {
+        if(details.payload==null) return;
+        Map<String, dynamic> data = jsonDecode(details.payload!);
+        await _onMessage(data);
+      },
+    );
   }
 }
