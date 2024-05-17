@@ -24,8 +24,10 @@ import 'package:hairbe_front/presentation/editor/view/editor_payment_screen.dart
 import 'package:hairbe_front/presentation/editor/view/editor_result_photo_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
+import 'package:hairbe_front/presentation/home/home_screen.dart';
 import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/photo/photo_detail_screen.dart';
+import 'package:hairbe_front/presentation/settings/settings_screen.dart';
 import 'package:hairbe_front/presentation/user/user_record_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
@@ -96,7 +98,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       /// Init Pages
       GoRoute(
         path: '/',
-        pageBuilder: (context, state) => const NoTransitionPage(child: RootTab()),
+        // pageBuilder: (context, state) => const NoTransitionPage(child: RootTab()),
+        pageBuilder: (context, state) => const NoTransitionPage(child: HomeScreen()),
       ),
       GoRoute(
         path: ServerRepairScreen.routeName,
@@ -184,6 +187,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/terms',
         builder: (context, state) => const TermsScreen(),
+      ),
+      GoRoute(
+        path: SettingsScreen.routeName,
+        pageBuilder: (context, state) {
+          return CustomTransitionPage(
+            child: const SettingsScreen(),
+            transitionDuration: const Duration(milliseconds: 100),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 1),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              );
+            },
+          );
+        },
       ),
       // GoRoute(
       //   path: '/private_agreement',

@@ -48,8 +48,15 @@ class HbTypos{
   );
 
   static TextStyle get termsTextStyle => const TextStyle(
+    color: Colors.black,
     fontSize: 10.0,
     fontWeight: FontWeight.w400,
     height: 0.0,
+  );
+
+  static TextStyle get appBarTitleTextStyle => const TextStyle(
+    color: Colors.black,
+    fontSize: 18.0,
+    fontWeight: FontWeight.w600,
   );
 }

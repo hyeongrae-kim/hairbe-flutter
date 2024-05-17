@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_screen.dart';
 import 'package:hairbe_front/presentation/user/user_report_record_screen.dart';
@@ -55,9 +56,9 @@ class UserRecordScreen extends ConsumerWidget {
         onTap: () {
           context.pop();
         },
-        child: const Icon(
+        child: Icon(
           Icons.arrow_back_ios_new_rounded,
-          size: 24.0,
+          size: HbSize.appBarIcon.size,
           color: Colors.black,
         ),
       ),

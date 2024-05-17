@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
@@ -9,6 +11,8 @@ import 'package:hairbe_front/common/view/home_screen.dart';
 import 'package:hairbe_front/core/notification/notification_service.dart';
 import 'package:hairbe_front/core/notification/outbound_route_service.dart';
 import 'package:hairbe_front/faceshape/provider/report_init_provider.dart';
+import 'package:hairbe_front/presentation/settings/settings_screen.dart';
+import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 
 import 'dart:math' as math;
 
@@ -109,18 +113,27 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
       backgroundColor: const Color(0xFFF3F3F3),
       centerTitle: false,
       elevation: 0,
-      title: const Padding(
-        padding: EdgeInsets.only(left: 13.0),
+      title: Padding(
+        padding: const EdgeInsets.only(left: 13.0),
         child: Text(
-          'HairBe',
+          'Hairbe',
           style: TextStyle(
             fontSize: 24.0,
             fontWeight: FontWeight.w500,
-            fontFamily: 'Inder',
+            // fontFamily: 'Inder',
           ),
         ),
       ),
       foregroundColor: Colors.black,
+      actions: [
+        GestureDetector(
+          onTap: () => context.push(SettingsScreen.routeName),
+          child: Padding(
+            padding: const EdgeInsets.only(right: 20.0),
+            child: Icon(Icons.menu, size: HbSize.appBarIcon.size),
+          ),
+        ),
+      ],
     );
   }
 

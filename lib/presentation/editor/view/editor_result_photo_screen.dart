@@ -15,6 +15,7 @@ import 'package:hairbe_front/presentation/ui/component/hb_skeleton_widget.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_text_only_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
+import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:intl/intl.dart';
 
@@ -102,14 +103,11 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
   AppBar _appBar() {
     return AppBar(
         backgroundColor: Colors.black,
-        // leadingWidth: ,
         leading: GestureDetector(
-          onTap: () {
-            context.pop();
-          },
-          child: const Icon(
+          onTap: () => context.pop(),
+          child: Icon(
             Icons.close,
-            size: 24.0,
+            size: HbSize.appBarIcon.size,
             color: Colors.white,
           ),
         ),

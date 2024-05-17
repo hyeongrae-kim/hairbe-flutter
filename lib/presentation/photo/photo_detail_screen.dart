@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/presentation/photo/photo_detail_screen_provider.dart';
+import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
@@ -59,9 +60,9 @@ class PhotoDetailScreen extends ConsumerWidget {
               onTap: () {
                 context.pop();
               },
-              child: const Icon(
+              child: Icon(
                 Icons.close,
-                size: 24.0,
+                size: HbSize.appBarIcon.size,
                 color: Colors.white,
               ),
             ),
