@@ -370,7 +370,7 @@ class _HbCameraScreenState extends ConsumerState<HbCameraScreen> with WidgetsBin
       try {
         result = await ref
             .read(editorStateProvider.notifier)
-            .setOriginImage(File(_imageFile!.path), Size(croppedImg.width.toDouble(), croppedImg.height.toDouble()));
+            .setOriginImage(File(_imageFile!.path), Size(croppedImg.width.toDouble(), croppedImg.height.toDouble()), false);
       } catch (e) {
         if (mounted) {
           showDialog(
@@ -384,7 +384,7 @@ class _HbCameraScreenState extends ConsumerState<HbCameraScreen> with WidgetsBin
       try {
         result = await ref
             .read(editorStateProvider.notifier)
-            .setOriginImage(File(_imageFile!.path), Size(image.width.toDouble(), image.height.toDouble()));
+            .setOriginImage(File(_imageFile!.path), Size(image.width.toDouble(), image.height.toDouble()), false);
       } catch (e) {
         if (mounted) {
           showDialog(

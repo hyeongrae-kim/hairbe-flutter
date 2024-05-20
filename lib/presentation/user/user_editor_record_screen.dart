@@ -49,20 +49,28 @@ class _UserImageRecordScreenState extends ConsumerState<UserEditorRecordScreen> 
         ref.read(userEditorRecordProvider.notifier).reloadData();
       },
       child: ListView.separated(
-        padding: EdgeInsets.zero,
         itemBuilder: (BuildContext context, int index) {
           bool complete = editorRequests[index].complete;
           bool error = editorRequests[index].hasError;
           if (complete && !error) {
-            return EditorRecordCompleteCard(
-              index: index,
-              editorRequestModel: editorRequests[index],
-              cardSize: screenW - 40,
+            return Padding(
+              padding: index==0 ? const EdgeInsets.only(top: 10.0) : EdgeInsets.zero,
+              child: EditorRecordCompleteCard(
+                index: index,
+                editorRequestModel: editorRequests[index],
+                cardSize: screenW - 40,
+              ),
             );
           } else if (error){
-            return EditorRecordErrorCard(editorRequestModel: editorRequests[index], index: index);
+            return Padding(
+              padding: index==0 ? const EdgeInsets.only(top: 10.0) : EdgeInsets.zero,
+              child: EditorRecordErrorCard(editorRequestModel: editorRequests[index], index: index),
+            );
           } else {
-            return EditorRecordLoadingCard(editorRequestModel: editorRequests[index], index: index);
+            return Padding(
+              padding: index==0 ? const EdgeInsets.only(top: 10.0) : EdgeInsets.zero,
+              child: EditorRecordLoadingCard(editorRequestModel: editorRequests[index], index: index),
+            );
           }
         },
         separatorBuilder: (BuildContext context, int index) {
@@ -153,11 +161,14 @@ class _UserImageRecordScreenState extends ConsumerState<UserEditorRecordScreen> 
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.zero,
       itemBuilder: (BuildContext context, int index) {
-        return HbSkeletonWidget(
-          animate: true,
-          width: screenW - 40,
-          height: screenW - 40,
-          radius: HbRound.xl,
+        return Padding(
+          padding: index==0 ? const EdgeInsets.only(top: 10.0) : EdgeInsets.zero,
+          child: HbSkeletonWidget(
+            animate: true,
+            width: screenW - 40,
+            height: screenW - 40,
+            radius: HbRound.xl,
+          ),
         );
       },
       separatorBuilder: (BuildContext context, int index) {

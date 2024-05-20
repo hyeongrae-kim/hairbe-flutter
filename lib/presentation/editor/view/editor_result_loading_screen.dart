@@ -14,7 +14,6 @@ import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class EditorResultLoadingScreen extends ConsumerWidget {
   const EditorResultLoadingScreen({super.key});
@@ -27,33 +26,23 @@ class EditorResultLoadingScreen extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20.0, left: 20.0, right: 20.0),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _header(context),
           Expanded(
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(50.0),
-                  child: ClipRRect(
-                    borderRadius: HbRound.borderRadiusXl,
-                    child: Image.file(
-                      File(editorResultState.originImgPath),
-                    ),
+            child: Padding(
+              padding: const EdgeInsets.all(50.0),
+              child: ClipRRect(
+                borderRadius: HbRound.borderRadiusXl,
+                child: AspectRatio(
+                  aspectRatio: 3/4,
+                  child: Image.file(
+                    File(editorResultState.originImgPath),
+                    fit: BoxFit.cover,
                   ),
                 ),
-                ClipRRect(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(
-                      sigmaX: 6,
-                      sigmaY: 6,
-                    ),
-                    child: Container(
-                      color: Colors.transparent,
-                    ),
-                  ),
-                )
-              ],
+              ),
             ),
           ),
           const Text(

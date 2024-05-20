@@ -2,26 +2,40 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
+import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_state.dart';
+import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_init_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_photo_screen.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
+import 'package:hairbe_front/presentation/photo/album_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_skeleton_widget.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_one_btn_dialog.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_vertical_two_btn_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 
-class EditorResultCompleteScreen extends ConsumerWidget {
+class EditorResultCompleteScreen extends ConsumerStatefulWidget {
   const EditorResultCompleteScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EditorResultCompleteScreen> createState() => _EditorResultCompleteScreenState();
+}
+
+class _EditorResultCompleteScreenState extends ConsumerState<EditorResultCompleteScreen> {
+  bool _loading = false;
+
+  @override
+  Widget build(BuildContext context) {
     final EditorResultState editorResultState = ref.watch(editorResultProvider);
 
     const String freeBtnText = '다양한 스타일 체험해보기';
@@ -36,11 +50,11 @@ class EditorResultCompleteScreen extends ConsumerWidget {
     final double gridElementRatio = gridElementW / gridElementH;
     final safePadding = MediaQuery.of(context).padding.bottom;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Stack(
-        children: [
-          Positioned.fill(
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: _body(
               hasResult: editorResultState.hasResult,
               resultImages: editorResultState.resultImages,
@@ -50,25 +64,19 @@ class EditorResultCompleteScreen extends ConsumerWidget {
               context: context,
             ),
           ),
-          Positioned(
-            bottom: safePadding + 10,
-            left: 20,
-            right: 20,
+        ),
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          child: Padding(
+            padding: EdgeInsets.only(left: 30.0, right: 30.0, bottom: safePadding + 10),
             child: HbResponsiveButton(
               onTap: () {
-                if(!editorResultState.fromRecord){
-                  final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
-                  for (var i = length; i > 0; i--) {
-                    String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
-                    if (routeName != '/') {
-                      context.pop();
-                    } else {
-                      break;
-                    }
-                  }
-                  context.push(EditorInitScreen.routeName);
+                if (editorResultState.freeGeneration) {
+                  freeButtonRouting(editorResultState);
                 } else {
-                  context.push(EditorInitScreen.routeName);
+                  paidButtonRouting(editorResultState);
                 }
               },
               buttonText: editorResultState.freeGeneration ? freeBtnText : paidBtnText,
@@ -81,8 +89,14 @@ class EditorResultCompleteScreen extends ConsumerWidget {
               gradient: LinearGradient(colors: HbColor.primaryGradientColor),
             ),
           ),
-        ],
-      ),
+        ),
+        if (_loading)
+          Positioned.fill(
+              child: Container(
+            color: Colors.black.withOpacity(0.5),
+            child: const CircularProgressIndicator(color: Colors.white),
+          )),
+      ],
     );
   }
 
@@ -106,10 +120,11 @@ class EditorResultCompleteScreen extends ConsumerWidget {
     final screenW = MediaQuery.sizeOf(context).width;
     final int itemCount = hasResult
         ? previewNames.isEmpty
-        ? resultImages.length
-        : resultImages.length + previewNames.length
+            ? resultImages.length
+            : resultImages.length + previewNames.length
         : 8;
     return CustomScrollView(
+      physics: const ClampingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
           child: _header(context),
@@ -154,6 +169,9 @@ class EditorResultCompleteScreen extends ConsumerWidget {
                     );
                   }
                 })),
+        const SliverToBoxAdapter(
+          child: SizedBox(height: 120.0),
+        ),
       ],
     );
   }
@@ -213,55 +231,70 @@ class EditorResultCompleteScreen extends ConsumerWidget {
 
       return Column(
         children: [
-          SizedBox(
-              width: widgetWidth,
-              height: widgetHeight,
-              child: Stack(children: [
-                ClipRRect(
-                    borderRadius: HbRound.borderRadiusM,
-                    child: CachedNetworkImage(
-                        width: widgetWidth,
-                        height: widgetHeight,
-                        imageUrl: imgPath,
-                        placeholder: (context, url) {
-                          return HbSkeletonWidget(
-                            animate: true,
-                            width: widgetWidth,
-                            height: widgetHeight,
-                            radius: HbRound.m,
-                          );
-                        },
-                        errorWidget: (context, url, error) {
-                          return Container(
+          GestureDetector(
+            onTap: () {
+              showDialog(
+                  context: context,
+                  builder: (context) {
+                    return HbVerticalTwoBtnDialog(
+                      guide: '다양한 스타일 체험하기를 통해\n10개의 스타일을 모두 체험해보세요!',
+                      topBtnText: '체험하러 가기',
+                      onTopBtnTap: () {},
+                      btmBtnText: '취소',
+                      onBtmBtnTap: () => context.pop(),
+                    );
+                  });
+            },
+            child: SizedBox(
+                width: widgetWidth,
+                height: widgetHeight,
+                child: Stack(children: [
+                  ClipRRect(
+                      borderRadius: HbRound.borderRadiusM,
+                      child: CachedNetworkImage(
+                          width: widgetWidth,
+                          height: widgetHeight,
+                          imageUrl: imgPath,
+                          placeholder: (context, url) {
+                            return HbSkeletonWidget(
+                              animate: true,
                               width: widgetWidth,
                               height: widgetHeight,
-                              decoration: BoxDecoration(
-                                borderRadius: HbRound.borderRadiusM,
-                                color: Colors.black,
-                              ),
-                              child: const Center(
-                                  child: Text(
-                                    '이미지를 불러올 수 없습니다.',
-                                    style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.w400, color: Colors.white),
-                                  )));
-                        },
-                        imageBuilder: (context, imageProvider) {
-                          return Image(
-                            image: imageProvider,
-                            fit: BoxFit.cover,
-                          );
-                        })),
-                Positioned.fill(
-                    child: ClipRRect(
-                        borderRadius: HbRound.borderRadiusM,
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(
-                            sigmaX: 10,
-                            sigmaY: 10,
-                          ),
-                          child: Container(color: Colors.transparent),
-                        )))
-              ])),
+                              radius: HbRound.m,
+                            );
+                          },
+                          errorWidget: (context, url, error) {
+                            return Container(
+                                width: widgetWidth,
+                                height: widgetHeight,
+                                decoration: BoxDecoration(
+                                  borderRadius: HbRound.borderRadiusM,
+                                  color: Colors.black,
+                                ),
+                                child: const Center(
+                                    child: Text(
+                                  '이미지를 불러올 수 없습니다.',
+                                  style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.w400, color: Colors.white),
+                                )));
+                          },
+                          imageBuilder: (context, imageProvider) {
+                            return Image(
+                              image: imageProvider,
+                              fit: BoxFit.cover,
+                            );
+                          })),
+                  Positioned.fill(
+                      child: ClipRRect(
+                          borderRadius: HbRound.borderRadiusM,
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(
+                              sigmaX: 10,
+                              sigmaY: 10,
+                            ),
+                            child: Container(color: Colors.transparent),
+                          )))
+                ])),
+          ),
           const SizedBox(height: 5.0),
           SizedBox(
               width: double.infinity,
@@ -370,5 +403,47 @@ class EditorResultCompleteScreen extends ConsumerWidget {
         ],
       );
     });
+  }
+
+  void paidButtonRouting(EditorResultState editorResultState) {
+    if (!editorResultState.fromRecord) {
+      final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
+      for (var i = length; i > 0; i--) {
+        String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
+        if (routeName != '/') {
+          context.pop();
+        } else {
+          break;
+        }
+      }
+      context.push(EditorInitScreen.routeName);
+    } else {
+      context.push(EditorInitScreen.routeName);
+    }
+  }
+
+  Future<void> freeButtonRouting(EditorResultState editorResultState) async {
+    if (editorResultState.originImgPath != '') {
+      setState(() => _loading = true);
+      await ref.read(editorStateProvider.notifier).setStateFromRecord(editorResultState.originImgPath, editorResultState.imgSize);
+      if (ref.read(editorStylePickProvider).hasValue) await ref.read(editorStylePickProvider.notifier).fetchData();
+      setState(() => _loading = false);
+    }
+    if (mounted) {
+      final length = GoRouter.of(context).routerDelegate.currentConfiguration.matches.length;
+      for (var i = length; i > 0; i--) {
+        String? routeName = GoRouter.of(context).routerDelegate.currentConfiguration.matches[i - 1].matchedLocation;
+        if (routeName != '/') {
+          context.pop();
+        } else {
+          break;
+        }
+      }
+      if (editorResultState.originImgPath != '') {
+        context.push(EditorStylePickScreen.routeName);
+      } else {
+        context.push(AlbumScreen.routeName);
+      }
+    }
   }
 }

@@ -98,7 +98,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       /// Init Pages
       GoRoute(
         path: '/',
-        // pageBuilder: (context, state) => const NoTransitionPage(child: RootTab()),
         pageBuilder: (context, state) => const NoTransitionPage(child: HomeScreen()),
       ),
       GoRoute(
@@ -159,7 +158,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       /// User Routes
       GoRoute(
         path: UserRecordScreen.routeName,
-        builder: (context, state) => const UserRecordScreen(),
+        pageBuilder: (context, state) {
+          return CustomTransitionPage(
+            child: const UserRecordScreen(),
+            transitionDuration: const Duration(milliseconds: 150),
+            reverseTransitionDuration: const Duration(milliseconds: 150),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 1),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              );
+            },
+          );
+        },
       ),
 
       /// Report Routes
@@ -193,7 +207,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) {
           return CustomTransitionPage(
             child: const SettingsScreen(),
-            transitionDuration: const Duration(milliseconds: 100),
+            transitionDuration: const Duration(milliseconds: 150),
+            reverseTransitionDuration: const Duration(milliseconds: 150),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return SlideTransition(
                 position: Tween<Offset>(
@@ -206,10 +221,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      // GoRoute(
-      //   path: '/private_agreement',
-      //   builder: (context, state) => const PrivateAgreementScreen(),
-      // ),
       GoRoute(
         path: ErrorScreen.routeName,
         builder: (context, state) => ErrorScreen(

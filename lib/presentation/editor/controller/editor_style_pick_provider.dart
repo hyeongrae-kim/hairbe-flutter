@@ -43,15 +43,15 @@ class EditorStylePickNotifier extends AsyncNotifier<EditorStylePickState> {
         currentCount--;
         newSelected[index] = false;
       } else {
-        if (currentCount < value.thumbnailImages.length) {
-          newSelected[index] = true;
-          currentCount++;
-        }
+        newSelected[index] = true;
+        currentCount++;
+        // if (currentCount < value.selected.length) {
+        // }
       }
       state = AsyncValue.data(value.copyWith(
         selected: newSelected,
         countSelected: currentCount,
-        maxSelect: currentCount >= value.selected.length,
+        maxSelect: currentCount == value.selected.length,
       ));
     });
   }

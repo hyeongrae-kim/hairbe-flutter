@@ -26,6 +26,7 @@ class _EditorResultScreenState extends ConsumerState<EditorResultScreen> {
   Widget build(BuildContext context) {
     final editorResultState = ref.watch(editorResultProvider);
     return Scaffold(
+      backgroundColor: Colors.white,
       body: PopScope(
         canPop: editorResultState.fromRecord,
         child: Stack(
@@ -56,48 +57,46 @@ class _EditorResultScreenState extends ConsumerState<EditorResultScreen> {
     );
   }
 
+
+
   Widget _completeHeader(bool fromRecord) {
     final topPadding = MediaQuery.paddingOf(context).top;
     final appbarSize = AppBar().preferredSize.height;
-    return ClipRRect(
-        child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: 10,
-              sigmaY: 10,
-            ),
+    return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        child: Container(
+            width: double.infinity,
+            height: appbarSize+topPadding,
+            color: Colors.white,
             child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Container(
-                    width: double.infinity,
-                    height: appbarSize,
-                    margin: EdgeInsets.only(top: topPadding),
-                    color: Colors.transparent,
-                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (fromRecord) {
-                            context.pop();
-                          } else {
-                            routeHome();
-                          }
-                        },
-                        child: Icon(
-                          fromRecord ? Icons.arrow_back_ios_new_rounded : Icons.home_filled,
-                          size: HbSize.appBarIcon.size,
+              padding: EdgeInsets.only(top: topPadding),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                GestureDetector(
+                  onTap: () {
+                    if (fromRecord) {
+                      context.pop();
+                    } else {
+                      routeHome();
+                    }
+                  },
+                  child: Icon(
+                    fromRecord ? Icons.arrow_back_ios_new_rounded : Icons.home_filled,
+                    size: HbSize.appBarIcon.size,
+                    color: Colors.black,
+                  ),
+                ),
+                GestureDetector(
+                    onTap: () {
+                      saveAll();
+                    },
+                    child: const Text('전체 저장',
+                        style: TextStyle(
+                          fontSize: 18.0,
+                          fontWeight: FontWeight.w500,
                           color: Colors.black,
-                        ),
-                      ),
-                      GestureDetector(
-                          onTap: () {
-                            saveAll();
-                          },
-                          child: const Text('전체 저장',
-                              style: TextStyle(
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.black,
-                              ))),
-                    ])))));
+                        ))),
+              ]),
+            )));
   }
 
   void saveAll() async {

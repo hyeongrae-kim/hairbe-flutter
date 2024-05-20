@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 
-class HbTwoBtnDialog extends StatelessWidget {
+class HbHorizonTwoBtnDialog extends StatelessWidget {
   final String title;
   final String guide;
   final String leftBtnText;
@@ -14,7 +13,7 @@ class HbTwoBtnDialog extends StatelessWidget {
   final void Function() onLeftBtnTap;
   final void Function() onRightBtnTap;
 
-  const HbTwoBtnDialog({
+  const HbHorizonTwoBtnDialog({
     required this.title,
     required this.guide,
     required this.leftBtnText,

@@ -1,21 +1,23 @@
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:image/image.dart' as img;
 import 'package:permission_handler/permission_handler.dart';
 
 final cameraAndPhotoUtilsProvider = Provider<CameraAndPhotoUtils>((ref) {
   final UserRepositoryImpl userRepositoryImpl = ref.watch(userRepositoryImplProvider);
-  return CameraAndPhotoUtils(userRepositoryImpl);
+  final tempDirectory = ref.watch(tempDirProvider).requireValue;
+  return CameraAndPhotoUtils(userRepositoryImpl, tempDirectory);
 });
 
 class CameraAndPhotoUtils {
   final UserRepositoryImpl _userRepositoryImpl;
+  final Directory _tempDirectory;
 
-  CameraAndPhotoUtils(this._userRepositoryImpl);
+  CameraAndPhotoUtils(this._userRepositoryImpl, this._tempDirectory);
 
   Future<bool> processAlbumPermission() async {
     int version = await _userRepositoryImpl.getUserOsVersion();
@@ -49,15 +51,23 @@ class CameraAndPhotoUtils {
     }
   }
 
-  static Size getFileImageSize(String imgPath) {
-    File imageFile = File(imgPath);
+  Size getFileImageSize(File imageFile) {
     Uint8List rawData = imageFile.readAsBytesSync();
-
     img.Image? image = img.decodeImage(rawData);
     if (image != null) {
       return Size(image.width.toDouble(), image.height.toDouble());
     } else {
       throw Exception("Fail to calculate image size from image util");
     }
+  }
+
+  Future<File> assetToFile(String assetPath, String name, String type) async {
+    final ByteData data = await rootBundle.load(assetPath);
+    final Uint8List bytes = data.buffer.asUint8List();
+    String tempPath = _tempDirectory.path;
+    File file = File('$tempPath/$name.$type');
+    if(file.existsSync()) return file;
+    await file.writeAsBytes(bytes);
+    return file;
   }
 }

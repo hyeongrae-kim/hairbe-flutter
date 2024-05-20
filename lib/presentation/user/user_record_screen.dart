@@ -31,10 +31,10 @@ class UserRecordScreen extends ConsumerWidget {
             appBar: _appBar(context),
             body: Column(children: [
               _tabBar(),
-              const Expanded(
+              Expanded(
                   child: Padding(
-                      padding: EdgeInsets.only(top: 20.0, left: 20.0, right: 20.0),
-                      child: TabBarView(children: [
+                      padding: EdgeInsets.symmetric(horizontal: HbSize.screenHorizontalPad.size),
+                      child: const TabBarView(children: [
                         UserEditorRecordScreen(),
                         UserReportRecordScreen(),
                       ])))
@@ -57,7 +57,7 @@ class UserRecordScreen extends ConsumerWidget {
           context.pop();
         },
         child: Icon(
-          Icons.arrow_back_ios_new_rounded,
+          Icons.close,
           size: HbSize.appBarIcon.size,
           color: Colors.black,
         ),

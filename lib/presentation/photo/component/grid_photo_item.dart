@@ -126,7 +126,7 @@ class GridPhotoItem extends ConsumerWidget {
   Future<void> _onPhotoTap(File photoFile, Size originalImgSize, BuildContext context, WidgetRef ref) async {
     int result = 1;
     try{
-      result = await ref.read(editorStateProvider.notifier).setOriginImage(photoFile, originalImgSize);
+      result = await ref.read(editorStateProvider.notifier).setOriginImage(photoFile, originalImgSize, false);
     } catch(e){
       if(context.mounted){
         showDialog(context: context, builder: (context){

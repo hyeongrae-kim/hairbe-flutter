@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:app_settings/app_settings.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -7,17 +8,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
+import 'package:hairbe_front/presentation/ui/calculate_widget_size_util.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_skeleton_widget.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_one_btn_dialog.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
-import 'package:hairbe_front/presentation/ui/dialog/hb_text_only_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
-import 'package:hairbe_front/user/repository/user_repository_impl.dart';
-import 'package:intl/intl.dart';
+import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 
 class EditorResultPhotoScreen extends ConsumerStatefulWidget {
   static String get routeName => '/editor_result_photo';
@@ -61,6 +62,17 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
     final editorResultState = ref.watch(editorResultProvider);
     final int currentIndex = editorResultState.selectedImageIndex;
 
+    double imageListTextMaxW = 75;
+    double imageListTextMaxH = 0;
+    for (final image in editorResultState.resultImages) {
+      Size size = CalculateWidgetSizeUtil.calOneLineTextSize(text: image.displayName, style: HbTypos.photoDisplayNameTextStyle);
+      imageListTextMaxW = max(imageListTextMaxW, size.width);
+      imageListTextMaxH = max(imageListTextMaxH, size.height);
+    }
+
+    final double imageListWidth = imageListTextMaxW;
+    final double imageListHeight = imageListWidth * 4 / 3;
+
     return Scaffold(
         backgroundColor: Colors.black,
         appBar: _appBar(),
@@ -77,11 +89,7 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
                     children: [
                       Text(
                         editorResultState.resultImages[currentIndex].displayName,
-                        style: const TextStyle(
-                          fontSize: 18.0,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
+                        style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600, color: Colors.white),
                       ),
                     ],
                   ),
@@ -90,12 +98,14 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
               ),
             ),
             SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.only(left: 20.0),
-                    child: SizedBox(
-                      height: MediaQuery.sizeOf(context).height / 8.5 + 20 + 10, // image Height + Spacer Height + Text Height
-                      child: _imageList(),
-                    )))
+              child: Padding(
+                padding: const EdgeInsets.only(left: 20.0),
+                child: SizedBox(
+                  height: imageListHeight + 20 + imageListTextMaxH, // image Height + Spacer Height + Text Height
+                  child: _imageList(imageListWidth, imageListHeight),
+                ),
+              ),
+            ),
           ],
         ));
   }
@@ -114,13 +124,13 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
         actions: [
           GestureDetector(
               onTap: () {
-                if(_throttle?.isActive ?? false){
+                if (_throttle?.isActive ?? false) {
                   return;
                 }
                 savePhoto();
-                _throttle = Timer(const Duration(milliseconds: 3000), (){
+                _throttle = Timer(const Duration(milliseconds: 3000), () {
                   _throttle?.cancel();
-                  _throttle==null;
+                  _throttle == null;
                 });
               },
               child: const Padding(
@@ -134,203 +144,173 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
   }
 
   Widget _image() {
-    final screenH = MediaQuery.sizeOf(context).height;
+    final imageW = MediaQuery.sizeOf(context).width;
+    final imageH = imageW * 4 / 3;
     final editorResultState = ref.watch(editorResultProvider);
-    List<EditorRequestResultModel>? images = editorResultState.resultImages;
+    final originalImgRatio = editorResultState.imgSize.width / editorResultState.imgSize.height;
+    final bool isFitWidth = originalImgRatio > 3 / 4;
+
+    List<EditorRequestResultModel> images = editorResultState.resultImages;
     String originalImagePath = editorResultState.originImgPath;
     String originalImageUrl = editorResultState.originImgUrl;
 
-    return SizedBox(
-      width: double.infinity,
-      height: screenH / 5 * 3,
-      child: TabBarView(
-        controller: _controller,
-        children: List.generate(
-          images.length,
-          (index) {
-            return Stack(
-              children: [
-                if (!contrastImage)
-                  CachedNetworkImage(
-                    width: double.infinity,
-                    height: screenH / 5 * 3,
-                    fit: BoxFit.cover,
-                    imageUrl: images[index].imgUrl,
-                    placeholder: (context, url) {
-                      return HbSkeletonWidget(
-                        animate: true,
-                        width: double.infinity,
-                        height: screenH / 5 * 3,
-                        radius: HbRound.m,
-                      );
-                    },
-                    errorWidget: (context, url, error) {
-                      return Container(
-                        width: double.infinity,
-                        height: screenH / 5 * 3,
-                        decoration: BoxDecoration(
-                          borderRadius: HbRound.borderRadiusM,
-                          color: Colors.black,
-                        ),
-                        child: const Center(
-                          child: Text(
-                            '이미지를 찾을 수 없습니다',
-                            style: TextStyle(fontSize: 17.0, fontWeight: FontWeight.w400, color: Colors.white),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                if (contrastImage && !File(originalImagePath).existsSync())
-                  CachedNetworkImage(
-                    width: double.infinity,
-                    height: screenH / 5 * 3,
-                    fit: BoxFit.cover,
+    return Container(
+      width: imageW,
+      height: imageH,
+      color: const Color(0xFF101010),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          TabBarView(
+            controller: _controller,
+            children: List.generate(
+              images.length,
+              (index) {
+                if (contrastImage && !File(originalImagePath).existsSync()) {
+                  return CachedNetworkImage(
+                    fit: isFitWidth ? BoxFit.fitWidth : BoxFit.fitHeight,
                     imageUrl: originalImageUrl,
                     errorWidget: (context, url, error) {
                       return Container(
-                        width: double.infinity,
-                        height: screenH / 5 * 3,
-                        decoration: BoxDecoration(
-                          borderRadius: HbRound.borderRadiusM,
-                          color: Colors.black,
-                        ),
+                        width: imageW,
+                        height: imageH,
+                        decoration: BoxDecoration(borderRadius: HbRound.borderRadiusM, color: Colors.black),
                         child: const Center(
-                          child: Text(
-                            '원본 이미지를 찾을 수 없습니다',
-                            style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.w400, color: Colors.white),
-                          ),
+                          child: Text('원본 이미지를 찾을 수 없습니다', style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.w400, color: Colors.white)),
                         ),
                       );
                     },
-                  ),
-                if (contrastImage && File(originalImagePath).existsSync())
-                  Image.file(
+                  );
+                } else if (contrastImage && File(originalImagePath).existsSync()) {
+                  return Image.file(
                     File(originalImagePath),
-                    height: screenH / 5 * 3,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Padding(
-                        padding: const EdgeInsets.all(15.0),
-                        child: Listener(
-                            onPointerDown: (_) {
-                              setState(() {
-                                contrastImage = true;
-                              });
-                            },
-                            onPointerUp: (_) {
-                              setState(() {
-                                contrastImage = false;
-                              });
-                            },
-                            child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.5),
-                                  borderRadius: HbRound.borderRadiusM,
-                                ),
-                                child: Padding(
-                                    padding: const EdgeInsets.only(top: 5.0, bottom: 5.0, left: 7.0, right: 7.0),
-                                    child: Column(children: [
-                                      Padding(
-                                        padding: const EdgeInsets.all(5.0),
-                                        child: SvgPicture.asset(
-                                          'asset/icons/contrast_icon.svg',
-                                          fit: BoxFit.fitWidth,
-                                        ),
-                                      ),
-                                      const Text('원본대조',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 10.0,
-                                            fontWeight: FontWeight.w400,
-                                          ))
-                                    ])))))),
-              ],
-            );
-          },
-        ),
+                    fit: isFitWidth ? BoxFit.fitWidth : BoxFit.fitHeight,
+                  );
+                } else {
+                  return CachedNetworkImage(
+                    fit: isFitWidth ? BoxFit.fitWidth : BoxFit.fitHeight,
+                    imageUrl: images[index].imgUrl,
+                    placeholder: (context, url) {
+                      return HbSkeletonWidget(animate: true, width: imageW, height: imageH, radius: HbRound.m);
+                    },
+                    errorWidget: (context, url, error) {
+                      return Container(
+                        width: imageW,
+                        height: imageH,
+                        decoration: BoxDecoration(borderRadius: HbRound.borderRadiusM, color: Colors.black),
+                        child: const Center(
+                          child: Text('이미지를 찾을 수 없습니다', style: TextStyle(fontSize: 17.0, fontWeight: FontWeight.w400, color: Colors.white)),
+                        ),
+                      );
+                    },
+                  );
+                }
+              },
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(15.0),
+              child: Listener(
+                onPointerDown: (_) {
+                  setState(() {
+                    contrastImage = true;
+                  });
+                },
+                onPointerUp: (_) {
+                  setState(() {
+                    contrastImage = false;
+                  });
+                },
+                child: _contrastIcon(),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _imageList() {
+  Widget _contrastIcon() {
+    return Container(
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.5),
+          borderRadius: HbRound.borderRadiusM,
+        ),
+        child: Padding(
+            padding: const EdgeInsets.only(top: 5.0, bottom: 5.0, left: 7.0, right: 7.0),
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.all(5.0),
+                child: SvgPicture.asset(
+                  'asset/icons/contrast_icon.svg',
+                  fit: BoxFit.fitWidth,
+                ),
+              ),
+              const Text('원본대조',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10.0,
+                    fontWeight: FontWeight.w400,
+                  ))
+            ])));
+  }
+
+  Widget _imageList(double imageW, double imageH) {
     final editorResultState = ref.watch(editorResultProvider);
-    List<EditorRequestResultModel>? images = editorResultState.resultImages;
+    List<EditorRequestResultModel> images = editorResultState.resultImages;
     List<GlobalKey> keys = editorResultState.globalKeys;
 
     return ListView.separated(
       scrollDirection: Axis.horizontal,
       itemCount: images.length,
       itemBuilder: (context, index) {
-        final double imgHeight = MediaQuery.sizeOf(context).height / 8.5;
-        final double ratio = imgHeight / editorResultState.imgSize.height;
-        final double imgWidth = editorResultState.imgSize.width * ratio;
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: imgHeight,
-              child: ClipRRect(
-                borderRadius: HbRound.borderRadiusM,
-                child: CachedNetworkImage(
-                  width: imgWidth,
-                  height: imgHeight,
-                  imageUrl: images[index].imgUrl,
-                  placeholder: (context, _) {
-                    return HbSkeletonWidget(
-                      animate: true,
-                      width: imgWidth,
-                      height: imgHeight,
-                      radius: HbRound.m,
-                    );
-                  },
-                  errorWidget: (context, url, error) {
-                    return Container(
-                      width: imgWidth,
-                      height: imgHeight,
-                      decoration: BoxDecoration(
-                        borderRadius: HbRound.borderRadiusM,
-                        color: Colors.white,
+            ClipRRect(
+              borderRadius: HbRound.borderRadiusM,
+              child: CachedNetworkImage(
+                width: imageW,
+                height: imageH,
+                fit: BoxFit.cover,
+                imageUrl: images[index].imgUrl,
+                placeholder: (context, _) {
+                  return HbSkeletonWidget(animate: true, width: imageW, height: imageH, radius: HbRound.m);
+                },
+                errorWidget: (context, url, error) {
+                  return Container(
+                    width: imageW,
+                    height: imageH,
+                    decoration: BoxDecoration(borderRadius: HbRound.borderRadiusM, color: Colors.white),
+                    child: const Center(
+                      child: Text(
+                        '이미지 로드 실패',
+                        style: TextStyle(fontSize: 8.0, fontWeight: FontWeight.w400, color: Colors.black),
                       ),
-                      child: const Center(
-                        child: Text(
-                          '이미지 로드 실패',
-                          style: TextStyle(fontSize: 8.0, fontWeight: FontWeight.w400, color: Colors.black),
-                        ),
-                      ),
-                    );
-                  },
-                  imageBuilder: (context, imageProvider) {
-                    return GestureDetector(
-                      key: keys[index],
-                      onTap: () {
-                        ref.read(editorResultProvider.notifier).setSelectedIndex(index);
-                        _controller.animateTo(index);
-                        Scrollable.ensureVisible(keys[index].currentContext!, alignment: 0.5, duration: const Duration(milliseconds: 350));
-                      },
-                      child: Image(image: imageProvider, fit: BoxFit.cover),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
+                imageBuilder: (context, imageProvider) {
+                  return GestureDetector(
+                    key: keys[index],
+                    onTap: () {
+                      ref.read(editorResultProvider.notifier).setSelectedIndex(index);
+                      _controller.animateTo(index);
+                      Scrollable.ensureVisible(keys[index].currentContext!, alignment: 0.5, duration: const Duration(milliseconds: 350));
+                    },
+                    child: Image(image: imageProvider, fit: BoxFit.cover, width: imageW, height: imageH),
+                  );
+                },
               ),
             ),
             const SizedBox(height: 10.0),
-            SizedBox(
-              height: 20.0,
-              child: Text(
-                images[index].displayName,
-                style: const TextStyle(
-                  fontSize: 13.0,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-                textAlign: TextAlign.left,
-              ),
+            Text(
+              images[index].displayName,
+              style: HbTypos.photoDisplayNameTextStyle.copyWith(color: Colors.white),
+              textAlign: TextAlign.left,
             ),
           ],
         );
@@ -351,13 +331,13 @@ class _EditorResultPhotoScreenState extends ConsumerState<EditorResultPhotoScree
           showDialog(
               context: context,
               builder: (context) {
-                return const HbTextOnlyDialog(title: '성공!', guide: '이미지 저장에 성공하였습니다', btnText: '확인');
+                return HbOneBtnDialog(guide: '이미지 저장에 성공하였습니다', btnText: '확인', onBtnTap: () => context.pop());
               });
         } else {
           showDialog(
               context: context,
               builder: (context) {
-                return const HbTextOnlyDialog(title: '실패', guide: '이미지 저장에 실패하였습니다', btnText: '확인');
+                return const HbErrorDialog(errorType: '저장 실패', errorText: '이미지 저장에 실패하였습니다');
               });
         }
       }

@@ -6,7 +6,6 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/common/exception/base_exception.dart';
-import 'package:hairbe_front/common/exception/custom_payment_exception.dart';
 import 'package:hairbe_front/datasource/repository/payment_repository_impl.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
@@ -54,21 +53,24 @@ class EditorStateNotifier extends Notifier<EditorState> {
     state = state.copyWith(imageSize: imageSize);
   }
 
-  Future<int> setOriginImage(File file, Size imageSize) async {
+  Future<int> setOriginImage(File file, Size imageSize, bool fromRecordButton) async {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
 
     /// 이미지 사람 수 확인
-    final options = FaceDetectorOptions(
-      performanceMode: FaceDetectorMode.accurate,
-    );
-    final faceDetector = FaceDetector(options: options);
-    List<Face> faces = await faceDetector.processImage(
-      InputImage.fromFile(file),
-    );
-    if (faces.isEmpty) {
-      return 0;
-    } else if (faces.length > 1) {
-      return faces.length;
+    if(!fromRecordButton){
+      final options = FaceDetectorOptions(
+        performanceMode: FaceDetectorMode.accurate,
+      );
+      final faceDetector = FaceDetector(options: options);
+      List<Face> faces = await faceDetector.processImage(
+        InputImage.fromFile(file),
+      );
+      faceDetector.close();
+      if (faces.isEmpty) {
+        return 0;
+      } else if (faces.length > 1) {
+        return faces.length;
+      }
     }
 
     /// 이미지 압축
@@ -113,8 +115,10 @@ class EditorStateNotifier extends Notifier<EditorState> {
     final String imgName = await editorRepository.saveOriginalImageToLocal(compressImgRawData);
     final String imagePath = editorRepository.getOriginalImagePath(imgName);
 
-    final String result = await editorRepository.validateImage(File(imagePath));
-    if (result != 'Ok') return 0;
+    if(!fromRecordButton){
+      final String result = await editorRepository.validateImage(File(imagePath));
+      if (result != 'Ok') return 0;
+    }
 
     state = state.copyWith(originImageName: imgName, imageSize: Size(imgWidth, imgHeight));
     return 1;
@@ -128,6 +132,29 @@ class EditorStateNotifier extends Notifier<EditorState> {
       selectedThumbnailName: thumbnailNames,
       selectedThumbnailUrl: thumbnailUrls,
     );
+  }
+
+  Future<void> setStateFromRecord(String? originImgPath, Size imgSize) async {
+    if(originImgPath==null){
+      state = EditorState(
+        gender: Gender.women,
+        originImageName: '',
+        freeGeneration: false,
+        selectedThumbnailName: [],
+        selectedThumbnailUrl: [],
+        imageSize: const Size(0, 0),
+      );
+    } else{
+      state = EditorState(
+        gender: Gender.women,
+        originImageName: '',
+        freeGeneration: false,
+        selectedThumbnailName: [],
+        selectedThumbnailUrl: [],
+        imageSize: imgSize,
+      );
+      await setOriginImage(File(originImgPath), imgSize, true);
+    }
   }
 
   Future<void> requestGenerateFreeImage() async {

@@ -38,8 +38,11 @@ class UserReportRecordScreen extends ConsumerWidget {
       },
       child: ListView.separated(
         itemBuilder: (BuildContext context, int index) {
-          return ReportRecordCard(
-            faceShapeReportHistoryModel: results[index],
+          return Padding(
+            padding: index==0 ? const EdgeInsets.only(top: 10.0) : EdgeInsets.zero,
+            child: ReportRecordCard(
+              faceShapeReportHistoryModel: results[index],
+            ),
           );
         },
         separatorBuilder: (BuildContext context, int index) {

@@ -244,7 +244,7 @@ class EditorStylePickScreen extends ConsumerWidget {
 
   Widget _goPaymentPageButton(BuildContext context, WidgetRef ref) {
     final editorStylePickState = ref.watch(editorStylePickProvider);
-    bool maxSelect = editorStylePickState is AsyncData ? editorStylePickState.requireValue.countSelected > 0 : false;
+    bool maxSelect = editorStylePickState is AsyncData ? editorStylePickState.requireValue.maxSelect : false;
     return HbResponsiveButton(
       onTap: () {
         if (maxSelect) {
