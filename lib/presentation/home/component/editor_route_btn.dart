@@ -150,7 +150,6 @@ class _EditorRouteButtonState extends State<EditorRouteButton> with TickerProvid
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        print('on tap at top');
         context.push(EditorInitScreen.routeName);
       },
       child: Container(
@@ -254,6 +253,7 @@ class _EditorRouteButtonState extends State<EditorRouteButton> with TickerProvid
                 onPanUpdate: (details) {
                   RenderBox box = context.findRenderObject() as RenderBox;
                   Offset localPosition = box.globalToLocal(details.globalPosition);
+                  if(localPosition.dx < _sliderButtonSize/2+10 || localPosition.dx > widget.buttonW-_sliderButtonSize/2-10) return;
                   setState(() {
                     sliderPosition = localPosition.dx;
                   });
