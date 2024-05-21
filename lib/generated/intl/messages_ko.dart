@@ -114,8 +114,6 @@ class MessageLookup extends MessageLookupByLibrary {
         "errorMsgWaitRankServer":
             MessageLookupByLibrary.simpleMessage("이미지 생성에 실패했습니다."),
         "faceReportButton": MessageLookupByLibrary.simpleMessage("얼굴형 분석하러 가기"),
-        "faceReportHistoryButton":
-            MessageLookupByLibrary.simpleMessage("나의 검사지 확인하기"),
         "faceReportHistoryEmptyDesc": MessageLookupByLibrary.simpleMessage(
             "아직 분석 기록이 없어요 😢\n얼굴형을 분석하고,\n어울리는 헤어를 찾아보세요!"),
         "faceReportHistoryTitle":
@@ -200,6 +198,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "termsButton": MessageLookupByLibrary.simpleMessage("이용약관"),
         "title": MessageLookupByLibrary.simpleMessage("헤어비"),
         "updateLaterButton": MessageLookupByLibrary.simpleMessage("나중에 하기"),
+        "userHistoryButton": MessageLookupByLibrary.simpleMessage("내 결과 확인하기"),
         "weekNoShowMsg": MessageLookupByLibrary.simpleMessage("일주일 동안 보지 않기"),
         "yesButton": MessageLookupByLibrary.simpleMessage("예")
       };

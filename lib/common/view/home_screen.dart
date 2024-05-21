@@ -70,7 +70,7 @@ class HomeScreen extends ConsumerWidget {
           onTap: () => context.push('/report_history'),
           child: menuButton(
             screenW,
-            Intl.message('faceReportHistoryButton'),
+            Intl.message('userHistoryButton'),
             PRIMARY_BLUE,
             Icons.history_outlined,
           ),

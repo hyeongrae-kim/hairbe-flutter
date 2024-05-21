@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
+import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -221,6 +222,7 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen> with SingleTickerProv
     return AppBar(
       backgroundColor: Colors.white,
       elevation: 0,
+      surfaceTintColor: Colors.white,
       centerTitle: true,
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1.0),
@@ -288,27 +290,15 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen> with SingleTickerProv
         try {
           File? imageFile = await e.file;
           if(imageFile==null){
-            if(context.mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
+            if(mounted) showErrorDialog(context, Intl.message('errorMsgImageLoading'));
           } else{
-            // final tempDir = await ref.read(tempDirProvider);
-            // final String imgPath = '${tempDir.path}/$EDITOR_IMAGE_DIR_NAME/$EDITOR_CROP_IAMGE_NAME.jpeg';
-            // if(!Directory('${tempDir.path}/$EDITOR_IMAGE_DIR_NAME').existsSync()){
-            //   await Directory('${tempDir.path}/$EDITOR_IMAGE_DIR_NAME').create();
-            // }
-            // final cmd = img.Command()
-            //   ..decodeImageFile(imageFile.path)
-            //   ..bakeOrientation()
-            //   ..writeToFile(imgPath);
-            // imageCache.clear();
-            // await cmd.executeThread();
-
-            if(context.mounted) context.push(Uri(path: ImageCropScreen.routeName, queryParameters: {'image_path': imageFile.path}).toString());
+            if(mounted) context.push(Uri(path: ImageCropScreen.routeName, queryParameters: {'image_path': imageFile.path}).toString());
           }
           setState(() {
             _selectedIdx = -1;
           });
         } catch(e){
-          showErrorDialog(context, Intl.message('errorMsgStorage'),);
+          if(mounted) showErrorDialog(context, Intl.message('errorMsgStorage'),);
           setState(() {
             _selectedIdx = -1;
           });
@@ -353,19 +343,11 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen> with SingleTickerProv
   Widget _cameraButton() {
     return GestureDetector(
       onTap: () async {
-        var checkStatus = await Permission.camera.status;
-        if (checkStatus.isDenied) {
-          await [Permission.camera].request();
-          bool isCameraAccepted = await Permission.camera.isGranted;
-          if (isCameraAccepted) {
-            if (context.mounted) context.push('/camera/$CAMERA_TYPE_EDITOR');
-          } else {
-            if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
-          }
-        } else if (checkStatus.isPermanentlyDenied) {
-          if (context.mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
+        final bool granted = await ref.read(cameraAndPhotoUtilsProvider).processAlbumPermission();
+        if(granted){
+          if(mounted) context.push('/camera/$CAMERA_TYPE_EDITOR');
         } else {
-          if (context.mounted) context.push('/camera/$CAMERA_TYPE_EDITOR');
+          if(mounted) showPermissionDialog(context, Intl.message('cameraAccessRightsDesc'));
         }
       },
       child: Padding(

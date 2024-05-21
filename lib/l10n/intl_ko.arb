@@ -52,7 +52,7 @@
     "aiHairEditor": "AI 헤어 에디터",
     "aiHairEditorDescription": "AI 헤어스타일 체험을 통해,\n나에게 맞는 스타일을 찾아보세요!",
     "faceReportButton": "얼굴형 분석하러 가기",
-    "faceReportHistoryButton": "나의 검사지 확인하기",
+    "userHistoryButton": "내 결과 확인하기",
     "reviewButton": "카카오톡을 통해 유저 목소리를 들려주세요!",
     "privacyButton": "개인정보 처리방침",
     "termsButton": "이용약관",

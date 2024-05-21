@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/component/default_appbar.dart';
+import 'package:hairbe_front/common/component/permission_dialog.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
@@ -8,7 +9,6 @@ import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/album_screen.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
-import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
@@ -78,20 +78,41 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
             const SizedBox(height: 10.0),
             GestureDetector(
               onTap: () async {
+                GACustomEvents.logButtonClick('WomenEditorButton');
+                if (hairEditorState == HairEditorState.loading) {
+                  showImageGeneratingDialog(context);
+                  return;
+                } else {
+                  final bool granted = await ref.read(cameraAndPhotoUtilsProvider).processAlbumPermission();
+                  if(granted){
+                    ref.read(hairEditorPartTypeProvider.notifier).update((state) => WOMEN_EDITOR);
+                    if(context.mounted) context.push(AlbumScreen.routeName);
+                  } else {
+                    if(context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+                  }
+                }
+              },
+              child: EditorAnimationCard(
+                beforeImgUrl: 'asset/img/home_editor2-1.png',
+                afterImgUrl: 'asset/img/home_editor2-2.png',
+                title: Intl.message('lengthCreateButtonTitle'),
+                description: Intl.message('lengthCreateButtonDesc'),
+              ),
+            ),
+            const SizedBox(height: 24.0),
+            GestureDetector(
+              onTap: () async {
                 GACustomEvents.logButtonClick('BangEditorButton');
                 ref.read(hairEditorPartTypeProvider.notifier).update((state) => BANG_EDITOR);
                 if (hairEditorState == HairEditorState.loading) {
                   showImageGeneratingDialog(context);
                   return;
                 } else {
-                  int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
-                  if (context.mounted) {
-                    CameraAndPhotoUtils.processAlbumPermission(
-                      context: context,
-                      version: version,
-                      inDialog: false,
-                      onSuccess: () => context.push(AlbumScreen.routeName),
-                    );
+                  final bool granted = await ref.read(cameraAndPhotoUtilsProvider).processAlbumPermission();
+                  if(granted){
+                    if(context.mounted) context.push(AlbumScreen.routeName);
+                  } else {
+                    if(context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
                   }
                 }
               },
@@ -112,14 +133,11 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                   showImageGeneratingDialog(context);
                   return;
                 } else {
-                  int version = await ref.read(userRepositoryImplProvider).getUserOsVersion();
-                  if (context.mounted) {
-                    CameraAndPhotoUtils.processAlbumPermission(
-                      context: context,
-                      version: version,
-                      inDialog: false,
-                      onSuccess: () => onMenEditorClick(screenH, context)
-                    );
+                  final bool granted = await ref.read(cameraAndPhotoUtilsProvider).processAlbumPermission();
+                  if(granted){
+                    if(context.mounted) onMenEditorClick(screenH, context);
+                  } else {
+                    if(context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
                   }
                 }
               },
@@ -129,14 +147,6 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                 title: Intl.message('manCreateButtonTitle'),
                 description: Intl.message('manCreateButtonDesc'),
               ),
-            ),
-            const SizedBox(height: 24.0),
-            EditorAnimationCard(
-              beforeImgUrl: 'asset/img/home_editor2-1.png',
-              afterImgUrl: 'asset/img/home_editor2-2.png',
-              title: Intl.message('lengthCreateButtonTitle'),
-              description: Intl.message('lengthCreateButtonDesc'),
-              notLaunch: true,
             ),
             const SizedBox(height: 36.0),
             Column(

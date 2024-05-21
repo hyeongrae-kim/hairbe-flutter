@@ -580,11 +580,11 @@ class S {
     );
   }
 
-  /// `Check Previous Reports`
-  String get faceReportHistoryButton {
+  /// `Check My Results`
+  String get userHistoryButton {
     return Intl.message(
-      'Check Previous Reports',
-      name: 'faceReportHistoryButton',
+      'Check My Results',
+      name: 'userHistoryButton',
       desc: '',
       args: [],
     );

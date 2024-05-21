@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart' hide Headers;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/env/Env.dart';
+import 'package:hairbe_front/haireditor/model/editor_thumbnail_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_upload_url_model.dart';
 import 'package:retrofit/retrofit.dart';
@@ -72,5 +73,11 @@ abstract class HairEditorRemoteDataSource {
   @GET('/api/v1/HairEditTool/getHairStickerList')
   Future<Model<List<String>?>> getHairEditorImagesList({
     @Query('part') required String part,
+  });
+
+  @GET('/api/v3/HairEditTool/getEditorThumbnails')
+  Future<Model<List<EditorThumbnailModel>>> getEditorThumbnailImagePath({
+    @Query('gender') required String gender,
+    @Query('language') required String language,
   });
 }

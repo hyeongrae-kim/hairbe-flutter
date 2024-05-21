@@ -52,7 +52,7 @@
     "aiHairEditor": "AI Hair Editor",
     "aiHairEditorDescription": "Through the AI hairstyle editor,\nfind a style that works for you!",
     "faceReportButton": "Create My Face Report",
-    "faceReportHistoryButton": "Check Previous Reports",
+    "userHistoryButton": "Check My Results",
     "reviewButton": "Send user opinion through Kakao Talk.",
     "privacyButton": "Privacy Policy",
     "termsButton": "Terms of Service",

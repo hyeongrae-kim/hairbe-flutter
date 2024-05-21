@@ -11,6 +11,7 @@ AppBar defaultAppBar({
     elevation: 0,
     backgroundColor: Colors.white,
     centerTitle: title != null ? true : null,
+    surfaceTintColor: Colors.white,
     title: title != null
         ? Text(
             title,

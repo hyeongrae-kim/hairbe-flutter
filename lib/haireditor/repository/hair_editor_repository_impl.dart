@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/haireditor/datasource/hair_editor_local_data_source.dart';
 import 'package:hairbe_front/haireditor/datasource/hair_editor_remote_data_source.dart';
 import 'package:hairbe_front/haireditor/datasource/hair_editor_image_remote_data_source.dart';
+import 'package:hairbe_front/haireditor/model/editor_thumbnail_model.dart';
 
 import '../model/hair_editor_upload_url_model.dart';
 
@@ -49,6 +50,12 @@ class HairEditorRepositoryImpl {
     if(resp.data==null || !resp.success || resp.error!=null) throw Exception(_remoteDataSourceErrorMsg);
     return resp.data!;
   }
+  Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language) async {
+    final resp = await hairEditorRemoteDataSource.getEditorThumbnailImagePath(gender: gender, language: language);
+    if(resp.data==null || !resp.success || resp.error!=null) throw Exception(_remoteDataSourceErrorMsg);
+    return resp.data!;
+  }
+
 
   /// Image Remote DataSource
   Future<void> uploadImageToServer(String url, File image) async {

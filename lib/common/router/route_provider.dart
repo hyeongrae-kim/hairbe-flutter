@@ -22,6 +22,7 @@ import 'package:hairbe_front/haireditor/view/editor_screen.dart';
 import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
+import 'package:hairbe_front/haireditor/view/women_editor_screen.dart';
 import 'package:hairbe_front/test/imagetset.dart';
 import 'package:hairbe_front/faceshape/view/face_shape_report_history_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
@@ -128,6 +129,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: EditorScreen.routeName,
         builder: (context, state) => const EditorScreen(),
+      ),
+      GoRoute(
+        path: WomenEditorScreen.routeName,
+        builder: (context, state) => const WomenEditorScreen(),
       ),
       GoRoute(
         path: EditResultScreen.routeName,

@@ -295,6 +295,41 @@ class _HairEditorRemoteDataSource implements HairEditorRemoteDataSource {
     return value;
   }
 
+  @override
+  Future<Model<List<EditorThumbnailModel>>> getEditorThumbnailImagePath({
+    required gender,
+    required language,
+  }) async {
+    const _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'gender': gender,
+      r'language': language,
+    };
+    final _headers = <String, dynamic>{};
+    final Map<String, dynamic>? _data = null;
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<Model<List<EditorThumbnailModel>>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/v3/HairEditTool/getEditorThumbnails',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(baseUrl: baseUrl ?? _dio.options.baseUrl)));
+    final value = Model<List<EditorThumbnailModel>>.fromJson(
+      _result.data!,
+      (json) => (json as List<dynamic>)
+          .map<EditorThumbnailModel>(
+              (i) => EditorThumbnailModel.fromJson(i as Map<String, dynamic>))
+          .toList(),
+    );
+    return value;
+  }
+
   RequestOptions _setStreamType<T>(RequestOptions requestOptions) {
     if (T != dynamic &&
         !(requestOptions.responseType == ResponseType.bytes ||

@@ -20,6 +20,7 @@ const REPORT_TYPE_INIT = 'init_report';
 /// Editor Type
 const BANG_EDITOR = 'BANG';
 const MEN_EDITOR = 'FULL_HAIR';
+const WOMEN_EDITOR = 'WOMEN_HAIR';
 const BALD_EDITOR = 'BALD';
 
 /// AI Image process loading texts

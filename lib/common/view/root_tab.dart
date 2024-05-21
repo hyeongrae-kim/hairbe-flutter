@@ -272,6 +272,7 @@ class _RootTabState extends ConsumerState<RootTab> with SingleTickerProviderStat
         child: Text(
           'HairBe',
           style: TextStyle(
+            // letterSpacing: ,
             fontSize: 24.0,
             fontWeight: FontWeight.w500,
             fontFamily: 'Inder',

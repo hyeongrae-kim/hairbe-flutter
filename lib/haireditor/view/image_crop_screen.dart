@@ -14,6 +14,7 @@ import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
 import 'package:hairbe_front/haireditor/view/editor_screen.dart';
+import 'package:hairbe_front/haireditor/view/women_editor_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:native_image_cropper/native_image_cropper.dart';
 import 'package:uuid/uuid.dart';
@@ -225,7 +226,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   await Directory(imgDirPath).create();
                                 }
 
-                                if(Platform.isAndroid){
+                                if (Platform.isAndroid) {
                                   /// 안드로이드 이미지 회전 문제 해결
                                   File(imgPath).writeAsBytesSync(File(widget.imgFilePath).readAsBytesSync());
                                   final File rotatedImage = await FlutterExifRotation.rotateImage(path: imgPath);
@@ -239,7 +240,7 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   );
                                   imageCache.clear();
                                   File(imgPath).writeAsBytesSync(cropImgRawData);
-                                } else{
+                                } else {
                                   final Uint8List bytes = File(widget.imgFilePath).readAsBytesSync();
                                   final cropImgRawData = await NativeImageCropper.cropRect(
                                     bytes: bytes,
@@ -251,22 +252,23 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   imageCache.clear();
                                   File(imgPath).writeAsBytesSync(cropImgRawData);
                                 }
+                                final String? editorType = ref.read(hairEditorPartTypeProvider);
+                                if (editorType == WOMEN_EDITOR) {
+                                  if(context.mounted) context.push(WomenEditorScreen.routeName);
+                                } else {
+                                  ref.read(cropImageFilePathProvider.notifier).update((state) => imgPath);
+                                  ref.read(hairEditorPartsProvider.notifier).getHairParts();
+                                  ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
+                                  ref.read(hairEditorBaldViewProvider.notifier).update((state) => false);
+                                  ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
 
-                                ref.read(cropImageFilePathProvider.notifier).update((state) => imgPath);
-                                ref.read(hairEditorPartsProvider.notifier).getHairParts();
-                                ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
-                                ref.read(hairEditorBaldViewProvider.notifier).update((state) => false);
-                                ref.read(hairEditorBaldRankProvider.notifier).update((state) => null);
-
-                                if (context.mounted) {
-                                  context.push(EditorScreen.routeName);
+                                  if (context.mounted) context.push(EditorScreen.routeName);
                                 }
                                 setState(() {
                                   loading = false;
                                 });
                               } catch (e) {
-                                print(e);
-                                showErrorDialog(context, Intl.message('errorMsgImageCrop'));
+                                if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageCrop'));
                                 setState(() {
                                   loading = false;
                                 });
