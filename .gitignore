@@ -45,4 +45,7 @@ app.*.map.json
 
 /asset
 /lib/env
+/lib/env/env.dart
+/lib/env/dev.dart
+/lib/env/prod.dart
 .env
