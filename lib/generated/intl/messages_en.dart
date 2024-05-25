@@ -40,6 +40,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "cameraAccessRightsDesc": MessageLookupByLibrary.simpleMessage(
             "Please grant access\nto take photos."),
         "cancelButton": MessageLookupByLibrary.simpleMessage("Cancel"),
+        "changePhotoButton":
+            MessageLookupByLibrary.simpleMessage("change photo"),
         "cheekboneQuestion": MessageLookupByLibrary.simpleMessage(
             "Do you think your cheekbones\nare usually prominent?"),
         "chinQuestion": MessageLookupByLibrary.simpleMessage(
@@ -120,6 +122,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Image generation failed."),
         "faceReportButton":
             MessageLookupByLibrary.simpleMessage("Create My Face Report"),
+        "faceReportHistoryButton":
+            MessageLookupByLibrary.simpleMessage("Check Previous Reports"),
         "faceReportHistoryEmptyDesc": MessageLookupByLibrary.simpleMessage(
             "There is no analysis records 😢\nAnalyze your face shape and\nfind a hair style that suits you!"),
         "faceReportHistoryTitle":
@@ -128,6 +132,8 @@ class MessageLookup extends MessageLookupByLibrary {
             "⚡️ Check out your recent styling records!"),
         "getReportButton":
             MessageLookupByLibrary.simpleMessage("Get Face Shape Report"),
+        "getStyleGuide": MessageLookupByLibrary.simpleMessage(
+            "📣 Choose the hair style you want"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("Update"),
         "goBackButton": MessageLookupByLibrary.simpleMessage("Go back"),
         "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
@@ -210,8 +216,6 @@ class MessageLookup extends MessageLookupByLibrary {
         "termsButton": MessageLookupByLibrary.simpleMessage("Terms of Service"),
         "title": MessageLookupByLibrary.simpleMessage("HairBe"),
         "updateLaterButton": MessageLookupByLibrary.simpleMessage("No,Thanks"),
-        "userHistoryButton":
-            MessageLookupByLibrary.simpleMessage("Check My Results"),
         "weekNoShowMsg":
             MessageLookupByLibrary.simpleMessage("Don\'t show up for a week"),
         "yesButton": MessageLookupByLibrary.simpleMessage("Yes")

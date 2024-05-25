@@ -6,6 +6,7 @@ import 'package:hairbe_front/env/Env.dart';
 import 'package:hairbe_front/haireditor/model/editor_thumbnail_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_request_model.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_upload_url_model.dart';
+import 'package:hairbe_front/haireditor/model/hair_editor_woman_request_model.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../common/dio/dio.dart';
@@ -16,7 +17,7 @@ part 'hair_editor_remote_data_source.g.dart';
 
 final hairEditorRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final remoteDataSource = HairEditorRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}');
+  final remoteDataSource = HairEditorRemoteDataSource(dio, baseUrl: '${Env.instance.getScheme()}${Env.instance.getHost()}');
 
   return remoteDataSource;
 });
@@ -79,5 +80,16 @@ abstract class HairEditorRemoteDataSource {
   Future<Model<List<EditorThumbnailModel>>> getEditorThumbnailImagePath({
     @Query('gender') required String gender,
     @Query('language') required String language,
+  });
+
+  @GET('/api/v3/HairEditTool/presignedOriginImgUploadUrl')
+  Future<Model<HairEditorUploadUrlModel>> getOriginalImageUploadUrl({
+    @Query('imgName') required String imgName,
+    @Query('gender') required String gender,
+  });
+
+  @POST('/api/v3/HairEditTool/singleWoman')
+  Future<Model<int>> requestSingleWomanHair({
+    @Body() required HairEditorWomanRequestModel hairEditorWomanRequestModel,
   });
 }

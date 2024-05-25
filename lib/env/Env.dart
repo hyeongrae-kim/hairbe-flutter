@@ -15,17 +15,17 @@ class Env {
 
   String getScheme() {
     if (_buildType == BuildType.dev) {
-      return 'http://';
+      return 'https://';
     } else {
-      return 'http://';
+      return 'https://';
     }
   }
 
   String getHost() {
     if (_buildType == BuildType.dev) {
-      return '43.200.123.217:8080';
+      return 'dev.hairbe.co.kr:443';
     } else {
-      return '13.124.92.50:8080';
+      return 'prod.hairbe.co.kr:443';
     }
   }
 

@@ -14,6 +14,7 @@ void showErrorDialog(BuildContext context, String msg) {
     builder: (BuildContext context) {
       return Dialog(
         backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8.0),
         ),

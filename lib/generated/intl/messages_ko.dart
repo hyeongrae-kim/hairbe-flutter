@@ -38,6 +38,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "cameraAccessRightsDesc":
             MessageLookupByLibrary.simpleMessage("사진 촬영을 위해\n접근 권한을 허용해주세요."),
         "cancelButton": MessageLookupByLibrary.simpleMessage("취소"),
+        "changePhotoButton": MessageLookupByLibrary.simpleMessage("사진 변경하기"),
         "cheekboneQuestion":
             MessageLookupByLibrary.simpleMessage("평소 광대가 부각된 편이라\n생각하시나요?"),
         "chinQuestion":
@@ -114,6 +115,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "errorMsgWaitRankServer":
             MessageLookupByLibrary.simpleMessage("이미지 생성에 실패했습니다."),
         "faceReportButton": MessageLookupByLibrary.simpleMessage("얼굴형 분석하러 가기"),
+        "faceReportHistoryButton":
+            MessageLookupByLibrary.simpleMessage("나의 검사지 확인하기"),
         "faceReportHistoryEmptyDesc": MessageLookupByLibrary.simpleMessage(
             "아직 분석 기록이 없어요 😢\n얼굴형을 분석하고,\n어울리는 헤어를 찾아보세요!"),
         "faceReportHistoryTitle":
@@ -121,6 +124,8 @@ class MessageLookup extends MessageLookupByLibrary {
         "getAIImageFromEditorSelect":
             MessageLookupByLibrary.simpleMessage("⚡️ 도착한 헤어 스타일 체험 기록이 있어요!"),
         "getReportButton": MessageLookupByLibrary.simpleMessage("결과 보러가기"),
+        "getStyleGuide":
+            MessageLookupByLibrary.simpleMessage("📣 원하는 스타일을 골라주세요"),
         "getUpdateButton": MessageLookupByLibrary.simpleMessage("업데이트 하러가기"),
         "goBackButton": MessageLookupByLibrary.simpleMessage("뒤로 가기"),
         "hasProcessingImgMsg": MessageLookupByLibrary.simpleMessage(
@@ -198,7 +203,6 @@ class MessageLookup extends MessageLookupByLibrary {
         "termsButton": MessageLookupByLibrary.simpleMessage("이용약관"),
         "title": MessageLookupByLibrary.simpleMessage("헤어비"),
         "updateLaterButton": MessageLookupByLibrary.simpleMessage("나중에 하기"),
-        "userHistoryButton": MessageLookupByLibrary.simpleMessage("내 결과 확인하기"),
         "weekNoShowMsg": MessageLookupByLibrary.simpleMessage("일주일 동안 보지 않기"),
         "yesButton": MessageLookupByLibrary.simpleMessage("예")
       };

@@ -14,7 +14,6 @@ import 'package:hairbe_front/common/component/skeleton_widget.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/model/hair_editor_parts_list_model.dart';
@@ -26,6 +25,7 @@ import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/haireditor/provider/image_edit_provider.dart';
 import 'package:hairbe_front/haireditor/utills/get_eye_points.dart';
+import 'package:hairbe_front/haireditor/view/editor_result_screen.dart';
 import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 
@@ -227,7 +227,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> with TickerProvider
     }
 
     return PopScope(
-      canPop: baldState==BALD_STATE_LOADING ? false : true,
+      canPop: baldState == BALD_STATE_LOADING ? false : true,
       child: DefaultLayout(
         backgroundColor: Colors.white,
         child: Stack(
@@ -460,22 +460,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> with TickerProvider
                                 resp as ModelError;
                                 if (context.mounted) showErrorDialog(context, resp.message);
                               } else {
-                                final String tempDirPath = ref.read(tempDirProvider).requireValue.path;
-                                final String? imgId = ref.read(hairEditorIdProvider);
                                 setState(() {
                                   isLoading = false;
                                 });
-                                if (imgId == null) {
-                                  if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageProcess'));
-                                  return;
-                                } else {
-                                  /// Editor State 변경
-                                  ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
-                                  String beforeImgPath = '$tempDirPath/EditorImages/${imgId}_cannyImg.png';
-                                  if (context.mounted) {
-                                    ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
-                                    context.push(Uri(path: '/edit_result', queryParameters: {'before_img_path': beforeImgPath}).toString());
-                                  }
+
+                                /// Editor State 변경
+                                ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
+                                if (context.mounted) {
+                                  ref.read(imageProcessTextProvider.notifier).update((state) => IMAGE_PROCESS_FIRST_TEXT);
+                                  context.push(EditorResultScreen.routeName);
                                 }
                               }
                             },
@@ -633,7 +626,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> with TickerProvider
                       /// 대기순위 받기 실패 에러
                       if (result == null) {
                         ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
-                        if (context.mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
+                        if (mounted) showErrorDialog(context, Intl.message('errorMsgImageServer'));
                         return;
                       }
                       ref.read(hairEditorBaldRankProvider.notifier).update((state) => result + 1);

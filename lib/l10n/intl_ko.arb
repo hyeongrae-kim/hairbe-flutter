@@ -52,7 +52,7 @@
     "aiHairEditor": "AI 헤어 에디터",
     "aiHairEditorDescription": "AI 헤어스타일 체험을 통해,\n나에게 맞는 스타일을 찾아보세요!",
     "faceReportButton": "얼굴형 분석하러 가기",
-    "userHistoryButton": "내 결과 확인하기",
+    "faceReportHistoryButton": "나의 검사지 확인하기",
     "reviewButton": "카카오톡을 통해 유저 목소리를 들려주세요!",
     "privacyButton": "개인정보 처리방침",
     "termsButton": "이용약관",
@@ -114,5 +114,7 @@
     "reportInitDialogTitle": "남자 얼굴형 분석은\n아직 준비중입니다.\n계속 진행하시겠습니까?",
     "editorDialogFirst": "좌측의 버튼을 통해\n기존 헤어를 제거할 수 있어요.",
     "editorDialogSecond": "배경이 단순할수록\n깔끔히 제거돼요.",
-    "editorDialogThird": "눈 밑으로 내려오는 머리는\n지워지지 않을 수 있어요."
+    "editorDialogThird": "눈 밑으로 내려오는 머리는\n지워지지 않을 수 있어요.",
+    "changePhotoButton": "사진 변경하기",
+    "getStyleGuide": "📣 원하는 스타일을 골라주세요"
 }

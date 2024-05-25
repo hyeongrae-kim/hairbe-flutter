@@ -6,6 +6,8 @@ import 'package:hairbe_front/haireditor/datasource/hair_editor_local_data_source
 import 'package:hairbe_front/haireditor/datasource/hair_editor_remote_data_source.dart';
 import 'package:hairbe_front/haireditor/datasource/hair_editor_image_remote_data_source.dart';
 import 'package:hairbe_front/haireditor/model/editor_thumbnail_model.dart';
+import 'package:hairbe_front/haireditor/model/hair_editor_woman_request_model.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_woman_state_provider.dart';
 
 import '../model/hair_editor_upload_url_model.dart';
 
@@ -37,25 +39,39 @@ class HairEditorRepositoryImpl {
   /// Remote DataSource
   Future<List<HairEditorUploadUrlModel>> getImgUploadUrls(String imgName, String part) async {
     final resp = await hairEditorRemoteDataSource.getImgUploadAuthorization(imgName: imgName, part: part);
-    if(resp.data==null || !resp.success || resp.error!=null) throw Exception(_remoteDataSourceErrorMsg);
-    return resp.data!;
-  }
-  Future<bool> hasCompleteImg(String imgName, String part)async{
-    final resp = await hairEditorRemoteDataSource.getResultImgExist(imgName: imgName, part: part);
-    if(resp.data==null || !resp.success || resp.error!=null) throw Exception(_remoteDataSourceErrorMsg);
-    return resp.data!;
-  }
-  Future<String> getResultImgUrlFromServer(String imgName, String part) async {
-    final resp = await hairEditorRemoteDataSource.getResultImg(imgName: imgName, part: part);
-    if(resp.data==null || !resp.success || resp.error!=null) throw Exception(_remoteDataSourceErrorMsg);
-    return resp.data!;
-  }
-  Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language) async {
-    final resp = await hairEditorRemoteDataSource.getEditorThumbnailImagePath(gender: gender, language: language);
-    if(resp.data==null || !resp.success || resp.error!=null) throw Exception(_remoteDataSourceErrorMsg);
+    if (resp.data == null || !resp.success || resp.error != null) throw Exception(_remoteDataSourceErrorMsg);
     return resp.data!;
   }
 
+  Future<bool> hasCompleteImg(String imgName, String part) async {
+    final resp = await hairEditorRemoteDataSource.getResultImgExist(imgName: imgName, part: part);
+    if (resp.data == null || !resp.success || resp.error != null) throw Exception(_remoteDataSourceErrorMsg);
+    return resp.data!;
+  }
+
+  Future<String> getResultImgUrlFromServer(String imgName, String part) async {
+    final resp = await hairEditorRemoteDataSource.getResultImg(imgName: imgName, part: part);
+    if (resp.data == null || !resp.success || resp.error != null) throw Exception(_remoteDataSourceErrorMsg);
+    return resp.data!;
+  }
+
+  Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language) async {
+    final resp = await hairEditorRemoteDataSource.getEditorThumbnailImagePath(gender: gender, language: language);
+    if (resp.data == null || !resp.success || resp.error != null) throw Exception(_remoteDataSourceErrorMsg);
+    return resp.data!;
+  }
+
+  Future<HairEditorUploadUrlModel> getOriginalImageUploadUrl(String imgName, String gender) async {
+    final resp = await hairEditorRemoteDataSource.getOriginalImageUploadUrl(imgName: imgName, gender: gender);
+    if (resp.data == null || !resp.success || resp.error != null) throw Exception(_remoteDataSourceErrorMsg);
+    return resp.data!;
+  }
+
+  Future<int> requestSingleWomanHair(HairEditorWomanRequestModel hairEditorWomanRequestModel) async {
+    final resp = await hairEditorRemoteDataSource.requestSingleWomanHair(hairEditorWomanRequestModel: hairEditorWomanRequestModel);
+    if (resp.data == null || !resp.success || resp.error != null) throw Exception(_remoteDataSourceErrorMsg);
+    return resp.data!;
+  }
 
   /// Image Remote DataSource
   Future<void> uploadImageToServer(String url, File image) async {
@@ -69,7 +85,6 @@ class HairEditorRepositoryImpl {
     return resp;
   }
 
-
   /// Local DataSource
   String? getEditorImageName() => hairEditorLocalDataSource.getEditorImageName();
 
@@ -78,6 +93,12 @@ class HairEditorRepositoryImpl {
   bool? getEditorImageUpdate() => hairEditorLocalDataSource.getEditorImageUpdate();
 
   String? getEditorImageCompletionTime() => hairEditorLocalDataSource.getEditorImageCompletionTime();
+
+  String? getOriginalImagePath() => hairEditorLocalDataSource.getOriginalImagePath();
+
+  String? getBeforeImagePath() => hairEditorLocalDataSource.getBeforeImagePath();
+
+  String getResultImagePath() => hairEditorLocalDataSource.getResultImagePath();
 
   Future<void> setEditorImageLocalValues({
     required String name,
@@ -107,7 +128,12 @@ class HairEditorRepositoryImpl {
   Future<void> saveDataToLocalTempDir(String dirPath, String fileName, Uint8List data) async {
     return await hairEditorLocalDataSource.saveDataToTempDir(dirPath, fileName, data);
   }
+
   Future<void> saveDataToLocalAppDir(String dirPath, String fileName, Uint8List data) async {
     return await hairEditorLocalDataSource.saveDataToAppDir(dirPath, fileName, data);
+  }
+
+  Future<bool> saveWatermarkImgToResultDir(Uint8List data) async {
+    return await hairEditorLocalDataSource.saveWatermarkImgToResultDir(data);
   }
 }

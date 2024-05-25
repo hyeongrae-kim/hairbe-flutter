@@ -22,6 +22,7 @@ void showImageGeneratingDialog(BuildContext context) {
       return Consumer(builder: (context, ref, _) {
         return Dialog(
           backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8.0),
           ),
@@ -83,7 +84,7 @@ void showImageGeneratingDialog(BuildContext context) {
                         /// album page 이동
                         final bool granted = await ref.read(cameraAndPhotoUtilsProvider).processAlbumPermission();
                         if(granted){
-                          if(context.mounted) context.push(AlbumScreen.routeName);;
+                          if(context.mounted) context.push(AlbumScreen.routeName);
                         } else {
                           if(context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
                         }

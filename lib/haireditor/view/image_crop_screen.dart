@@ -13,8 +13,11 @@ import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/haireditor/provider/crop_image_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_parts_provider.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_state_provider.dart';
+import 'package:hairbe_front/haireditor/provider/hair_editor_woman_state_provider.dart';
+import 'package:hairbe_front/haireditor/provider/women_editor_provider.dart';
 import 'package:hairbe_front/haireditor/view/editor_screen.dart';
 import 'package:hairbe_front/haireditor/view/women_editor_screen.dart';
+import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:intl/intl.dart';
 import 'package:native_image_cropper/native_image_cropper.dart';
 import 'package:uuid/uuid.dart';
@@ -253,10 +256,20 @@ class _ImageCropScreenState extends ConsumerState<ImageCropScreen> {
                                   File(imgPath).writeAsBytesSync(cropImgRawData);
                                 }
                                 final String? editorType = ref.read(hairEditorPartTypeProvider);
-                                if (editorType == WOMEN_EDITOR) {
-                                  if(context.mounted) context.push(WomenEditorScreen.routeName);
+                                ref.read(cropImageFilePathProvider.notifier).update((state) => imgPath);
+                                if (editorType == WOMAN_EDITOR) {
+                                  String? userUuid = ref.read(userRepositoryImplProvider).getLocalUserUuid();
+                                  String? token = ref.read(userRepositoryImplProvider).getLocalUserToken();
+                                  if (userUuid == null || token == null) {
+                                    if (context.mounted) showErrorDialog(context, Intl.message('errorMsgUser'));
+                                  } else {
+                                    ref
+                                        .read(hairEditorWomanStateProvider.notifier)
+                                        .update((state) => state.copyWith(userName: userUuid, token: token));
+                                    if (ref.read(womenEditorProvider).hasValue) await ref.read(womenEditorProvider.notifier).fetchData();
+                                    if (context.mounted) context.push(WomenEditorScreen.routeName);
+                                  }
                                 } else {
-                                  ref.read(cropImageFilePathProvider.notifier).update((state) => imgPath);
                                   ref.read(hairEditorPartsProvider.notifier).getHairParts();
                                   ref.read(hairEditorBaldStateProvider.notifier).update((state) => BALD_STATE_INIT);
                                   ref.read(hairEditorBaldViewProvider.notifier).update((state) => false);

@@ -16,7 +16,7 @@ final faceAnalysisRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
   final remoteDataSource = FaceAnalysisRemoteDataSource(
     dio,
-    baseUrl: 'http://${Env.instance.getHost()}/face',
+    baseUrl: '${Env.instance.getScheme()}${Env.instance.getHost()}/face',
   );
 
   return remoteDataSource;

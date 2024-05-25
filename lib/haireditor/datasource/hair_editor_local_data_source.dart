@@ -1,9 +1,13 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image/image.dart' as img;
 
 final hairEditorLocalDataSourceProvider = Provider((ref) {
   final sharedPreferences = ref.watch(sharedPreferencesProvider).requireValue;
@@ -38,6 +42,24 @@ class HairEditorLocalDataSource {
   String? getEditorImageCompletionTime() => sharedPreferences.getString(editorImageCompletionTimeKey);
 
   String? getMenEditorDialogDate() => sharedPreferences.getString(menEditorDialogDateKey);
+
+  String? getOriginalImagePath(){
+    String? imageName = sharedPreferences.getString(editorImageNameKey);
+    if(imageName==null) return null;
+
+    return '${tempDirectory.path}/$EDITOR_IMAGE_DIR_NAME/${imageName}_originImg.png';
+  }
+
+  String? getBeforeImagePath(){
+    String? imageName = sharedPreferences.getString(editorImageNameKey);
+    if(imageName==null) return null;
+
+    return '${tempDirectory.path}/$EDITOR_IMAGE_DIR_NAME/${imageName}_beforeImg.png';
+  }
+
+  String getResultImagePath(){
+    return '${appDirectory.path}/ResultImages/resultImg.png';
+  }
 
   Future<void> setEditorImageName(String name) async {
     final resp = await sharedPreferences.setString(editorImageNameKey, name);
@@ -96,5 +118,40 @@ class HairEditorLocalDataSource {
     String filePath = '$fileDirPath/$fileName';
     if(!Directory(fileDirPath).existsSync()) await Directory(dirPath).create();
     File(filePath).writeAsBytes(data, flush: true);
+  }
+
+  Future<bool> saveWatermarkImgToResultDir(Uint8List data) async {
+    try{
+      final Uint8List userImgCompressData = await FlutterImageCompress.compressWithList(
+        data,
+        minHeight: IMG_RESIZE_SIZE,
+        minWidth: IMG_RESIZE_SIZE,
+        quality: 100,
+      );
+      String dirPath = '${appDirectory.path}/ResultImages';
+      String imgPath = '${appDirectory.path}/ResultImages/resultImg.png';
+      if(!Directory(dirPath).existsSync()) await Directory(dirPath).create();
+
+      imageCache.clear();
+      if(!File(imgPath).existsSync()) await File(imgPath).create();
+      File file = File(imgPath);
+
+      // result image 변환
+      img.Image? resultImg = img.decodeImage(userImgCompressData);
+      if(resultImg==null) return false;
+
+      // watermark image 변환
+      final byteData = await rootBundle.load('asset/img/result_image_watermark.png');
+      img.Image? watermarkMemory = img.decodeImage(byteData.buffer.asUint8List());
+      if(watermarkMemory==null) return false;
+
+      img.compositeImage(resultImg, watermarkMemory);
+      final watermarkImgRawData = img.encodePng(resultImg);
+
+      await file.writeAsBytes(watermarkImgRawData, mode: FileMode.writeOnly);
+      return true;
+    } catch(e){
+      return false;
+    }
   }
 }

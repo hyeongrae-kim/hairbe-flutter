@@ -27,8 +27,8 @@ class UserNotifier extends AsyncNotifier<UserState> {
     final AppInfoRepositoryImpl appInfoRepositoryImpl = ref.read(appInfoRepositoryImplProvider);
 
     // 로컬 저장소 내의 user 존재 확인
-    final String? localUserUuid = await userRepositoryImpl.getLocalUserUuid();
-    final String? localUserToken = await userRepositoryImpl.getLocalUserToken();
+    final String? localUserUuid =  userRepositoryImpl.getLocalUserUuid();
+    final String? localUserToken =  userRepositoryImpl.getLocalUserToken();
     if (localUserUuid == null || localUserToken == null) return UserState.init('init');
 
     // 리모트 저장소 user 정보 확인

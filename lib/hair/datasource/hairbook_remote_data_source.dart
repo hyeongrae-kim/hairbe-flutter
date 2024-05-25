@@ -11,7 +11,7 @@ part 'hairbook_remote_data_source.g.dart';
 
 final hairBookRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final remoteDataSource = HairBookRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}/hairBook');
+  final remoteDataSource = HairBookRemoteDataSource(dio, baseUrl: '${Env.instance.getScheme()}${Env.instance.getHost()}/hairBook');
 
   return remoteDataSource;
 });

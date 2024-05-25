@@ -10,73 +10,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/utills/download_and_save_img.dart';
 import 'package:hairbe_front/env/Env.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-// import 'package:stack_trace/stack_trace.dart' as stack_trace;
 
-import 'common/const/default_values.dart';
 import 'common/router/route_provider.dart';
 import 'firebase_options.dart' as prod;
 import 'firebase_options_dev.dart' as dev;
 import 'generated/l10n.dart';
-
-///  Todo: 2.0.10 modify background message 처리
-@pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // print('fcm from background: ${message.notification?.title}');
-  FirebaseOptions currentPlatform = await _initializeFirebaseOption();
-  await Firebase.initializeApp(
-    name: Env.instance.getType() == BuildType.dev ? "hairbe_dev" : "hairbe_prod",
-    options: currentPlatform,
-  );
-  final data = message.data;
-  final Directory dir = await getApplicationDocumentsDirectory();
-  final SharedPreferences pref = await SharedPreferences.getInstance();
-  await pref.reload();
-
-  String? type = data['type'];
-  String? key = data['key'];
-  String? title = message.notification?.title;
-  if (type == 'editor') {
-    if (key == 'Bald_msg') {
-      return;
-    }
-    String? imgUrl = data['img_url'];
-    if (title != null) {
-      return;
-    }
-
-    if (imgUrl == null) {
-      await pref.remove(EDITOR_IMAGE_NAME_KEY);
-      await pref.remove(EDITOR_UPDATE_KEY);
-      await pref.remove(EDITOR_PART_KEY);
-      await pref.remove(EDITOR_ESTIMATED_COMPLETION_TIME);
-      return;
-    }
-    String dirPath = '${dir.path}/ResultImages';
-    String imgPath = '${dir.path}/ResultImages/resultImg.png';
-    bool saveImg = await downloadAndSaveImg(
-      imgUrl: imgUrl,
-      dirPath: dirPath,
-      imgPath: imgPath,
-      isResult: true,
-    );
-
-    if (saveImg) {
-      await pref.setBool(EDITOR_UPDATE_KEY, true);
-    } else {
-      /// 이미지 저장 과정에서 에러가 발생한 경우
-      /// 일단 사람들이 사용가능하게 만들어놓자
-      await pref.remove(EDITOR_IMAGE_NAME_KEY);
-      await pref.remove(EDITOR_UPDATE_KEY);
-      await pref.remove(EDITOR_PART_KEY);
-      await pref.remove(EDITOR_ESTIMATED_COMPLETION_TIME);
-    }
-  }
-}
 
 /// Todo: 2.0.10 modify fcm init
 /// 기본적인 notificatnion 설정
@@ -138,7 +78,7 @@ Future<void> initializeNotification() async {
     );
   }
 
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 }
 
 /// FirebaseOptions 초기화
@@ -167,6 +107,7 @@ void main() async {
 
   FirebaseMessaging messaging = FirebaseMessaging.instance;
 
+
   /// Fcm init
   await initializeNotification();
 
@@ -186,11 +127,6 @@ void main() async {
       child: _App(),
     ),
   );
-  // FlutterError.demangleStackTrace = (StackTrace stack) {
-  //   if (stack is stack_trace.Trace) return stack.vmTrace;
-  //   if (stack is stack_trace.Chain) return stack.toTrace().vmTrace;
-  //   return stack;
-  // };
 }
 
 class _App extends ConsumerWidget {

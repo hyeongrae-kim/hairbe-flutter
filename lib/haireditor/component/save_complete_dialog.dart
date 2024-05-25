@@ -12,6 +12,8 @@ void showSaveCompleteDialog(BuildContext context, bool complete) {
     context: context,
     builder: (BuildContext context) {
       return Dialog(
+        surfaceTintColor: Colors.white,
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.0),
         ),

@@ -20,7 +20,7 @@ const REPORT_TYPE_INIT = 'init_report';
 /// Editor Type
 const BANG_EDITOR = 'BANG';
 const MEN_EDITOR = 'FULL_HAIR';
-const WOMEN_EDITOR = 'WOMEN_HAIR';
+const WOMAN_EDITOR = 'WOMAN';
 const BALD_EDITOR = 'BALD';
 
 /// AI Image process loading texts
@@ -63,3 +63,4 @@ const EDITOR_CROP_IAMGE_NAME = 'cropImage';
 
 /// Hair Generate time
 const EDITOR_TIME = 10;
+const WOMAN_EDITOR_TIME = 80;

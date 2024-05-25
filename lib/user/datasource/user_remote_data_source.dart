@@ -16,7 +16,7 @@ final userRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
   final remoteDataSource = UserRemoteDataSource(
     dio,
-    baseUrl: 'http://${Env.instance.getHost()}/user',
+    baseUrl: '${Env.instance.getScheme()}${Env.instance.getHost()}/user',
   );
 
   return remoteDataSource;

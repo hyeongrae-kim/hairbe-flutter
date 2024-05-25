@@ -12,7 +12,7 @@ part 'report_remote_data_source.g.dart';
 
 final reportRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
-  final remoteDataSource = ReportRemoteDataSource(dio, baseUrl: 'http://${Env.instance.getHost()}/report');
+  final remoteDataSource = ReportRemoteDataSource(dio, baseUrl: '${Env.instance.getScheme()}${Env.instance.getHost()}/report');
 
   return remoteDataSource;
 });

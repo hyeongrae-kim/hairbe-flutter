@@ -18,8 +18,8 @@ import 'package:hairbe_front/common/view/terms_screen.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/faceshape/view/cheekbone_select_screen.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
+import 'package:hairbe_front/haireditor/view/editor_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_screen.dart';
-import 'package:hairbe_front/haireditor/view/edit_result_screen.dart';
 import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/haireditor/view/women_editor_screen.dart';
@@ -72,6 +72,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               }
           }
         } else {
+          final splashState = ref.read(splashNotifierProvider);
+          if(splashState.hasValue && splashState.value!=null){
+            final state = splashState.value!;
+            switch (state) {
+              case ServerRepair():
+                return Uri(path: ServerRepairScreen.routeName, queryParameters: {'message': state.repairMsg}).toString();
+              case HaveNewVersion():
+                return UpdateDialog.routeName;
+              case SplashComplete():
+                return Uri(
+                  path: ErrorScreen.routeName,
+                  queryParameters: {'error_text': Intl.message('errorMsgInitializeApp'), 'off_back': true.toString()},
+                ).toString();
+            }
+          }
           return Uri(
             path: ErrorScreen.routeName,
             queryParameters: {'error_text': Intl.message('errorMsgInitializeApp'), 'off_back': true.toString()},
@@ -135,16 +150,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const WomenEditorScreen(),
       ),
       GoRoute(
-        path: EditResultScreen.routeName,
-        builder: (context, state) {
-          if (state.uri.queryParameters['before_img_path'] == null) {
-            return const EditResultScreen();
-          } else {
-            return EditResultScreen(
-              beforeImgPath: state.uri.queryParameters['before_img_path'],
-            );
-          }
-        },
+        path: EditorResultScreen.routeName,
+        builder: (context, state) => const EditorResultScreen(),
       ),
 
       /// Report Routes

@@ -52,7 +52,7 @@
     "aiHairEditor": "AI Hair Editor",
     "aiHairEditorDescription": "Through the AI hairstyle editor,\nfind a style that works for you!",
     "faceReportButton": "Create My Face Report",
-    "userHistoryButton": "Check My Results",
+    "faceReportHistoryButton": "Check Previous Reports",
     "reviewButton": "Send user opinion through Kakao Talk.",
     "privacyButton": "Privacy Policy",
     "termsButton": "Terms of Service",
@@ -114,5 +114,7 @@
     "reportInitDialogTitle": "Man's face shape report\nis still in preparation.\nShould we continue?",
     "editorDialogFirst": "You can remove existing hair\nthrough the button\non the left.",
     "editorDialogSecond": "The cleaner the background,\nthe more neatly it will be removed.",
-    "editorDialogThird": "Hair coming down below the eyes\nmay not be erased."
+    "editorDialogThird": "Hair coming down below the eyes\nmay not be erased.",
+    "changePhotoButton": "change photo",
+    "getStyleGuide": "📣 Choose the hair style you want"
 }

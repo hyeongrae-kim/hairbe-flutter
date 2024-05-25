@@ -580,11 +580,11 @@ class S {
     );
   }
 
-  /// `Check My Results`
-  String get userHistoryButton {
+  /// `Check Previous Reports`
+  String get faceReportHistoryButton {
     return Intl.message(
-      'Check My Results',
-      name: 'userHistoryButton',
+      'Check Previous Reports',
+      name: 'faceReportHistoryButton',
       desc: '',
       args: [],
     );
@@ -1205,6 +1205,26 @@ class S {
     return Intl.message(
       'Hair coming down below the eyes\nmay not be erased.',
       name: 'editorDialogThird',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `change photo`
+  String get changePhotoButton {
+    return Intl.message(
+      'change photo',
+      name: 'changePhotoButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `📣 Choose the hair style you want`
+  String get getStyleGuide {
+    return Intl.message(
+      '📣 Choose the hair style you want',
+      name: 'getStyleGuide',
       desc: '',
       args: [],
     );

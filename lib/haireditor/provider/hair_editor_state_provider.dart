@@ -4,6 +4,7 @@ enum HairEditorState {
   init,
   loading,
   complete,
+  error,
 }
 
 enum Gender{
