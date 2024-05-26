@@ -77,6 +77,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("추후 업데이트 예정"),
         "errorDialogTitle": MessageLookupByLibrary.simpleMessage("문제가 발생했어요"),
         "errorMsg": MessageLookupByLibrary.simpleMessage("에러가 발생하였습니다."),
+        "errorMsgAiEditor":
+            MessageLookupByLibrary.simpleMessage("에디터 서버에\n문제가 발생하였습니다."),
         "errorMsgCamera":
             MessageLookupByLibrary.simpleMessage("촬영 가능한 카메라가\n존재하지 않습니다."),
         "errorMsgCheekSelect":

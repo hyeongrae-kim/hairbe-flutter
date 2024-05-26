@@ -48,13 +48,12 @@ class OutboundRouteService {
   Future<void> _openFromTerminatedWithFcm() async {
     RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     if (initialMessage != null) {
-      await Future.delayed(const Duration(milliseconds: 50));
       String? type = initialMessage.data['type'];
       if (type == 'editor') {
         bool? updated = _hairEditorRepositoryImpl.getEditorImageUpdate();
         String? imgName = _hairEditorRepositoryImpl.getEditorImageName();
         String? imgUrl = initialMessage.data['img_url'];
-        if (imgName == null || imgUrl == null || !imgUrl.contains(imgName)) return;
+        if (imgName == null || imgUrl == null || updated==null) return;
         if (updated == false) {
           try{
             Uint8List rawData = await _hairEditorRepositoryImpl.downloadImageFromServer(imgUrl);
@@ -78,7 +77,8 @@ class OutboundRouteService {
         bool? updated = _hairEditorRepositoryImpl.getEditorImageUpdate();
         String? imgName = _hairEditorRepositoryImpl.getEditorImageName();
         String? messageImgName = initialMessage.data['imgName'];
-        if (imgName == null || messageImgName == null || imgName != messageImgName) return;
+
+        if (imgName == null || messageImgName == null || updated==null) return;
         if (updated == false) {
           try{
             String imgUrl = await _hairEditorRepositoryImpl.getResultImgUrlFromServer(messageImgName, 'WOMAN');
@@ -96,8 +96,9 @@ class OutboundRouteService {
             _ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.error);
             _goRoute.push(EditorResultScreen.routeName);
           }
+        } else {
+          _goRoute.push(EditorResultScreen.routeName);
         }
-        _goRoute.push(EditorResultScreen.routeName);
       }
     }
   }
@@ -123,6 +124,13 @@ class OutboundRouteService {
         _goRoute.push(EditorResultScreen.routeName);
       }
     }
+    // android 는 background, terminate 상태에서는 fcm 관리. _onAndroidMessage는 foreground만 해당
+    // } else {
+    //   await _ref.read(hairEditorProvider.notifier).checkEditorState();
+    //   if(_ref.read(hairEditorStateProvider) == HairEditorState.complete && currentRoutePath != EditorResultScreen.routeName){
+    //     _goRoute.push(EditorResultScreen.routeName);
+    //   }
+    // }
   }
 
   Future<void> _openFromAndroidForeground() async {
@@ -149,10 +157,10 @@ class OutboundRouteService {
     String? imgName = _hairEditorRepositoryImpl.getEditorImageName();
     if (type == 'editor') {
       String? imgUrl = message.data['img_url'];
-      if (imgName == null || updated == null || imgUrl == null || !imgUrl.contains(imgName)) return;
+      if (imgName == null || updated == null || imgUrl == null) return;
     } else if (message.data['type'] == 'update_editor') {
       String? messageImgName = message.data['imgName'];
-      if (imgName == null || updated == null || messageImgName == null || messageImgName!=imgName) return;
+      if (imgName == null || updated == null || messageImgName == null) return;
     }
     if (updated==true) {
       if (currentRoutePath != EditorResultScreen.routeName) {

@@ -83,6 +83,8 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Something went wrong"),
         "errorMsg":
             MessageLookupByLibrary.simpleMessage("an error has occurred"),
+        "errorMsgAiEditor":
+            MessageLookupByLibrary.simpleMessage("에디터 서버에\n문제가 발생하였습니다."),
         "errorMsgCamera": MessageLookupByLibrary.simpleMessage(
             "There is no camera available"),
         "errorMsgCheekSelect": MessageLookupByLibrary.simpleMessage(

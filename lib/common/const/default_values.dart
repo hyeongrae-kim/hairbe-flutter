@@ -63,4 +63,4 @@ const EDITOR_CROP_IAMGE_NAME = 'cropImage';
 
 /// Hair Generate time
 const EDITOR_TIME = 10;
-const WOMAN_EDITOR_TIME = 80;
+const WOMAN_EDITOR_TIME = 60;

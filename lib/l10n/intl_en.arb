@@ -36,6 +36,7 @@
     "errorMsgReportUserInfo": "There was an issue during the face shape information input process.\nPlease try again from the beginning.",
     "errorMsgReportCamera": "The photo shoot was wrong.\nPlease try again from the beginning.",
     "errorMsgFace": "Invalid image.",
+    "errorMsgAiEditor": "에디터 서버에\n문제가 발생하였습니다.",
     "cameraAccessRightsDesc": "Please grant access\nto take photos.",
     "albumAccessRightsDesc": "Please grant access\nto the album",
     "photoSaveAccessRightsDesc": "Please grant access\nto take photos.",

@@ -36,6 +36,7 @@
     "errorMsgReportUserInfo": "얼굴형 정보 입력과정에서\n문제가 생겼어요.\n처음부터 다시 해주세요.",
     "errorMsgReportCamera": "사진촬영이 올바르지 않았어요.\n처음부터 다시 시도해주세요.",
     "errorMsgFace": "잘못된 이미지입니다.",
+    "errorMsgAiEditor": "에디터 서버에\n문제가 발생하였습니다.",
     "cameraAccessRightsDesc": "사진 촬영을 위해\n접근 권한을 허용해주세요.",
     "albumAccessRightsDesc": "앨범 접근을 위해\n접근 권한을 허용해주세요.",
     "photoSaveAccessRightsDesc": "사진 저장을 위해\n접근 권한을 허용해주세요.",

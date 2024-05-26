@@ -84,9 +84,15 @@ void showImageGeneratingDialog(BuildContext context) {
                         /// album page 이동
                         final bool granted = await ref.read(cameraAndPhotoUtilsProvider).processAlbumPermission();
                         if(granted){
-                          if(context.mounted) context.push(AlbumScreen.routeName);
+                          if(context.mounted) {
+                            context.pop();
+                            context.push(AlbumScreen.routeName);
+                          }
                         } else {
-                          if(context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+                          if(context.mounted) {
+                            context.pop();
+                            showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
+                          }
                         }
                       },
                       child: Text(

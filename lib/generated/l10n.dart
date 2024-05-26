@@ -420,6 +420,16 @@ class S {
     );
   }
 
+  /// `에디터 서버에\n문제가 발생하였습니다.`
+  String get errorMsgAiEditor {
+    return Intl.message(
+      '에디터 서버에\n문제가 발생하였습니다.',
+      name: 'errorMsgAiEditor',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Please grant access\nto take photos.`
   String get cameraAccessRightsDesc {
     return Intl.message(

@@ -434,6 +434,7 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
         // Editor 생성 중 화면에서 벗어났지만, FCM을 통해 정상적으로 데이터 받음. 그리고 확인을 안함.
         ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.complete);
       } else {
+        ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
         // Editor 생성 중 앱을 종료하였으며, 상태 점검
         bool hasCompleteImg = await hairEditorRepositoryImpl.hasCompleteImg(imgName, part);
         if (hasCompleteImg) {
@@ -448,8 +449,9 @@ class HairEditorStateNotifier extends StateNotifier<ModelBase> {
           ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
         }
       }
-    } catch (e) {
-      throw Exception("Fail to check editor state");
+    } catch (e){
+      ref.read(hairEditorStateProvider.notifier).update((state) => HairEditorState.loading);
+      return;
     }
   }
 }

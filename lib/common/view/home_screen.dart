@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
@@ -17,13 +16,19 @@ import '../component/permission_dialog.dart';
 import '../const/default_values.dart';
 import '../utills/ga_log_event.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({
     Key? key,
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool loading = false;
+  @override
+  Widget build(BuildContext context) {
     final screenW = MediaQuery.of(context).size.width;
 
     return ListView(
@@ -32,12 +37,15 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 10.0),
         GestureDetector(
           onTap: () async {
-            try{
-              await ref.read(hairEditorProvider.notifier).checkEditorState();
-              if(context.mounted) context.push(EditorSelectScreen.routeName);
-            } catch(e) {
-              if(context.mounted) showErrorDialog(context, '에디터 서버에\n문제가 발생하였습니다.');
-            }
+            if(loading) return;
+            setState(() {
+              loading = true;
+            });
+            await ref.read(hairEditorProvider.notifier).checkEditorState();
+            setState(() {
+              loading = false;
+            });
+            if (context.mounted) context.push(EditorSelectScreen.routeName);
           },
           child: const EditorNavigateButton(),
         ),
@@ -150,8 +158,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  void moveFaceHistoryViewAndFetchData(WidgetRef ref, BuildContext context){
-
+  void moveFaceHistoryViewAndFetchData(WidgetRef ref, BuildContext context) {
     context.push('/report_history');
   }
 
