@@ -85,30 +85,6 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
             const SizedBox(height: 10.0),
             GestureDetector(
               onTap: () async {
-                GACustomEvents.logButtonClick('[V2] WomenEditorButton');
-                ref.read(hairEditorPartTypeProvider.notifier).update((state) => WOMAN_EDITOR);
-                if (hairEditorState == HairEditorState.loading) {
-                  showImageGeneratingDialog(context);
-                  return;
-                } else {
-                  final bool granted = await ref.read(cameraAndPhotoUtilsProvider).processAlbumPermission();
-                  if(granted){
-                    if(context.mounted) context.push(AlbumScreen.routeName);
-                  } else {
-                    if(context.mounted) showPermissionDialog(context, Intl.message('albumAccessRightsDesc'));
-                  }
-                }
-              },
-              child: EditorAnimationCard(
-                beforeImgUrl: 'asset/img/home_editor2-1.png',
-                afterImgUrl: 'asset/img/home_editor2-2.png',
-                title: Intl.message('lengthCreateButtonTitle'),
-                description: Intl.message('lengthCreateButtonDesc'),
-              ),
-            ),
-            const SizedBox(height: 24.0),
-            GestureDetector(
-              onTap: () async {
                 GACustomEvents.logButtonClick('BangEditorButton');
                 ref.read(hairEditorPartTypeProvider.notifier).update((state) => BANG_EDITOR);
                 if (hairEditorState == HairEditorState.loading) {
@@ -154,6 +130,14 @@ class _EditorSelectScreenState extends ConsumerState<EditorSelectScreen> with Wi
                 title: Intl.message('manCreateButtonTitle'),
                 description: Intl.message('manCreateButtonDesc'),
               ),
+            ),
+            const SizedBox(height: 24.0),
+            EditorAnimationCard(
+              beforeImgUrl: 'asset/img/home_editor2-1.png',
+              afterImgUrl: 'asset/img/home_editor2-2.png',
+              title: Intl.message('lengthCreateButtonTitle'),
+              description: Intl.message('lengthCreateButtonDesc'),
+              notLaunch: true,
             ),
             const SizedBox(height: 36.0),
             Column(

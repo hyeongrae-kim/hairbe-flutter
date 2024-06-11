@@ -18,8 +18,8 @@ class InitializeUtil {
 
     final List<String> currentParts = currentAppVersion.split('.');
     final majorCur = int.parse(currentParts[0]);
-    final minorCur = int.parse(currentParts[1].split('+')[0]);
-    final patchCur = int.parse(currentParts[2].split('+')[1]);
+    final minorCur = int.parse(currentParts[1]);
+    final patchCur = int.parse(currentParts[2].split('+')[0]);
 
     /// Force Update 알고리즘
     /// minAppVersion보다 낮으면 force update
