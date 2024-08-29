@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairbe_front/common/component/error_dialog.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/haireditor/provider/hair_editor_provider.dart';
 import 'package:hairbe_front/haireditor/view/editor_select_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
@@ -85,33 +87,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         const SizedBox(height: 18.0),
-        TextButton(
-          style: ButtonStyle(
-            overlayColor: MaterialStateColor.resolveWith((states) => Colors.black.withOpacity(0.13)),
-          ),
-          onPressed: () async {
-            logButtonClick('KakaoFeedbackButton');
-            final Uri url = Uri.parse('https://pf.kakao.com/_eDqxhG/chat');
-            if (await canLaunchUrl(url)) {
-              launchUrl(
-                url,
-                mode: LaunchMode.externalApplication,
-              );
-            } else {
-              if (context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgKakaoTalk')}).toString());
-            }
-          },
-          child: Text(
-            Intl.message('reviewButton'),
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 12.0,
-              fontWeight: FontWeight.w500,
-              decoration: TextDecoration.underline,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10.0),
         Center(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -136,8 +111,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   try {
                     final String language = Platform.localeName.split('_')[0];
                     final String link = language == KOREAN
-                        ? 'https://hairbe-privacyagreement.oopy.io/'
-                        : 'https://joyous-almandine-6a1.notion.site/HairBe-Privacy-Policy-ea15432043234b038588897b791e32b6?pvs=4';
+                        ? 'https://marshy-gruyere-e77.notion.site/0bd41ea1adbb4b87b028905ea612c8f7'
+                        : 'https://marshy-gruyere-e77.notion.site/HairBe-Privacy-Policy-71a85d06ed864167bc9d93745e1aa921';
 
                     final Uri url = Uri.parse(link);
                     launchUrl(url);

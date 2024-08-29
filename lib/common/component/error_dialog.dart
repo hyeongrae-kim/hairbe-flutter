@@ -25,21 +25,21 @@ void showErrorDialog(BuildContext context, String msg) {
               padding: const EdgeInsets.only(top: 20.0, bottom: 10.0, left: 16.0, right: 16.0),
               child: Column(
                 children: [
-                  SizedBox(
-                    width: dialogW / 3,
-                    height: dialogW / 3,
-                    child: Image.asset(
-                      'asset/img/error_dialog_img.png',
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  const SizedBox(height: 20.0),
+                  // SizedBox(
+                  //   width: dialogW / 3,
+                  //   height: dialogW / 3,
+                  //   child: Image.asset(
+                  //     'asset/img/error_dialog_img.png',
+                  //     fit: BoxFit.contain,
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 20.0),
                   Text(
                     Intl.message('errorDialogTitle'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 20.0,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: Colors.black,
                     ),
                   ),
@@ -85,21 +85,7 @@ void showErrorDialog(BuildContext context, String msg) {
                       ),
                     ),
                   ),
-                  // const SizedBox(height: 10.0),
-                  TextButton(
-                    onPressed: () async {
-                      final Uri url = Uri.parse('https://pf.kakao.com/_eDqxhG/chat');
-                      if (await canLaunchUrl(url)) launchUrl(url, mode: LaunchMode.externalApplication);
-                    },
-                    child: Text(
-                      Intl.message('contactUsButton'),
-                      style: const TextStyle(
-                        fontSize: 15.0,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 10.0),
                 ],
               ),
             ),

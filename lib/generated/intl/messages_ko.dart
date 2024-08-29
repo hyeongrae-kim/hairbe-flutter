@@ -75,7 +75,7 @@ class MessageLookup extends MessageLookupByLibrary {
             MessageLookupByLibrary.simpleMessage("Coming Soon"),
         "editorSelectorCloseButton":
             MessageLookupByLibrary.simpleMessage("추후 업데이트 예정"),
-        "errorDialogTitle": MessageLookupByLibrary.simpleMessage("문제가 발생했어요"),
+        "errorDialogTitle": MessageLookupByLibrary.simpleMessage("오류가 발생했어요"),
         "errorMsg": MessageLookupByLibrary.simpleMessage("에러가 발생하였습니다."),
         "errorMsgAiEditor":
             MessageLookupByLibrary.simpleMessage("에디터 서버에\n문제가 발생하였습니다."),

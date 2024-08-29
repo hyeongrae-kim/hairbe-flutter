@@ -185,11 +185,11 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
 
               final String language = pref.getString(LANGUAGE_CODE_KEY) ?? ENGLISH;
               final Uri url = language == KOREAN
-                  ? Uri.parse('https://hairbe-privacyagreement.oopy.io/')
-                  : Uri.parse('https://joyous-almandine-6a1.notion.site/HairBe-Privacy-Policy-ea15432043234b038588897b791e32b6?pvs=4');
+                  ? Uri.parse('https://marshy-gruyere-e77.notion.site/0bd41ea1adbb4b87b028905ea612c8f7?pvs=74')
+                  : Uri.parse('https://marshy-gruyere-e77.notion.site/HairBe-Privacy-Policy-71a85d06ed864167bc9d93745e1aa921');
               launchUrl(url);
             } catch (e) {
-              if(context.mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy'), 'off_back': true.toString()}).toString());
+              if(mounted) context.push(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgPrivacy'), 'off_back': true.toString()}).toString());
             }
           },
           child: const Icon(

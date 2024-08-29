@@ -126,39 +126,6 @@ class ErrorScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10.0),
-                    child: GestureDetector(
-                      onTap: () async {
-                        final Uri url = Uri.parse('https://pf.kakao.com/_eDqxhG/chat');
-                        if (await canLaunchUrl(url)) launchUrl(url, mode: LaunchMode.externalApplication);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 16.0,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24.0),
-                          border: Border.all(
-                            color: PRIMARY_BLUE,
-                            width: 1.0,
-                          ),
-                        ),
-                        width: screenW / 2,
-                        child: Center(
-                          child: Text(
-                            Intl.message('contactUsButton'),
-                            style: const TextStyle(
-                              fontSize: 15.0,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
