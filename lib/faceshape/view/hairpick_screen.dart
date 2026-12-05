@@ -8,6 +8,7 @@ import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
 import 'package:hairbe_front/faceshape/utills/render_style_name.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/faceshape/view/hairpick_detail_screen.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_init_screen.dart';
 import 'package:intl/intl.dart';
 
 class RenderStyleOne extends StatelessWidget {
@@ -474,7 +475,7 @@ class RenderAvoidStyleButtons extends StatelessWidget {
         GestureDetector(
           onTap: () {
             logButtonClick('CheckHairOverlayImageButton');
-            context.push('/editor');
+            context.push(EditorInitScreen.routeName);
           },
           child: ReportButton(
             isMainButton: false,
