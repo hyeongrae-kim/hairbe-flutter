@@ -4,8 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../common/dio/dio.dart';
-import '../../common/provider/http_client_provider.dart';
+import 'package:hairbe_front/core/network/dio.dart';
+import 'package:hairbe_front/core/network/http_client_provider.dart';
 
 final editorImageRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);

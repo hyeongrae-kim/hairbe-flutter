@@ -2,7 +2,7 @@ import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/presentation/util/camera_and_photo_utils.dart';
 import 'package:hairbe_front/presentation/editor/provider/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/provider/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/provider/gender.dart';

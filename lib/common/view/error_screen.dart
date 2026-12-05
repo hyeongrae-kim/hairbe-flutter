@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/common/utils/ga_log_event.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../const/default_values.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 
 class ErrorScreen extends StatelessWidget {
   static String get routeName => '/error';

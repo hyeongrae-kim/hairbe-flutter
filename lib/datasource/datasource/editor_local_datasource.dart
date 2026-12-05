@@ -5,7 +5,7 @@ import 'dart:ui';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
-import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/core/storage/storages.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_gallery_saver/image_gallery_saver.dart';
 import 'package:uuid/uuid.dart';

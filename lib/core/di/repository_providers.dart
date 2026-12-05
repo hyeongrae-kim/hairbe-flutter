@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/core/storage/storages.dart';
 import 'package:hairbe_front/datasource/datasource/app_info_local_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/app_info_remote_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/editor_image_remote_datasource.dart';

@@ -4,8 +4,8 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../common/const/default_values.dart';
-import '../../common/storages/storages.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
+import 'package:hairbe_front/core/storage/storages.dart';
 
 final userLocalDataSourceProvider = Provider((ref) {
   SharedPreferences sharedPreferences = ref.watch(sharedPreferencesProvider).requireValue;

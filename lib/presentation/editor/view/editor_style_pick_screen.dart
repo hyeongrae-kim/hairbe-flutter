@@ -11,7 +11,7 @@ import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 
-import '../../../common/view/error_screen.dart';
+import 'package:hairbe_front/common/view/error_screen.dart';
 
 class EditorStylePickScreen extends ConsumerWidget {
   static String get routeName => '/editor_style_pick';

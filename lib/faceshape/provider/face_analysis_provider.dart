@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/core/storage/storages.dart';
 import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/datasource/face_analysis_remote_data_source.dart';

@@ -9,7 +9,7 @@ import 'package:hairbe_front/faceshape/component/camera_guide_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
-import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/common/utils/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
@@ -18,7 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
 import 'package:hairbe_front/faceshape/provider/report_init_provider.dart';
-import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/core/storage/storages.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {
   final String type;

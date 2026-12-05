@@ -8,7 +8,7 @@ import 'package:hairbe_front/presentation/splash/view/update_dialog.dart';
 import 'package:hairbe_front/presentation/splash/provider/splash_state.dart';
 import 'package:hairbe_front/presentation/user/provider/user_state.dart';
 import 'package:hairbe_front/presentation/splash/provider/splash_provider.dart';
-import 'package:hairbe_front/common/utills/common_util.dart';
+import 'package:hairbe_front/common/utils/common_util.dart';
 import 'package:hairbe_front/faceshape/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/presentation/splash/view/server_repair_screen.dart';
@@ -31,9 +31,9 @@ import 'package:hairbe_front/presentation/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 
 import 'package:hairbe_front/presentation/splash/provider/app_startup_provider.dart';
-import '../../common/utills/string_to_boolean.dart';
-import '../../env/build_config.dart';
-import '../../presentation/editor/view/editor_init_screen.dart';
+import 'package:hairbe_front/common/utils/string_to_boolean.dart';
+import 'package:hairbe_front/env/build_config.dart';
+import 'package:hairbe_front/presentation/editor/view/editor_init_screen.dart';
 import 'package:hairbe_front/presentation/photo/view/album_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {

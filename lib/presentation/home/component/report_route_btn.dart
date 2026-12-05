@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/common/component/two_button_dialog.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
-import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/presentation/util/camera_and_photo_utils.dart';
 import 'package:hairbe_front/presentation/home/component/grid_btn_painter.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';

@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/presentation/util/camera_and_photo_utils.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/presentation/editor/provider/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/ui/calculate_widget_size_util.dart';

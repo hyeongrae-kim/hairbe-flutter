@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/initialize/initialize_util.dart';
+import 'package:hairbe_front/core/initialize/initialize_util.dart';
 
-import 'core/router/route_provider.dart';
-import 'generated/l10n.dart';
+import 'package:hairbe_front/core/router/route_provider.dart';
+import 'package:hairbe_front/generated/l10n.dart';
 
 void main() async {
   await InitializeUtil.initialize();

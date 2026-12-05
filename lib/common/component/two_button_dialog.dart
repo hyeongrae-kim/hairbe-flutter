@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../const/colors.dart';
-import '../const/default_values.dart';
+import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 
 void showTwoButtonDialog(BuildContext context, String dialogText, String confirmButtonText, void Function() onTap) {
   final double screenW = MediaQuery.of(context).size.width;

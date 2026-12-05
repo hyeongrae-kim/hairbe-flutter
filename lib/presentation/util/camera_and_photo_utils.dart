@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/core/storage/storages.dart';
 import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/repository/user_repository.dart';
 import 'package:image/image.dart' as img;

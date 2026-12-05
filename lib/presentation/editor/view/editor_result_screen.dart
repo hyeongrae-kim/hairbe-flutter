@@ -4,7 +4,7 @@ import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
+import 'package:hairbe_front/presentation/util/camera_and_photo_utils.dart';
 import 'package:hairbe_front/presentation/editor/component/image_save_dialog.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_complete_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_loading_screen.dart';

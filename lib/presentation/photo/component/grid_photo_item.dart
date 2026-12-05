@@ -12,8 +12,8 @@ import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.d
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
-import '../../ui/dialog/hb_error_dialog.dart';
-import '../../ui/dialog/hb_text_only_dialog.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';
+import 'package:hairbe_front/presentation/ui/dialog/hb_text_only_dialog.dart';
 import 'package:hairbe_front/presentation/photo/view/photo_detail_screen.dart';
 import 'package:hairbe_front/presentation/photo/provider/photo_detail_provider.dart';
 

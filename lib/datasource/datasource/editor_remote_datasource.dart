@@ -10,9 +10,9 @@ import 'package:hairbe_front/domain/model/editor_upload_url_model.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:retrofit/retrofit.dart';
 
-import '../../common/dio/dio.dart';
-import '../../common/model/base_model.dart';
-import '../../env/build_config.dart';
+import 'package:hairbe_front/core/network/dio.dart';
+import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/env/build_config.dart';
 
 part 'editor_remote_datasource.g.dart';
 

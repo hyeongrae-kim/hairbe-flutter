@@ -6,7 +6,7 @@ import 'package:hairbe_front/common/component/default_appbar.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/common/utills/ga_log_event.dart';
+import 'package:hairbe_front/common/utils/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
 import 'package:hairbe_front/faceshape/provider/report_provider.dart';
 import 'package:hairbe_front/faceshape/model/face_shape_report_history_model.dart';

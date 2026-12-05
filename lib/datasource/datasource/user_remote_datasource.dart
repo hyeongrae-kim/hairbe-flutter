@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/dio/dio.dart';
+import 'package:hairbe_front/core/network/dio.dart';
 import 'package:hairbe_front/domain/model/user/user_create_model.dart';
 import 'package:hairbe_front/domain/model/user/user_fcm_update_model.dart';
 import 'package:hairbe_front/domain/model/user/user_payment_id_update_model.dart';
 import 'package:hairbe_front/env/build_config.dart';
 import 'package:retrofit/retrofit.dart';
 
-import '../../common/model/base_model.dart';
+import 'package:hairbe_front/common/model/base_model.dart';
 
 part 'user_remote_datasource.g.dart';
 

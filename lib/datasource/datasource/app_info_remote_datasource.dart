@@ -1,6 +1,6 @@
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/storages/storages.dart';
+import 'package:hairbe_front/core/storage/storages.dart';
 
 final appInfoRemoteDataSourceProvider = Provider<AppInfoRemoteDataSource>((ref) {
   FirebaseRemoteConfig firebaseRemoteConfig = ref.watch(firebaseRemoteConfigProvider).requireValue;
