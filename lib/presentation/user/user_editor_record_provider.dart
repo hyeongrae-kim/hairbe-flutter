@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/datasource/repository/editor_repository_impl.dart';
+import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_state.dart';

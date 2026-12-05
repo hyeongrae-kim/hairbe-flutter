@@ -3,8 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:firebase_remote_config/firebase_remote_config.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/datasource/datasource/editor_image_remote_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/editor_local_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/editor_remote_datasource.dart';
@@ -14,21 +12,13 @@ import 'package:hairbe_front/domain/model/editor_request_result_response_model.d
 import 'package:hairbe_front/domain/model/editor_thumbnail_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
 
-final editorRepositoryProvider = Provider<EditorRepository>((ref) {
-  EditorLocalDataSource editorLocalDataSource = ref.watch(editorLocalDataSourceProvider);
-  EditorRemoteDataSource editorRemoteDataSource = ref.watch(editorRemoteDataSourceProvider);
-  EditorImageRemoteDataSource editorImageRemoteDataSource = ref.watch(editorImageRemoteDataSourceProvider);
-  FirebaseRemoteConfig firebaseRemoteConfig = ref.watch(firebaseRemoteConfigProvider).requireValue;
-  return EditorRepositoryImpl._(editorLocalDataSource, editorRemoteDataSource, editorImageRemoteDataSource, firebaseRemoteConfig);
-});
-
 class EditorRepositoryImpl implements EditorRepository {
   final EditorLocalDataSource _editorLocalDataSource;
   final EditorRemoteDataSource _editorRemoteDataSource;
   final EditorImageRemoteDataSource _editorImageRemoteDataSource;
   final FirebaseRemoteConfig _firebaseRemoteConfig;
 
-  EditorRepositoryImpl._(this._editorLocalDataSource, this._editorRemoteDataSource, this._editorImageRemoteDataSource, this._firebaseRemoteConfig);
+  EditorRepositoryImpl(this._editorLocalDataSource, this._editorRemoteDataSource, this._editorImageRemoteDataSource, this._firebaseRemoteConfig);
 
   @override
   String getOriginalImagePath(String imgName) => _editorLocalDataSource.getOriginalImagePath(imgName);

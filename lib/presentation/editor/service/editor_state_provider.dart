@@ -6,7 +6,7 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:hairbe_front/common/exception/base_exception.dart';
-import 'package:hairbe_front/datasource/repository/payment_repository_impl.dart';
+import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
 import 'package:hairbe_front/presentation/editor/service/editor_state.dart';
@@ -14,7 +14,6 @@ import 'package:hairbe_front/presentation/editor/gender.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:image/image.dart' as img;
 
-import '../../../datasource/repository/editor_repository_impl.dart';
 import '../../../domain/repository/editor_repository.dart';
 import '../editor_result_provider.dart';
 

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/model/user_state.dart';
 import 'package:hairbe_front/common/repository/app_info_repository_impl.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
-import 'package:hairbe_front/datasource/repository/payment_repository_impl.dart';
+import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/user/user_payment_id_update_model.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
 import 'package:hairbe_front/env/build_config.dart';
