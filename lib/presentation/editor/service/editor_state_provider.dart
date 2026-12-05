@@ -82,8 +82,8 @@ class EditorStateNotifier extends Notifier<EditorState> {
           minHeight: ((compressSize / imgWidth) * imgHeight).toInt(),
           format: CompressFormat.jpeg,
         );
-        imgWidth = compressSize.toDouble();
         imgHeight = ((compressSize / imgWidth) * imgHeight).toInt().toDouble();
+        imgWidth = compressSize.toDouble();
       } else {
         img.Image? image = img.decodeImage(originImgRawData);
         if (image == null) return 0;
