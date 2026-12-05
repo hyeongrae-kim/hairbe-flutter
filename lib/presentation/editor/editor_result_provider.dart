@@ -147,6 +147,7 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
       }
     } catch(e){
       ref.read(editorPhotoSaveStateProvider.notifier).updateState(null, '에러가 발생했습니다. ($currentCount / $maxCount)', true);
+      return;
     }
     ref.read(editorPhotoSaveStateProvider.notifier).updateState(1, '성공!', true);
   }
