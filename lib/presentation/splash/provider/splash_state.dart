@@ -1,4 +1,4 @@
-import 'package:hairbe_front/common/model/update_state_enum.dart';
+import 'package:hairbe_front/presentation/splash/provider/update_state.dart';
 
 sealed class SplashState {
   factory SplashState.repair(String repairMsg) = ServerRepair;

@@ -14,7 +14,7 @@ import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
-import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:hairbe_front/presentation/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 
 class ReportRouteButton extends ConsumerStatefulWidget {

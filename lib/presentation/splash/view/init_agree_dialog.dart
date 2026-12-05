@@ -5,12 +5,12 @@ import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:hairbe_front/presentation/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../const/default_values.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 
 class InitAgreeDialog extends ConsumerStatefulWidget {
   static String get routeName => '/init_dialog';
@@ -81,7 +81,7 @@ class _InitAgreeDialogState extends ConsumerState<InitAgreeDialog> {
 
                       try {
                         await ref
-                            .read(userNotifierProvider.notifier)
+                            .read(userProvider.notifier)
                             .registerNewUser(privacyPolicyConsent: essentialCheck, advertisementConsent: selectCheck);
                         if (context.mounted) context.go('/');
                       } catch (e) {

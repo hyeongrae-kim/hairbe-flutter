@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/model/user_state.dart';
+import 'package:hairbe_front/presentation/user/provider/user_state.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/user/user_payment_id_update_model.dart';
@@ -16,7 +16,7 @@ import 'package:hairbe_front/domain/repository/user_repository.dart';
 
 final userInitProvider = StateProvider<bool>((ref) => false);
 
-final userNotifierProvider = AsyncNotifierProvider<UserNotifier, UserState>(UserNotifier.new);
+final userProvider = AsyncNotifierProvider<UserNotifier, UserState>(UserNotifier.new);
 
 class UserNotifier extends AsyncNotifier<UserState> {
   @override

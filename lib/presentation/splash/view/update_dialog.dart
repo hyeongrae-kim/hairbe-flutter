@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/component/init_agree_dialog.dart';
+import 'package:hairbe_front/presentation/splash/view/init_agree_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
-import 'package:hairbe_front/common/model/splash_state.dart';
-import 'package:hairbe_front/common/model/update_state_enum.dart';
-import 'package:hairbe_front/common/model/user_state.dart';
-import 'package:hairbe_front/common/provider/splash_provider.dart';
-import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:hairbe_front/presentation/splash/provider/splash_state.dart';
+import 'package:hairbe_front/presentation/splash/provider/update_state.dart';
+import 'package:hairbe_front/presentation/user/provider/user_state.dart';
+import 'package:hairbe_front/presentation/splash/provider/splash_provider.dart';
+import 'package:hairbe_front/presentation/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:store_redirect/store_redirect.dart';
 
@@ -19,8 +19,8 @@ class UpdateDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final SplashState splashState = ref.read(splashNotifierProvider).requireValue;
-    final UserState userState = ref.read(userNotifierProvider).requireValue;
+    final SplashState splashState = ref.read(splashProvider).requireValue;
+    final UserState userState = ref.read(userProvider).requireValue;
     final double screenW = MediaQuery.sizeOf(context).width;
 
     splashState as HaveNewVersion;

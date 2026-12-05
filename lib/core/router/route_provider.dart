@@ -3,17 +3,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/common/component/init_agree_dialog.dart';
-import 'package:hairbe_front/common/component/update_dialog.dart';
-import 'package:hairbe_front/common/model/splash_state.dart';
-import 'package:hairbe_front/common/model/user_state.dart';
-import 'package:hairbe_front/common/provider/splash_provider.dart';
+import 'package:hairbe_front/presentation/splash/view/init_agree_dialog.dart';
+import 'package:hairbe_front/presentation/splash/view/update_dialog.dart';
+import 'package:hairbe_front/presentation/splash/provider/splash_state.dart';
+import 'package:hairbe_front/presentation/user/provider/user_state.dart';
+import 'package:hairbe_front/presentation/splash/provider/splash_provider.dart';
 import 'package:hairbe_front/common/utills/common_util.dart';
-import 'package:hairbe_front/common/view/camera_screen.dart';
+import 'package:hairbe_front/faceshape/view/camera_screen.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/common/view/server_repair_screen.dart';
-import 'package:hairbe_front/common/view/splash_screen.dart';
-import 'package:hairbe_front/common/view/terms_screen.dart';
+import 'package:hairbe_front/presentation/splash/view/server_repair_screen.dart';
+import 'package:hairbe_front/presentation/splash/view/splash_screen.dart';
+import 'package:hairbe_front/presentation/home/view/terms_screen.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/faceshape/view/cheekbone_select_screen.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
@@ -27,10 +27,10 @@ import 'package:hairbe_front/presentation/photo/view/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/photo/view/photo_detail_screen.dart';
 import 'package:hairbe_front/presentation/settings/view/settings_screen.dart';
 import 'package:hairbe_front/presentation/user/view/user_record_screen.dart';
-import 'package:hairbe_front/user/provider/user_provider.dart';
+import 'package:hairbe_front/presentation/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 
-import '../../common/provider/app_startup_provider.dart';
+import 'package:hairbe_front/presentation/splash/provider/app_startup_provider.dart';
 import '../../common/utills/string_to_boolean.dart';
 import '../../env/build_config.dart';
 import '../../presentation/editor/view/editor_init_screen.dart';
@@ -55,8 +55,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         if (appStartupState.isLoading) {
           return null;
         } else if (appStartupState.hasValue) {
-          final splashState = ref.read(splashNotifierProvider).value;
-          final userState = ref.read(userNotifierProvider).value;
+          final splashState = ref.read(splashProvider).value;
+          final userState = ref.read(userProvider).value;
           if (splashState == null || userState == null) {
             return Uri(
               path: ErrorScreen.routeName,

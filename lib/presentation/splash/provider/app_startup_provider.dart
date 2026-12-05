@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/provider/splash_provider.dart';
+import 'package:hairbe_front/presentation/splash/provider/splash_provider.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
 
-import '../../user/provider/user_provider.dart';
+import 'package:hairbe_front/presentation/user/provider/user_provider.dart';
 
 /// providers which needed to initialize
 final appStartupProvider = FutureProvider((ref) async {
@@ -16,6 +16,6 @@ final appStartupProvider = FutureProvider((ref) async {
     ref.watch(firebaseRemoteConfigProvider.future),
   ]);
 
-  await ref.watch(splashNotifierProvider.future);
-  await ref.watch(userNotifierProvider.future);
+  await ref.watch(splashProvider.future);
+  await ref.watch(userProvider.future);
 });
