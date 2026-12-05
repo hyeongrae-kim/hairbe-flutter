@@ -10,7 +10,7 @@ import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 import 'package:hairbe_front/presentation/user/component/report_record_card.dart';
-import 'package:hairbe_front/presentation/user/user_report_record_provider.dart';
+import 'package:hairbe_front/presentation/user/provider/user_report_record_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class UserReportRecordScreen extends ConsumerWidget {

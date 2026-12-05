@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_horizon_two_btn_dialog.dart';
-import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
+import 'package:hairbe_front/presentation/user/provider/user_editor_record_provider.dart';
 
 class EditorRecordDeleteDialog extends ConsumerWidget {
   final String imageName;

@@ -10,7 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/ui/calculate_widget_size_util.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_skeleton_widget.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';

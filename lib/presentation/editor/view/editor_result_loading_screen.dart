@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/core/notification/notification_service.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_one_btn_dialog.dart';

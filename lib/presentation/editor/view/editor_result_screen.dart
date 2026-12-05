@@ -8,7 +8,7 @@ import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/presentation/editor/component/image_save_dialog.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_complete_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_loading_screen.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 

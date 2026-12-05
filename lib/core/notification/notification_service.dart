@@ -6,7 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/core/router/route_provider.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
 

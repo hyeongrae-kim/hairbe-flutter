@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
-import 'package:hairbe_front/presentation/user/user_editor_record_state.dart';
+import 'package:hairbe_front/presentation/user/provider/user_editor_record_state.dart';
 import 'package:hairbe_front/domain/repository/user_repository.dart';
 
 final userEditorRecordProvider = AsyncNotifierProvider<UserEditorRecordNotifier, UserEditorRecordState>(UserEditorRecordNotifier.new);

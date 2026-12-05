@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_skeleton_widget.dart';

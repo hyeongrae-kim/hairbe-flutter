@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../gender.dart';
+import 'package:hairbe_front/presentation/editor/provider/gender.dart';
 
 part 'editor_state.freezed.dart';
 

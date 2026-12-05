@@ -5,14 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/exception/base_exception.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_provider.dart';
-import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_style_pick_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
-import 'package:hairbe_front/presentation/photo/album_state.dart';
-import 'package:hairbe_front/presentation/photo/album_view_model.dart';
-import 'package:hairbe_front/presentation/photo/album_grid_screen.dart';
-import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
+import 'package:hairbe_front/presentation/photo/provider/album_state.dart';
+import 'package:hairbe_front/presentation/photo/provider/album_provider.dart';
+import 'package:hairbe_front/presentation/photo/view/album_grid_screen.dart';
+import 'package:hairbe_front/presentation/photo/view/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';
@@ -26,7 +26,7 @@ class AlbumScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final albumState = ref.watch(albumViewModelProvider);
+    final albumState = ref.watch(albumProvider);
     final bool freeGeneration = ref.read(editorStateProvider).freeGeneration;
     const String errorStr = '앨범을 불러오는데 실패하였습니다.';
 

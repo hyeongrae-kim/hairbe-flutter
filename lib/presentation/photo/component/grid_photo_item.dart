@@ -6,16 +6,16 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/exception/base_exception.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
-import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
-import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_style_pick_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
 import '../../ui/dialog/hb_error_dialog.dart';
 import '../../ui/dialog/hb_text_only_dialog.dart';
-import '../photo_detail_screen.dart';
-import '../photo_detail_screen_provider.dart';
+import 'package:hairbe_front/presentation/photo/view/photo_detail_screen.dart';
+import 'package:hairbe_front/presentation/photo/provider/photo_detail_provider.dart';
 
 class GridPhotoItem extends ConsumerWidget {
   final AssetEntity assetEntity;
@@ -85,7 +85,7 @@ class GridPhotoItem extends ConsumerWidget {
               right: 0.0,
               child: GestureDetector(
                 onTap: () async {
-                  ref.read(photoDetailScreenProvider.notifier).update((state) => assetEntity);
+                  ref.read(photoDetailProvider.notifier).update((state) => assetEntity);
                   context.push(PhotoDetailScreen.routeName);
                 },
                 child: Container(

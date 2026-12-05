@@ -6,17 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/exception/base_exception.dart';
 import 'package:hairbe_front/common/utills/camera_and_photo_utils.dart';
-import 'package:hairbe_front/presentation/editor/controller/editor_style_pick_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_style_pick_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
-import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
 import 'package:hairbe_front/presentation/photo/component/grid_photo_item.dart';
-import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
+import 'package:hairbe_front/presentation/photo/view/hb_camera_screen.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_permission_dialog.dart';
 
-import 'album_view_model.dart';
+import 'package:hairbe_front/presentation/photo/provider/album_provider.dart';
 
 class AlbumGridScreen extends ConsumerStatefulWidget {
   final int albumIndex;
@@ -33,12 +33,12 @@ class AlbumGridScreen extends ConsumerStatefulWidget {
 class _PhotoGridScreenState extends ConsumerState<AlbumGridScreen> {
   Timer? _throttle;
 
-  void _loadData() => ref.read(albumViewModelProvider.notifier).getPhotos(widget.albumIndex);
+  void _loadData() => ref.read(albumProvider.notifier).getPhotos(widget.albumIndex);
 
   @override
   void initState() {
     super.initState();
-    ref.read(albumViewModelProvider.notifier).setCurrentPageInit();
+    ref.read(albumProvider.notifier).setCurrentPageInit();
   }
 
   @override
@@ -50,7 +50,7 @@ class _PhotoGridScreenState extends ConsumerState<AlbumGridScreen> {
   @override
   Widget build(BuildContext context) {
     final double screenW = MediaQuery.sizeOf(context).width;
-    final state = ref.watch(albumViewModelProvider);
+    final state = ref.watch(albumProvider);
 
     if (state.value == null) {
       return Center(child: CircularProgressIndicator(color: HbColor.primaryColor));

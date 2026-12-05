@@ -6,12 +6,12 @@ import 'package:hairbe_front/common/exception/base_exception.dart';
 import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
-import 'package:hairbe_front/presentation/editor/service/editor_state.dart';
-import 'package:hairbe_front/presentation/editor/gender.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_state.dart';
+import 'package:hairbe_front/presentation/editor/provider/gender.dart';
 import 'package:hairbe_front/domain/repository/user_repository.dart';
 
-import '../../../domain/repository/editor_repository.dart';
-import '../editor_result_provider.dart';
+import 'package:hairbe_front/domain/repository/editor_repository.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_result_provider.dart';
 
 final editorStateProvider = NotifierProvider<EditorStateNotifier, EditorState>(EditorStateNotifier.new);
 

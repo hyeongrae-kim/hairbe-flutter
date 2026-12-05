@@ -7,9 +7,9 @@ import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_response_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
-import 'package:hairbe_front/presentation/editor/editor_photo_save_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_photo_save_provider.dart';
 
-import 'editor_result_state.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_result_state.dart';
 
 final editorResultProvider = NotifierProvider<EditorResultNotifier, EditorResultState>(EditorResultNotifier.new);
 
@@ -137,18 +137,18 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
         Uint8List rawData = await editorRepository.downloadImageFromUrl(url);
         final bool isSuccess = await editorRepository.saveImageToGallery(rawData);
         if(!isSuccess){
-          ref.read(editorPhotoSaveStateProvider.notifier).updateState(null, '에러가 발생했습니다. ($currentCount / $maxCount)', true);
+          ref.read(editorPhotoSaveProvider.notifier).updateState(null, '에러가 발생했습니다. ($currentCount / $maxCount)', true);
           return;
         } else{
           currentCount += 1;
-          ref.read(editorPhotoSaveStateProvider.notifier).updateState(currentCount/maxCount, '$currentCount / $maxCount', false);
+          ref.read(editorPhotoSaveProvider.notifier).updateState(currentCount/maxCount, '$currentCount / $maxCount', false);
         }
       }
     } catch(e){
-      ref.read(editorPhotoSaveStateProvider.notifier).updateState(null, '에러가 발생했습니다. ($currentCount / $maxCount)', true);
+      ref.read(editorPhotoSaveProvider.notifier).updateState(null, '에러가 발생했습니다. ($currentCount / $maxCount)', true);
       return;
     }
-    ref.read(editorPhotoSaveStateProvider.notifier).updateState(1, '성공!', true);
+    ref.read(editorPhotoSaveProvider.notifier).updateState(1, '성공!', true);
   }
 
 }

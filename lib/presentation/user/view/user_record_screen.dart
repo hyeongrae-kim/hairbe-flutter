@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
-import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
-import 'package:hairbe_front/presentation/user/user_editor_record_screen.dart';
-import 'package:hairbe_front/presentation/user/user_report_record_screen.dart';
+import 'package:hairbe_front/presentation/user/provider/user_editor_record_provider.dart';
+import 'package:hairbe_front/presentation/user/view/user_editor_record_screen.dart';
+import 'package:hairbe_front/presentation/user/view/user_report_record_screen.dart';
 
-import '../ui/color/hb_color.dart';
+import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 
 class UserRecordScreen extends ConsumerWidget {
   static String get routeName => '/user_record';

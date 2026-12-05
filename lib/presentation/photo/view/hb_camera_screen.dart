@@ -6,7 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
+import 'package:hairbe_front/presentation/editor/provider/editor_state_provider.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_text_only_dialog.dart';

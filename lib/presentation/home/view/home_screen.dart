@@ -9,13 +9,13 @@ import 'package:hairbe_front/core/notification/notification_service.dart';
 import 'package:hairbe_front/core/notification/outbound_route_service.dart';
 import 'package:hairbe_front/presentation/home/component/editor_route_btn.dart';
 import 'package:hairbe_front/presentation/home/component/report_route_btn.dart';
-import 'package:hairbe_front/presentation/settings/settings_screen.dart';
+import 'package:hairbe_front/presentation/settings/view/settings_screen.dart';
 import 'package:hairbe_front/presentation/ui/calculate_widget_size_util.dart';
 import 'package:hairbe_front/presentation/ui/dialog/hb_error_dialog.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
-import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
-import 'package:hairbe_front/presentation/user/user_record_screen.dart';
+import 'package:hairbe_front/presentation/user/provider/user_editor_record_provider.dart';
+import 'package:hairbe_front/presentation/user/view/user_record_screen.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 

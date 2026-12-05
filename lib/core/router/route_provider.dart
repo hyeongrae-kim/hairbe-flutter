@@ -22,11 +22,11 @@ import 'package:hairbe_front/presentation/editor/view/editor_payment_screen.dart
 import 'package:hairbe_front/presentation/editor/view/editor_result_photo_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_style_pick_screen.dart';
-import 'package:hairbe_front/presentation/home/home_screen.dart';
-import 'package:hairbe_front/presentation/photo/hb_camera_screen.dart';
-import 'package:hairbe_front/presentation/photo/photo_detail_screen.dart';
-import 'package:hairbe_front/presentation/settings/settings_screen.dart';
-import 'package:hairbe_front/presentation/user/user_record_screen.dart';
+import 'package:hairbe_front/presentation/home/view/home_screen.dart';
+import 'package:hairbe_front/presentation/photo/view/hb_camera_screen.dart';
+import 'package:hairbe_front/presentation/photo/view/photo_detail_screen.dart';
+import 'package:hairbe_front/presentation/settings/view/settings_screen.dart';
+import 'package:hairbe_front/presentation/user/view/user_record_screen.dart';
 import 'package:hairbe_front/user/provider/user_provider.dart';
 import 'package:intl/intl.dart';
 
@@ -34,7 +34,7 @@ import '../../common/provider/app_startup_provider.dart';
 import '../../common/utills/string_to_boolean.dart';
 import '../../env/build_config.dart';
 import '../../presentation/editor/view/editor_init_screen.dart';
-import '../../presentation/photo/album_screen.dart';
+import 'package:hairbe_front/presentation/photo/view/album_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final FirebaseAnalytics analytics = FirebaseAnalytics.instance;

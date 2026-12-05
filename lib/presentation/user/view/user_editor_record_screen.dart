@@ -11,8 +11,8 @@ import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
 import 'package:hairbe_front/presentation/user/component/editor_record_complete_card.dart';
 import 'package:hairbe_front/presentation/user/component/editor_record_error_card.dart';
 import 'package:hairbe_front/presentation/user/component/editor_record_loading_card.dart';
-import 'package:hairbe_front/presentation/user/user_editor_record_state.dart';
-import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
+import 'package:hairbe_front/presentation/user/provider/user_editor_record_state.dart';
+import 'package:hairbe_front/presentation/user/provider/user_editor_record_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class UserEditorRecordScreen extends ConsumerStatefulWidget {

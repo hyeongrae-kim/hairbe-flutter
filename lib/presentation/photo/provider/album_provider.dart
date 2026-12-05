@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/repository/photo_repository.dart';
-import 'package:hairbe_front/presentation/photo/album_state.dart';
+import 'package:hairbe_front/presentation/photo/provider/album_state.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-final albumViewModelProvider = AutoDisposeAsyncNotifierProvider<AlbumViewModelNotifier, AlbumState>(AlbumViewModelNotifier.new);
+final albumProvider = AutoDisposeAsyncNotifierProvider<AlbumNotifier, AlbumState>(AlbumNotifier.new);
 
-class AlbumViewModelNotifier extends AutoDisposeAsyncNotifier<AlbumState> {
+class AlbumNotifier extends AutoDisposeAsyncNotifier<AlbumState> {
   final int fetchPhotoSize = 20;
   AssetEntity cameraAssetEntity = const AssetEntity(id: 'camera', typeInt: 0, width: 0, height: 0);
 
