@@ -8,7 +8,6 @@ import 'package:hairbe_front/domain/model/editor_request_result_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_result_response_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
 import 'package:hairbe_front/presentation/editor/editor_photo_save_provider.dart';
-import 'package:image_gallery_saver/image_gallery_saver.dart';
 
 import 'editor_result_state.dart';
 
@@ -116,8 +115,8 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
       final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
       String imageUrl = state.resultImages[state.selectedImageIndex].imgUrl;
       Uint8List rawData = await editorRepository.downloadImageFromUrl(imageUrl);
-      final result = await ImageGallerySaver.saveImage(rawData, quality: 100);
-      if(!result['isSuccess']){
+      final bool isSuccess = await editorRepository.saveImageToGallery(rawData);
+      if(!isSuccess){
         return false;
       }
       return true;
@@ -136,8 +135,8 @@ class EditorResultNotifier extends Notifier<EditorResultState> {
 
       for (final url in urls) {
         Uint8List rawData = await editorRepository.downloadImageFromUrl(url);
-        final result = await ImageGallerySaver.saveImage(rawData, quality: 100);
-        if(!result['isSuccess']){
+        final bool isSuccess = await editorRepository.saveImageToGallery(rawData);
+        if(!isSuccess){
           ref.read(editorPhotoSaveStateProvider.notifier).updateState(null, '에러가 발생했습니다. ($currentCount / $maxCount)', true);
           return;
         } else{

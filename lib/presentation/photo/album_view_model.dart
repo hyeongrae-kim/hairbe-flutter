@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairbe_front/core/di/repository_providers.dart';
+import 'package:hairbe_front/domain/repository/photo_repository.dart';
 import 'package:hairbe_front/presentation/photo/album_state.dart';
 import 'package:photo_manager/photo_manager.dart';
 
@@ -12,24 +14,16 @@ class AlbumViewModelNotifier extends AutoDisposeAsyncNotifier<AlbumState> {
 
   @override
   FutureOr<AlbumState> build() async {
-    List<AssetPathEntity> albums = [];
+    final PhotoRepository photoRepository = ref.read(photoRepositoryProvider);
     List<List<AssetEntity>> images = [];
     int currentPage = 0;
     int currentAlbum = 0;
 
-    final List<AssetPathEntity> assetPathList = await PhotoManager.getAssetPathList(type: RequestType.image);
-
-    /// 사진 없는 빈 앨범 걸러내기
-    for (final asset in assetPathList) {
-      final int count = await asset.assetCountAsync;
-      if (count != 0) {
-        albums.add(asset);
-      }
-    }
+    final List<AssetPathEntity> albums = await photoRepository.getAlbums();
 
     if (albums.isNotEmpty) {
       for (final album in albums) {
-        final initImages = await album.getAssetListPaged(page: currentPage, size: fetchPhotoSize);
+        final initImages = await photoRepository.getPhotos(album, page: currentPage, size: fetchPhotoSize);
         initImages.insert(0, cameraAssetEntity);
         images.add(initImages);
       }
@@ -59,7 +53,7 @@ class AlbumViewModelNotifier extends AutoDisposeAsyncNotifier<AlbumState> {
     state.whenData((value) async {
       final page = state.requireValue.currentPage + 1;
       final album = state.requireValue.albums[index];
-      final images = await album.getAssetListPaged(page: page, size: fetchPhotoSize);
+      final images = await ref.read(photoRepositoryProvider).getPhotos(album, page: page, size: fetchPhotoSize);
       state.requireValue.images[index].addAll(images);
       state = AsyncValue.data(value.copyWith(
         currentPage: page,

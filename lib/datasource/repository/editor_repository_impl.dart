@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:hairbe_front/datasource/datasource/editor_image_remote_datasource.dart';
@@ -31,6 +32,16 @@ class EditorRepositoryImpl implements EditorRepository {
 
   @override
   Future<void> saveResultImageToLocal(Uint8List rawData, String imgName) async => await _editorLocalDataSource.saveResultImage(rawData, imgName);
+
+  @override
+  Future<int> countFaces(File image) async => await _editorLocalDataSource.countFaces(image);
+
+  @override
+  Future<({Uint8List bytes, Size size})?> compressOriginalImage(File image, Size imageSize) async =>
+      await _editorLocalDataSource.compressImage(image, imageSize);
+
+  @override
+  Future<bool> saveImageToGallery(Uint8List rawData) async => await _editorLocalDataSource.saveImageToGallery(rawData);
 
   @override
   Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language) async {

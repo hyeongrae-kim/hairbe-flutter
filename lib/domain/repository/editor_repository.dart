@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
@@ -14,6 +15,13 @@ abstract interface class EditorRepository {
   String getOriginalImagePath(String imgName);
 
   String getResultImagePath(String imgName);
+
+  Future<int> countFaces(File image);
+
+  /// 사진을 읽지 못하면 null을 반환한다.
+  Future<({Uint8List bytes, Size size})?> compressOriginalImage(File image, Size imageSize);
+
+  Future<bool> saveImageToGallery(Uint8List rawData);
 
   Future<List<EditorThumbnailModel>> getHairStyleThumbnailList(String gender, String language);
 
