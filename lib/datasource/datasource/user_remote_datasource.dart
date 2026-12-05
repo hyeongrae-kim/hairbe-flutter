@@ -1,17 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/dio/dio.dart';
+import 'package:hairbe_front/domain/model/user/user_create_model.dart';
+import 'package:hairbe_front/domain/model/user/user_fcm_update_model.dart';
 import 'package:hairbe_front/domain/model/user/user_payment_id_update_model.dart';
 import 'package:hairbe_front/env/build_config.dart';
-import 'package:hairbe_front/user/model/user_collect_model.dart';
-import 'package:hairbe_front/user/model/user_collect_request_model.dart';
-import 'package:hairbe_front/user/model/user_create_model.dart';
-import 'package:hairbe_front/user/model/user_fcm_update_model.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../common/model/base_model.dart';
 
-part 'user_remote_data_source.g.dart';
+part 'user_remote_datasource.g.dart';
 
 final userRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
@@ -35,11 +33,6 @@ abstract class UserRemoteDataSource {
   @GET('/{username}/exists')
   Future<Model<bool>> getUserExistence(
     @Path() String username,
-  );
-
-  @POST('/phoneNumber')
-  Future<Model<UserCollectModel>> postUserCollect(
-    @Body() UserCollectRequestModel userCollectRequest,
   );
 
   @POST('/token')

@@ -3,24 +3,25 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/storages/storages.dart';
-import 'package:hairbe_front/user/repository/user_repository_impl.dart';
+import 'package:hairbe_front/core/di/repository_providers.dart';
+import 'package:hairbe_front/domain/repository/user_repository.dart';
 import 'package:image/image.dart' as img;
 import 'package:permission_handler/permission_handler.dart';
 
 final cameraAndPhotoUtilsProvider = Provider<CameraAndPhotoUtils>((ref) {
-  final UserRepositoryImpl userRepositoryImpl = ref.watch(userRepositoryImplProvider);
+  final UserRepository userRepository = ref.watch(userRepositoryProvider);
   final tempDirectory = ref.watch(tempDirProvider).requireValue;
-  return CameraAndPhotoUtils(userRepositoryImpl, tempDirectory);
+  return CameraAndPhotoUtils(userRepository, tempDirectory);
 });
 
 class CameraAndPhotoUtils {
-  final UserRepositoryImpl _userRepositoryImpl;
+  final UserRepository _userRepository;
   final Directory _tempDirectory;
 
-  CameraAndPhotoUtils(this._userRepositoryImpl, this._tempDirectory);
+  CameraAndPhotoUtils(this._userRepository, this._tempDirectory);
 
   Future<bool> processAlbumPermission() async {
-    int version = await _userRepositoryImpl.getUserOsVersion();
+    int version = await _userRepository.getUserOsVersion();
     bool requestStorage = version < 13 && Platform.isAndroid;
 
     PermissionStatus status = requestStorage ? await Permission.storage.status : await Permission.photos.status;

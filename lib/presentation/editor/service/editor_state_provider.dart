@@ -11,7 +11,7 @@ import 'package:hairbe_front/domain/model/editor_request_image_create_model.dart
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
 import 'package:hairbe_front/presentation/editor/service/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/gender.dart';
-import 'package:hairbe_front/user/repository/user_repository_impl.dart';
+import 'package:hairbe_front/domain/repository/user_repository.dart';
 import 'package:image/image.dart' as img;
 
 import '../../../domain/repository/editor_repository.dart';
@@ -155,13 +155,13 @@ class EditorStateNotifier extends Notifier<EditorState> {
   Future<void> requestGenerateFreeImage() async {
     try {
       final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-      final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
+      final UserRepository userRepository = ref.read(userRepositoryProvider);
 
       final List<String> freeStyles = editorRepository.getFreeHairStyles();
       state = state.copyWith(selectedThumbnailName: freeStyles);
 
-      String? userUuid = userRepositoryImpl.getLocalUserUuid();
-      String? token = userRepositoryImpl.getLocalUserToken();
+      String? userUuid = userRepository.getLocalUserUuid();
+      String? token = userRepository.getLocalUserToken();
       String imgPath = editorRepository.getOriginalImagePath(state.originImageName);
       if (userUuid == null || token == null) throw BaseException(BaseException.userInfoException, '사용자 정보를 불러올 수 없습니다.');
 
@@ -181,10 +181,10 @@ class EditorStateNotifier extends Notifier<EditorState> {
     try {
       final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
       final PaymentRepository paymentRepository = ref.read(paymentRepositoryProvider);
-      final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
+      final UserRepository userRepository = ref.read(userRepositoryProvider);
 
-      String? userUuid = userRepositoryImpl.getLocalUserUuid();
-      String? token = userRepositoryImpl.getLocalUserToken();
+      String? userUuid = userRepository.getLocalUserUuid();
+      String? token = userRepository.getLocalUserToken();
       String imgPath = editorRepository.getOriginalImagePath(state.originImageName);
       if (userUuid == null || token == null) throw BaseException(BaseException.userInfoException, '사용자 정보를 불러올 수 없습니다.');
 

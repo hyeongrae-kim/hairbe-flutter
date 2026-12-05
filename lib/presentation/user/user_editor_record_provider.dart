@@ -5,15 +5,15 @@ import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_state.dart';
-import 'package:hairbe_front/user/repository/user_repository_impl.dart';
+import 'package:hairbe_front/domain/repository/user_repository.dart';
 
 final userEditorRecordProvider = AsyncNotifierProvider<UserEditorRecordNotifier, UserEditorRecordState>(UserEditorRecordNotifier.new);
 
 class UserEditorRecordNotifier extends AsyncNotifier<UserEditorRecordState> {
   Future<List<EditorRequestModel>> _fetchRemoteData() async {
     EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-    UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
-    String? userName = userRepositoryImpl.getLocalUserUuid();
+    UserRepository userRepository = ref.read(userRepositoryProvider);
+    String? userName = userRepository.getLocalUserUuid();
     if (userName == null) {
       return [];
     }

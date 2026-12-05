@@ -10,9 +10,9 @@ import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/user/user_payment_id_update_model.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
 import 'package:hairbe_front/env/build_config.dart';
-import 'package:hairbe_front/user/model/user_create_model.dart';
-import 'package:hairbe_front/user/model/user_fcm_update_model.dart';
-import 'package:hairbe_front/user/repository/user_repository_impl.dart';
+import 'package:hairbe_front/domain/model/user/user_create_model.dart';
+import 'package:hairbe_front/domain/model/user/user_fcm_update_model.dart';
+import 'package:hairbe_front/domain/repository/user_repository.dart';
 
 
 final userInitProvider = StateProvider<bool>((ref) => false);
@@ -26,18 +26,18 @@ class UserNotifier extends AsyncNotifier<UserState> {
   }
 
   Future<UserState> checkUserState() async {
-    final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
+    final UserRepository userRepository = ref.read(userRepositoryProvider);
     final AppInfoRepositoryImpl appInfoRepositoryImpl = ref.read(appInfoRepositoryImplProvider);
     final PaymentRepository paymentRepository = ref.read(paymentRepositoryProvider);
 
     // 로컬 저장소 내의 user 존재 확인
-    final String? localUserUuid = userRepositoryImpl.getLocalUserUuid();
-    final String? localUserToken = userRepositoryImpl.getLocalUserToken();
-    final String? localUserPaymentId = userRepositoryImpl.getLocalUserPaymentId();
+    final String? localUserUuid = userRepository.getLocalUserUuid();
+    final String? localUserToken = userRepository.getLocalUserToken();
+    final String? localUserPaymentId = userRepository.getLocalUserPaymentId();
     if (localUserUuid == null || localUserToken == null) return UserState.init('init');
 
     // 리모트 저장소 user 정보 확인
-    final bool existUser = await userRepositoryImpl.getUserExistence(localUserUuid);
+    final bool existUser = await userRepository.getUserExistence(localUserUuid);
     if (existUser == false) return UserState.init('init');
     final String? remoteUserToken = await FirebaseMessaging.instance.getToken();
     if (remoteUserToken == null) throw Exception("Fail to access FirebaseMessaging");
@@ -46,15 +46,15 @@ class UserNotifier extends AsyncNotifier<UserState> {
     if(localUserPaymentId==null){
       String paymentId = await paymentRepository.getUserPaymentId();
       UserPaymentIdUpdateModel userPaymentIdUpdateModel = UserPaymentIdUpdateModel(paymentId: paymentId, username: localUserUuid);
-      await userRepositoryImpl.updateUserPaymentId(userPaymentIdUpdateModel);
-      await userRepositoryImpl.setLocalUserPaymentId(paymentId);
+      await userRepository.updateUserPaymentId(userPaymentIdUpdateModel);
+      await userRepository.setLocalUserPaymentId(paymentId);
     }
 
     // token 값이 다를 경우 업데이트
     if (remoteUserToken != localUserToken) {
       UserFCMUpdateModel fcmUpdate = UserFCMUpdateModel(username: localUserToken, newToken: remoteUserToken, beforeToken: localUserToken);
-      await userRepositoryImpl.updateUserFcmToken(fcmUpdate);
-      await userRepositoryImpl.setLocalUserToken(remoteUserToken);
+      await userRepository.updateUserFcmToken(fcmUpdate);
+      await userRepository.setLocalUserToken(remoteUserToken);
     }
 
     await paymentRepository.setUserName(localUserUuid);
@@ -67,7 +67,7 @@ class UserNotifier extends AsyncNotifier<UserState> {
     required bool privacyPolicyConsent,
     required bool advertisementConsent,
   }) async {
-    final UserRepositoryImpl userRepositoryImpl = ref.read(userRepositoryImplProvider);
+    final UserRepository userRepository = ref.read(userRepositoryProvider);
     final AppInfoRepositoryImpl appInfoRepositoryImpl = ref.read(appInfoRepositoryImplProvider);
     final PaymentRepository paymentRepository = ref.read(paymentRepositoryProvider);
 
@@ -86,9 +86,9 @@ class UserNotifier extends AsyncNotifier<UserState> {
       paymentId: paymentId,
     );
 
-    final String userUuid = await userRepositoryImpl.getNewUserId(userCreateDataSend);
-    await userRepositoryImpl.setLocalUserToken(remoteUserToken);
-    await userRepositoryImpl.setLocalUserUuid(userUuid);
+    final String userUuid = await userRepository.getNewUserId(userCreateDataSend);
+    await userRepository.setLocalUserToken(remoteUserToken);
+    await userRepository.setLocalUserUuid(userUuid);
     await paymentRepository.setUserName(userUuid);
     ref.read(userInitProvider.notifier).update((state) => true);
 
