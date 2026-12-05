@@ -4,12 +4,11 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/common/model/user_state.dart';
-import 'package:hairbe_front/common/repository/app_info_repository_impl.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/user/user_payment_id_update_model.dart';
+import 'package:hairbe_front/domain/repository/app_info_repository.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
-import 'package:hairbe_front/env/build_config.dart';
 import 'package:hairbe_front/domain/model/user/user_create_model.dart';
 import 'package:hairbe_front/domain/model/user/user_fcm_update_model.dart';
 import 'package:hairbe_front/domain/repository/user_repository.dart';
@@ -27,7 +26,7 @@ class UserNotifier extends AsyncNotifier<UserState> {
 
   Future<UserState> checkUserState() async {
     final UserRepository userRepository = ref.read(userRepositoryProvider);
-    final AppInfoRepositoryImpl appInfoRepositoryImpl = ref.read(appInfoRepositoryImplProvider);
+    final AppInfoRepository appInfoRepository = ref.read(appInfoRepositoryProvider);
     final PaymentRepository paymentRepository = ref.read(paymentRepositoryProvider);
 
     // 로컬 저장소 내의 user 존재 확인
@@ -58,7 +57,7 @@ class UserNotifier extends AsyncNotifier<UserState> {
     }
 
     await paymentRepository.setUserName(localUserUuid);
-    if (appInfoRepositoryImpl.deviceBuildType == BuildConfigType.prod) FirebaseAnalytics.instance.setUserId(id: localUserUuid);
+    if (appInfoRepository.isProductionBuild) FirebaseAnalytics.instance.setUserId(id: localUserUuid);
 
     return UserState.exist(localUserUuid);
   }
@@ -68,12 +67,12 @@ class UserNotifier extends AsyncNotifier<UserState> {
     required bool advertisementConsent,
   }) async {
     final UserRepository userRepository = ref.read(userRepositoryProvider);
-    final AppInfoRepositoryImpl appInfoRepositoryImpl = ref.read(appInfoRepositoryImplProvider);
+    final AppInfoRepository appInfoRepository = ref.read(appInfoRepositoryProvider);
     final PaymentRepository paymentRepository = ref.read(paymentRepositoryProvider);
 
     final String? remoteUserToken = await FirebaseMessaging.instance.getToken();
     if (remoteUserToken == null) throw Exception("Fail to access FirebaseMessaging");
-    final String deviceLnCode = appInfoRepositoryImpl.deviceLnCode;
+    final String deviceLnCode = appInfoRepository.deviceLnCode;
     final String paymentId = await paymentRepository.getUserPaymentId();
 
     final UserCreateModel userCreateDataSend = UserCreateModel(
