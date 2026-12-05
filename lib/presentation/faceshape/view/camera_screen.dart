@@ -324,8 +324,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
               });
 
               if (widget.type == CAMERA_TYPE_REPORT) {
-                ref.read(faceFromUserProvider.notifier).changeChin(ref.read(initChin));
-                ref.read(faceFromUserProvider.notifier).changeCheek(ref.read(initCheek));
+                ref.read(faceFromUserProvider.notifier).changeChin(ref.read(initChinProvider));
+                ref.read(faceFromUserProvider.notifier).changeCheek(ref.read(initCheekProvider));
               }
               await takePicture(screenW, screenH);
             },

@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:hairbe_front/presentation/faceshape/provider/face_from_user_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final faceFromUserProvider = StateNotifierProvider<FaceFromUserNotifier, FaceFromUser>(
-        (ref) => FaceFromUserNotifier());
+final faceFromUserProvider = NotifierProvider<FaceFromUserNotifier, FaceFromUser>(FaceFromUserNotifier.new);
 
-class FaceFromUserNotifier extends StateNotifier<FaceFromUser> {
-  FaceFromUserNotifier() : super(FaceFromUser());
+/// 얼굴형 분석에 쓸 사진과 사용자가 고른 광대, 턱 모양
+class FaceFromUserNotifier extends Notifier<FaceFromUser> {
+  @override
+  FaceFromUser build() => FaceFromUser();
 
   changeOriginalImageFile(File originalImageFile){
     state = state.copyWith(originalImageFile: originalImageFile);

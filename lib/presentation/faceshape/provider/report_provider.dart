@@ -2,34 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/core/di/repository_providers.dart';
 import 'package:hairbe_front/domain/model/base_model.dart';
 import 'package:hairbe_front/domain/model/faceshape/report_create_request_model.dart';
-import 'package:hairbe_front/domain/repository/face_shape_repository.dart';
-import 'package:hairbe_front/domain/repository/user_repository.dart';
 import 'package:intl/intl.dart';
 
-final reportProvider = StateNotifierProvider((ref) {
-  final faceShapeRepository = ref.watch(faceShapeRepositoryProvider);
-  final userRepository = ref.watch(userRepositoryProvider);
-  final notifier = ReportStateNotifier(
-    faceShapeRepository: faceShapeRepository,
-    userRepository: userRepository,
-  );
+final reportProvider = NotifierProvider<ReportNotifier, ModelBase>(ReportNotifier.new);
 
-  return notifier;
-});
-
-class ReportStateNotifier extends StateNotifier<ModelBase> {
-  final FaceShapeRepository faceShapeRepository;
-  final UserRepository userRepository;
-
-  ReportStateNotifier({
-    required this.faceShapeRepository,
-    required this.userRepository,
-  }) : super(ModelLoading());
+class ReportNotifier extends Notifier<ModelBase> {
+  @override
+  ModelBase build() => ModelLoading();
 
   createReport(int id) async {
     try {
       state = ModelLoading();
-      String? username = userRepository.getLocalUserUuid();
+      String? username = ref.read(userRepositoryProvider).getLocalUserUuid();
       if (username == null) {
         state = ModelError(message: Intl.message('errorMsgUser'));
         return;
@@ -39,7 +23,7 @@ class ReportStateNotifier extends StateNotifier<ModelBase> {
         username: username,
         analysisFaceId: id,
       );
-      final resp = await faceShapeRepository.createReport(reportCreateRequest);
+      final resp = await ref.read(faceShapeRepositoryProvider).createReport(reportCreateRequest);
       // print(resp.data);
 
       state = resp;
@@ -51,13 +35,13 @@ class ReportStateNotifier extends StateNotifier<ModelBase> {
   getPreviousReport(int faceAnalysisReportId) async {
     try {
       state = ModelLoading();
-      String? username = userRepository.getLocalUserUuid();
+      String? username = ref.read(userRepositoryProvider).getLocalUserUuid();
       if (username == null) {
         state = ModelError(message: Intl.message('errorMsgUser'));
         return;
       }
 
-      final resp = await faceShapeRepository.getPreviousReport(
+      final resp = await ref.read(faceShapeRepositoryProvider).getPreviousReport(
         username: username,
         faceAnalysisReportId: faceAnalysisReportId,
       );
