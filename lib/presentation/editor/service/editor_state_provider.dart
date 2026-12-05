@@ -49,10 +49,6 @@ class EditorStateNotifier extends Notifier<EditorState> {
     state = state.copyWith(freeGeneration: free);
   }
 
-  void setImageSize(Size imageSize) {
-    state = state.copyWith(imageSize: imageSize);
-  }
-
   Future<int> setOriginImage(File file, Size imageSize, bool fromRecordButton) async {
     final EditorRepository editorRepository = ref.read(editorRepositoryProvider);
 

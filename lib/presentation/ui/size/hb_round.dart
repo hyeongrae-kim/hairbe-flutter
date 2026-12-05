@@ -24,8 +24,4 @@ class HbRound{
   static Radius get radiusL => const Radius.circular(12);
 
   static Radius get radiusXl => const Radius.circular(24);
-
-  static BorderRadius getInnerBoxBorderRadius(double padding, double outerRadiusSize) {
-    return BorderRadius.circular(outerRadiusSize - padding);
-  }
 }

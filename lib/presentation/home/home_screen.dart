@@ -38,8 +38,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final outboundRouteService = ref.watch(outboundRouteProvider);
-    final notificationSubscribe = ref.watch(notificationProvider);
+    // 홈 화면이 떠 있는 동안 알림 관련 서비스를 구독 상태로 유지
+    ref.watch(outboundRouteProvider);
+    ref.watch(notificationProvider);
 
     final double screenW = MediaQuery.sizeOf(context).width;
     final double screenH = MediaQuery.sizeOf(context).height;

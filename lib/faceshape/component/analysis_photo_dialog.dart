@@ -22,7 +22,6 @@ class AnalysisPhotoDialog extends ConsumerWidget {
     const double paddingSize = 32.0;
     final resp = ref.watch(faceAnalysisProvider);
     final screenW = MediaQuery.of(context).size.width;
-    final screenH = MediaQuery.of(context).size.height;
     final dialogWidth = screenW > BreakPoint.tablet ? BreakPoint.tablet - 100 : screenW;
     double dialogHeight = screenW > BreakPoint.tablet ? dialogWidth+56 : dialogWidth-paddingSize*2+56;
 

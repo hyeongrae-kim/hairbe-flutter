@@ -326,11 +326,6 @@ class ImagesList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    bool hasImage = true;
-    if (imgUrls != null && imgUrls!.isEmpty) {
-      hasImage = false;
-    }
-
     final screenW = MediaQuery.of(context).size.width > BreakPoint.tablet ? BreakPoint.tablet : MediaQuery.of(context).size.width;
     return Padding(
       padding: const EdgeInsets.only(left: 32.0),

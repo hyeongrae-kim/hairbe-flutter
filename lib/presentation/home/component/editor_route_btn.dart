@@ -26,12 +26,9 @@ class _EditorRouteButtonState extends State<EditorRouteButton> with TickerProvid
 
   late double sliderPosition;
   final double _sliderButtonSize = 25.0;
-  final double _sliderButtonGestureSize = 40.0;
 
   late AnimationController _beforeController;
-  late Animation _beforeAnimation;
   late AnimationController _afterController;
-  late Animation _afterAnimation;
 
   final List<String> beforeLeftImagePaths = ['asset/img/home_editor_button1.webp', 'asset/img/home_report_button1.webp'];
   final List<String> beforeRightImagePaths = ['asset/img/home_report_button1.webp', 'asset/img/home_editor_button1.webp'];
@@ -56,15 +53,6 @@ class _EditorRouteButtonState extends State<EditorRouteButton> with TickerProvid
       vsync: this,
       duration: Duration(milliseconds: animatedTime),
     )..addStatusListener(afterAnimationStatusListener);
-
-    _beforeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(_beforeController);
-    _afterAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(_afterController);
 
     startAnimations();
   }
@@ -377,7 +365,6 @@ class RightImageClipper extends CustomClipper<Path> {
     path.lineTo(size.width, size.height);
 
     if (xOffset < borderRadius) {
-      final double yOffset = borderRadius - xOffset;
       path.addArc(Rect.fromCircle(center: Offset(borderRadius, borderRadius), radius: borderRadius), 3.14, 1.57);
       path.addArc(Rect.fromCircle(center: Offset(borderRadius, size.height - borderRadius), radius: borderRadius), 1.57, 1.57);
     }
@@ -408,7 +395,6 @@ class LeftImageClipper extends CustomClipper<Path> {
     path.lineTo(0, size.height);
 
     if (xOffset < borderRadius) {
-      final double yOffset = borderRadius - xOffset;
       path.addArc(Rect.fromCircle(center: Offset(borderRadius, borderRadius), radius: borderRadius), 3.14, 1.57);
       path.addArc(Rect.fromCircle(center: Offset(borderRadius, size.height - borderRadius), radius: borderRadius), 1.57, 1.57);
     }

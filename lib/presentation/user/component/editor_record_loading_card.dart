@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -8,7 +7,6 @@ import 'package:hairbe_front/domain/model/editor_request_model.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/component/hb_skeleton_widget.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
-import 'package:hairbe_front/presentation/user/user_editor_record_provider.dart';
 import 'package:intl/intl.dart';
 
 class EditorRecordLoadingCard extends ConsumerStatefulWidget {

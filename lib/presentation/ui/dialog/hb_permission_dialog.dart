@@ -1,6 +1,4 @@
-import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
@@ -8,7 +6,6 @@ import 'package:hairbe_front/presentation/ui/component/hb_responsive_button.dart
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_size.dart';
 import 'package:hairbe_front/presentation/ui/typo/text_styles.dart';
-import 'package:intl/intl.dart';
 
 class HbPermissionDialog extends StatelessWidget {
   final String purpose;

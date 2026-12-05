@@ -7,8 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 void showPermissionDialog(BuildContext context, String purpose) {
-  final double screenW = MediaQuery.of(context).size.width;
-
   showDialog(
     context: context,
     barrierDismissible: false,

@@ -11,7 +11,6 @@ import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utills/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
 import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
@@ -476,8 +475,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                     context.pushReplacement(Uri(path: '/error', queryParameters: {'error_text': Intl.message('errorMsgImageProcess')}).toString());
                   }
                 }
-              } else {
-                context.pushReplacement(Uri(path: '/image_crop', queryParameters: {'image_path': photo!.path}).toString());
               }
             },
             child: Text(
@@ -526,7 +523,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
         return;
       }
       int imgWidth = image.width;
-      int imgHeight = image.height;
 
       /// 카메라 Auto Rotate 이슈 해결
       image = img.bakeOrientation(image);

@@ -2,37 +2,29 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/core/router/route_provider.dart';
 import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
-import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';
-import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 final notificationProvider = Provider<NotificationService>((ref) {
   final goRouter = ref.watch(routerProvider);
-  final userRepositoryImpl = ref.watch(userRepositoryImplProvider);
   return NotificationService._(
-    FirebaseMessaging.instance,
     FlutterLocalNotificationsPlugin(),
-    userRepositoryImpl,
     goRouter,
     ref,
   );
 });
 
 class NotificationService {
-  final FirebaseMessaging _firebaseMessagingInstance;
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin;
-  final UserRepositoryImpl _userRepositoryImpl;
   final GoRouter _goRouter;
   final Ref _ref;
 
-  NotificationService._(this._firebaseMessagingInstance, this._flutterLocalNotificationsPlugin, this._userRepositoryImpl, this._goRouter, this._ref);
+  NotificationService._(this._flutterLocalNotificationsPlugin, this._goRouter, this._ref);
 
   void initialize() {
     _subscribeForegroundMessage();

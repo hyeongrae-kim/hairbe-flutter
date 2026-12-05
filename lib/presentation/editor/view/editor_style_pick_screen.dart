@@ -259,26 +259,4 @@ class EditorStylePickScreen extends ConsumerWidget {
       color: maxSelect ? HbColor.primaryColor : HbColor.midGrey,
     );
   }
-
-  Widget _tabBar() {
-    const List<String> tabTextList = ['카테고리', '전체'];
-
-    return TabBar(
-      tabs: tabTextList.map((text) => Tab(text: text)).toList(),
-      isScrollable: false,
-      indicatorColor: Colors.black,
-      indicatorSize: TabBarIndicatorSize.tab,
-      labelColor: Colors.black,
-      labelStyle: const TextStyle(
-        fontSize: 18.0,
-        fontWeight: FontWeight.w700,
-      ),
-      unselectedLabelColor: Colors.black,
-      unselectedLabelStyle: const TextStyle(
-        fontSize: 18.0,
-        fontWeight: FontWeight.w300,
-      ),
-      dividerColor: HbColor.midGrey,
-    );
-  }
 }

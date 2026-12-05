@@ -21,19 +21,11 @@ class FaceFromUserNotifier extends StateNotifier<FaceFromUser> {
     state = state.copyWith(chinImageFile: chinImageFile);
   }
 
-  changeGender(Gender gender){
-    state = state.copyWith(gender: gender);
-  }
-
   changeCheek(bool cheek){
     state = state.copyWith(cheek: cheek);
   }
 
   changeChin(Chin chin){
     state = state.copyWith(chin: chin);
-  }
-
-  changeUserName(String userName){
-    state = state.copyWith(userName: userName);
   }
 }

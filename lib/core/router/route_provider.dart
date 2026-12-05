@@ -17,8 +17,6 @@ import 'package:hairbe_front/common/view/terms_screen.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/faceshape/view/cheekbone_select_screen.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
-import 'package:hairbe_front/haireditor/view/editor_screen.dart';
-import 'package:hairbe_front/haireditor/view/image_crop_screen.dart';
 import 'package:hairbe_front/faceshape/view/face_shape_report_history_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_payment_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_photo_screen.dart';
@@ -34,7 +32,6 @@ import 'package:intl/intl.dart';
 
 import '../../common/provider/app_startup_provider.dart';
 import '../../common/utills/string_to_boolean.dart';
-import '../../common/view/root_tab.dart';
 import '../../env/build_config.dart';
 import '../../presentation/editor/view/editor_init_screen.dart';
 import '../../presentation/photo/album_screen.dart';

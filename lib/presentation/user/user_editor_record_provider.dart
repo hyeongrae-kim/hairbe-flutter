@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/datasource/repository/editor_repository_impl.dart';
 import 'package:hairbe_front/domain/model/editor_request_model.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
-import 'package:hairbe_front/presentation/editor/editor_result_provider.dart';
 import 'package:hairbe_front/presentation/user/user_editor_record_state.dart';
 import 'package:hairbe_front/user/repository/user_repository_impl.dart';
 
@@ -39,11 +38,6 @@ class UserEditorRecordNotifier extends AsyncNotifier<UserEditorRecordState> {
         snackBarMessage: null,
       );
     });
-  }
-
-  String getLocalOriginalImagePath(String imageName) {
-    EditorRepository editorRepository = ref.read(editorRepositoryProvider);
-    return editorRepository.getOriginalImagePath(imageName);
   }
 
   Future<void> deleteRequestResult(String imageName) async {

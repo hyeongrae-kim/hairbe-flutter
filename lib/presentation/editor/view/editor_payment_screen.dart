@@ -1,14 +1,11 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/exception/base_exception.dart';
 import 'package:hairbe_front/common/exception/custom_payment_exception.dart';
-import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
 import 'package:hairbe_front/presentation/editor/service/editor_state.dart';
 import 'package:hairbe_front/presentation/editor/service/editor_state_provider.dart';

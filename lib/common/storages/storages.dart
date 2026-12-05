@@ -24,10 +24,9 @@ final firebaseRemoteConfigProvider = FutureProvider<FirebaseRemoteConfig>((ref) 
       fetchTimeout: const Duration(minutes: 1), // network connecting timeout
       minimumFetchInterval: const Duration(minutes: 1), // remote config 값 요청 간격
     ));
-    final bool fetchResult = await firebaseRemoteConfig.fetchAndActivate();
-    // fetchResult로 반환되는 boolean값이 false라고 나오는건 이전 값과 달라진게 없다는 뜻.
-    // 값을 가져오는데 실패했다라는 뜻이 아님
-    // if(!fetchResult) throw Exception("Fail to fetch remote config info");
+    // fetchAndActivate()가 false를 반환하는건 이전 값과 달라진게 없다는 뜻.
+    // 값을 가져오는데 실패했다라는 뜻이 아니라서 반환값은 확인하지 않음
+    await firebaseRemoteConfig.fetchAndActivate();
     return firebaseRemoteConfig;
   } catch(e){
     return FirebaseRemoteConfig.instance;
