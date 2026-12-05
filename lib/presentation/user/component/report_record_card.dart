@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hairbe_front/faceshape/model/face_shape_report_history_model.dart';
+import 'package:hairbe_front/domain/model/faceshape/face_shape_report_history_model.dart';
 import 'package:hairbe_front/presentation/ui/color/hb_color.dart';
 import 'package:hairbe_front/presentation/ui/size/hb_round.dart';
 

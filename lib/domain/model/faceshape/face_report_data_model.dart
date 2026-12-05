@@ -1,4 +1,4 @@
-import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/domain/model/base_model.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'face_report_data_model.g.dart';

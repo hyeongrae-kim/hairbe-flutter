@@ -8,13 +8,13 @@ import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utils/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
-import 'package:hairbe_front/faceshape/provider/face_analysis_provider.dart';
-import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
-import 'package:hairbe_front/faceshape/provider/report_provider.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/face_from_user_state.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/face_analysis_provider.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/face_from_user_provider.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/report_provider.dart';
 import 'package:intl/intl.dart';
 
-import '../../common/const/default_values.dart';
+import 'package:hairbe_front/common/const/default_values.dart';
 
 class ChinSelectScreen extends ConsumerStatefulWidget {
   final bool hasCheek;

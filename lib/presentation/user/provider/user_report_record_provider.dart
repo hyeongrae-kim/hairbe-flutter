@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/faceshape/model/face_shape_report_history_model.dart';
-import 'package:hairbe_front/faceshape/repository/face_shape_repository_impl.dart';
+import 'package:hairbe_front/domain/model/faceshape/face_shape_report_history_model.dart';
 import 'package:hairbe_front/core/di/repository_providers.dart';
+import 'package:hairbe_front/domain/repository/face_shape_repository.dart';
 import 'package:hairbe_front/domain/repository/user_repository.dart';
 
 final userReportRecordProvider = AsyncNotifierProvider<UserReportRecordNotifier, List<FaceShapeReportHistoryModel>>(UserReportRecordNotifier.new);
 
 class UserReportRecordNotifier extends AsyncNotifier<List<FaceShapeReportHistoryModel>>{
   Future<List<FaceShapeReportHistoryModel>> fetchData() async {
-    FaceShapeRepositoryImpl faceShapeRepository = ref.read(faceShapeRepositoryProvider);
+    FaceShapeRepository faceShapeRepository = ref.read(faceShapeRepositoryProvider);
     UserRepository userRepository = ref.read(userRepositoryProvider);
 
     String? uuid = userRepository.getLocalUserUuid();

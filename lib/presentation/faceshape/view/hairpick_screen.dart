@@ -3,11 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utils/ga_log_event.dart';
-import 'package:hairbe_front/faceshape/model/face_report_data_model.dart';
-import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
-import 'package:hairbe_front/faceshape/utills/render_style_name.dart';
-import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
-import 'package:hairbe_front/faceshape/view/hairpick_detail_screen.dart';
+import 'package:hairbe_front/domain/model/faceshape/face_report_data_model.dart';
+import 'package:hairbe_front/presentation/faceshape/component/half_background_painter.dart';
+import 'package:hairbe_front/presentation/faceshape/component/render_style_name.dart';
+import 'package:hairbe_front/presentation/faceshape/view/analysis_report_screen.dart';
+import 'package:hairbe_front/presentation/faceshape/view/hairpick_detail_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_init_screen.dart';
 import 'package:intl/intl.dart';
 

@@ -4,11 +4,11 @@ import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/layout/responsive/breakpoint.dart';
 import 'package:hairbe_front/common/utils/ga_log_event.dart';
 import 'package:hairbe_front/common/view/error_screen.dart';
-import 'package:hairbe_front/faceshape/component/report_paragraph.dart';
-import 'package:hairbe_front/faceshape/utills/half_background_painter.dart';
+import 'package:hairbe_front/presentation/faceshape/component/report_paragraph.dart';
+import 'package:hairbe_front/presentation/faceshape/component/half_background_painter.dart';
 
-import '../../common/const/colors.dart';
-import '../model/face_report_data_model.dart';
+import 'package:hairbe_front/common/const/colors.dart';
+import 'package:hairbe_front/domain/model/faceshape/face_report_data_model.dart';
 
 class HairPickDetailScreen extends StatelessWidget {
   final List<SelectedStyleModel> hairPickDetails;

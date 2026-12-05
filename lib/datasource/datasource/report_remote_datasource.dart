@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hairbe_front/core/network/dio.dart';
-import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/domain/model/base_model.dart';
 import 'package:hairbe_front/env/build_config.dart';
-import 'package:hairbe_front/faceshape/model/face_report_data_model.dart';
-import 'package:hairbe_front/faceshape/model/report_create_request_model.dart';
-import 'package:hairbe_front/faceshape/model/face_shape_report_history_model.dart';
+import 'package:hairbe_front/domain/model/faceshape/face_report_data_model.dart';
+import 'package:hairbe_front/domain/model/faceshape/report_create_request_model.dart';
+import 'package:hairbe_front/domain/model/faceshape/face_shape_report_history_model.dart';
 import 'package:retrofit/retrofit.dart';
 
-part 'report_remote_data_source.g.dart';
+part 'report_remote_datasource.g.dart';
 
 final reportRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);

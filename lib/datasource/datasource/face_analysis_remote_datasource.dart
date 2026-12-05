@@ -1,16 +1,16 @@
 import 'dart:io';
 
 import 'package:hairbe_front/core/network/dio.dart';
-import 'package:hairbe_front/common/model/base_model.dart';
+import 'package:hairbe_front/domain/model/base_model.dart';
 import 'package:hairbe_front/env/build_config.dart';
-import 'package:hairbe_front/faceshape/model/analysis_photo_model.dart';
-import 'package:hairbe_front/faceshape/model/report_id_model.dart';
+import 'package:hairbe_front/domain/model/faceshape/analysis_photo_model.dart';
+import 'package:hairbe_front/domain/model/faceshape/report_id_model.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:dio/dio.dart' hide Headers;
 import 'package:riverpod/riverpod.dart';
 
-part 'face_analysis_remote_data_source.g.dart';
+part 'face_analysis_remote_datasource.g.dart';
 
 final faceAnalysisRemoteDataSourceProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);

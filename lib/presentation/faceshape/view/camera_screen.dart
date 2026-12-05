@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hairbe_front/faceshape/component/camera_guide_dialog.dart';
+import 'package:hairbe_front/presentation/faceshape/component/camera_guide_dialog.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/const/default_values.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
@@ -16,8 +16,8 @@ import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
-import 'package:hairbe_front/faceshape/provider/report_init_provider.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/face_from_user_provider.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/report_init_provider.dart';
 import 'package:hairbe_front/core/storage/storages.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {

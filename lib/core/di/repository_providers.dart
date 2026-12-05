@@ -5,17 +5,21 @@ import 'package:hairbe_front/datasource/datasource/app_info_remote_datasource.da
 import 'package:hairbe_front/datasource/datasource/editor_image_remote_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/editor_local_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/editor_remote_datasource.dart';
+import 'package:hairbe_front/datasource/datasource/face_analysis_remote_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/payment_remote_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/photo_local_datasource.dart';
+import 'package:hairbe_front/datasource/datasource/report_remote_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/user_local_datasource.dart';
 import 'package:hairbe_front/datasource/datasource/user_remote_datasource.dart';
 import 'package:hairbe_front/datasource/repository/app_info_repository_impl.dart';
 import 'package:hairbe_front/datasource/repository/editor_repository_impl.dart';
+import 'package:hairbe_front/datasource/repository/face_shape_repository_impl.dart';
 import 'package:hairbe_front/datasource/repository/payment_repository_impl.dart';
 import 'package:hairbe_front/datasource/repository/photo_repository_impl.dart';
 import 'package:hairbe_front/datasource/repository/user_repository_impl.dart';
 import 'package:hairbe_front/domain/repository/app_info_repository.dart';
 import 'package:hairbe_front/domain/repository/editor_repository.dart';
+import 'package:hairbe_front/domain/repository/face_shape_repository.dart';
 import 'package:hairbe_front/domain/repository/payment_repository.dart';
 import 'package:hairbe_front/domain/repository/photo_repository.dart';
 import 'package:hairbe_front/domain/repository/user_repository.dart';
@@ -51,5 +55,12 @@ final appInfoRepositoryProvider = Provider<AppInfoRepository>((ref) {
   return AppInfoRepositoryImpl(
     ref.watch(appInfoRemoteDataSourceProvider),
     ref.watch(appInfoLocalDataSourceProvider),
+  );
+});
+
+final faceShapeRepositoryProvider = Provider<FaceShapeRepository>((ref) {
+  return FaceShapeRepositoryImpl(
+    ref.watch(faceAnalysisRemoteDataSourceProvider),
+    ref.watch(reportRemoteDataSourceProvider),
   );
 });

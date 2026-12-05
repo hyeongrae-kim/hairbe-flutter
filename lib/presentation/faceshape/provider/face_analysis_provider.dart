@@ -1,43 +1,41 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/const/default_values.dart';
-import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/core/storage/storages.dart';
-import 'package:hairbe_front/faceshape/model/face_from_user_model.dart';
-import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
-import 'package:hairbe_front/faceshape/datasource/face_analysis_remote_data_source.dart';
+import 'package:hairbe_front/core/di/repository_providers.dart';
+import 'package:hairbe_front/domain/model/base_model.dart';
+import 'package:hairbe_front/domain/repository/face_shape_repository.dart';
+import 'package:hairbe_front/domain/repository/user_repository.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/face_from_user_state.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/face_from_user_provider.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 final faceAnalysisProvider = StateNotifierProvider((ref) {
-  final faceAnalysisService = ref.watch(faceAnalysisRemoteDataSourceProvider);
+  final faceShapeRepository = ref.watch(faceShapeRepositoryProvider);
+  final userRepository = ref.watch(userRepositoryProvider);
   final faceFromUser = ref.watch(faceFromUserProvider);
   final notifier = FaceAnalysisStateNotifier(
-    faceAnalysisService: faceAnalysisService,
+    faceShapeRepository: faceShapeRepository,
+    userRepository: userRepository,
     faceFromUser: faceFromUser,
-    ref: ref,
   );
 
   return notifier;
 });
 
 class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
-  final FaceAnalysisRemoteDataSource faceAnalysisService;
+  final FaceShapeRepository faceShapeRepository;
+  final UserRepository userRepository;
   final FaceFromUser? faceFromUser;
-  final Ref ref;
 
   FaceAnalysisStateNotifier({
-    required this.faceAnalysisService,
+    required this.faceShapeRepository,
+    required this.userRepository,
     required this.faceFromUser,
-    required this.ref,
   }) : super(ModelLoading());
 
   Future<int>requestFaceAnalysisId() async {
     state = ModelLoading();
     int faceAnalysisId;
     try {
-      SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
-      await pref.reload();
-      String? username = pref.getString(USER_NAME_KEY);
+      String? username = userRepository.getLocalUserUuid();
 
       if (faceFromUser == null ||
           faceFromUser!.chin == null ||
@@ -48,11 +46,11 @@ class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
         return -1;
       }
 
-      final resp = await faceAnalysisService.requestPhotoId(
+      final resp = await faceShapeRepository.requestFaceAnalysis(
+        image: faceFromUser!.originalImageFile!,
         username: username,
         cheekbone: faceFromUser!.cheek!.toString(),
         jawShape: faceFromUser!.chin!.name,
-        file: faceFromUser!.originalImageFile!,
       );
       if (resp.data == null) {
         state = ModelError(message: Intl.message('errorMsgReportCamera'));
@@ -71,7 +69,7 @@ class FaceAnalysisStateNotifier extends StateNotifier<ModelBase> {
   getFaceAnalysisPhoto(int id) async {
     state = ModelLoading();
     try {
-      final resp = await faceAnalysisService.getAnalysisPhoto(faceAnalysisId: id);
+      final resp = await faceShapeRepository.getAnalysisPhoto(id);
 
       if(resp.data==null || resp.success==false){
         state = ModelError(message: Intl.message('errorMsgServerDefault'));

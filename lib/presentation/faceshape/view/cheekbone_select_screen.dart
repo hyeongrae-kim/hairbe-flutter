@@ -6,11 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:hairbe_front/common/const/colors.dart';
 import 'package:hairbe_front/common/layout/default_layout.dart';
 import 'package:hairbe_front/common/utils/ga_log_event.dart';
-import 'package:hairbe_front/faceshape/provider/face_from_user_provider.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/face_from_user_provider.dart';
 import 'package:intl/intl.dart';
 
-import '../../common/component/custom_text_button.dart';
-import '../model/face_from_user_model.dart';
+import 'package:hairbe_front/common/component/custom_text_button.dart';
+import 'package:hairbe_front/presentation/faceshape/provider/face_from_user_state.dart';
 
 class CheekboneSelectScreen extends ConsumerStatefulWidget {
   const CheekboneSelectScreen({Key? key}) : super(key: key);

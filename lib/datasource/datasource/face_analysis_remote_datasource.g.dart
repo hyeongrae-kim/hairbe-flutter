@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'face_analysis_remote_data_source.dart';
+part of 'face_analysis_remote_datasource.dart';
 
 // **************************************************************************
 // RetrofitGenerator

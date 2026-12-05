@@ -1,38 +1,35 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hairbe_front/common/const/default_values.dart';
-import 'package:hairbe_front/common/model/base_model.dart';
-import 'package:hairbe_front/core/storage/storages.dart';
-import 'package:hairbe_front/faceshape/model/report_create_request_model.dart';
+import 'package:hairbe_front/core/di/repository_providers.dart';
+import 'package:hairbe_front/domain/model/base_model.dart';
+import 'package:hairbe_front/domain/model/faceshape/report_create_request_model.dart';
+import 'package:hairbe_front/domain/repository/face_shape_repository.dart';
+import 'package:hairbe_front/domain/repository/user_repository.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../datasource/report_remote_data_source.dart';
 
 final reportProvider = StateNotifierProvider((ref) {
-  final reportService = ref.watch(reportRemoteDataSourceProvider);
+  final faceShapeRepository = ref.watch(faceShapeRepositoryProvider);
+  final userRepository = ref.watch(userRepositoryProvider);
   final notifier = ReportStateNotifier(
-    reportService: reportService,
-    ref: ref,
+    faceShapeRepository: faceShapeRepository,
+    userRepository: userRepository,
   );
 
   return notifier;
 });
 
 class ReportStateNotifier extends StateNotifier<ModelBase> {
-  final ReportRemoteDataSource reportService;
-  final Ref ref;
+  final FaceShapeRepository faceShapeRepository;
+  final UserRepository userRepository;
 
   ReportStateNotifier({
-    required this.reportService,
-    required this.ref,
+    required this.faceShapeRepository,
+    required this.userRepository,
   }) : super(ModelLoading());
 
   createReport(int id) async {
     try {
       state = ModelLoading();
-      SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
-      await pref.reload();
-      String? username = pref.getString(USER_NAME_KEY);
+      String? username = userRepository.getLocalUserUuid();
       if (username == null) {
         state = ModelError(message: Intl.message('errorMsgUser'));
         return;
@@ -42,7 +39,7 @@ class ReportStateNotifier extends StateNotifier<ModelBase> {
         username: username,
         analysisFaceId: id,
       );
-      final resp = await reportService.createReport(reportCreateRequest: reportCreateRequest);
+      final resp = await faceShapeRepository.createReport(reportCreateRequest);
       // print(resp.data);
 
       state = resp;
@@ -54,15 +51,13 @@ class ReportStateNotifier extends StateNotifier<ModelBase> {
   getPreviousReport(int faceAnalysisReportId) async {
     try {
       state = ModelLoading();
-      SharedPreferences pref = ref.read(sharedPreferencesProvider).requireValue;
-      await pref.reload();
-      String? username = pref.getString(USER_NAME_KEY);
+      String? username = userRepository.getLocalUserUuid();
       if (username == null) {
         state = ModelError(message: Intl.message('errorMsgUser'));
         return;
       }
 
-      final resp = await reportService.getPreviousReport(
+      final resp = await faceShapeRepository.getPreviousReport(
         username: username,
         faceAnalysisReportId: faceAnalysisReportId,
       );
