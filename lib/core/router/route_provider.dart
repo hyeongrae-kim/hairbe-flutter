@@ -17,7 +17,6 @@ import 'package:hairbe_front/presentation/home/view/terms_screen.dart';
 import 'package:hairbe_front/faceshape/view/analysis_report_screen.dart';
 import 'package:hairbe_front/faceshape/view/cheekbone_select_screen.dart';
 import 'package:hairbe_front/faceshape/view/chin_select_screen.dart';
-import 'package:hairbe_front/faceshape/view/face_shape_report_history_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_payment_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_photo_screen.dart';
 import 'package:hairbe_front/presentation/editor/view/editor_result_screen.dart';
@@ -188,10 +187,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/analysis_report',
         builder: (context, state) => AnalysisReportScreen(reportType: state.uri.queryParameters['report_type']),
-      ),
-      GoRoute(
-        path: '/report_history',
-        builder: (context, state) => const FaceShapeReportHistoryScreen(),
       ),
 
       /// Etc Page Routes
