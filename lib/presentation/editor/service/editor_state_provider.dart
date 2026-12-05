@@ -171,8 +171,7 @@ class EditorStateNotifier extends Notifier<EditorState> {
       await editorRepository.uploadImageToRemoteStorage(File(imgPath), uploadImageUrl);
 
       // 이미지 생성 요청 전송
-      final int waitRank =
-          await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
+      final int waitRank = await editorRepository.requestCreateWomanHairImage(_createImageRequest(userUuid, token));
       ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName, state.imageSize, waitRank);
     } catch (e) {
       throw BaseException('이미지 생성 오류', '이미지 생성 요청 중\n오류가 발생하였습니다');
@@ -198,8 +197,7 @@ class EditorStateNotifier extends Notifier<EditorState> {
       await paymentRepository.purchaseAiHairShop();
       // 이미지 생성 요청 전송
       try {
-        final int waitRank =
-        await editorRepository.requestCreateWomanHairImage(EditorRequestImageCreateModel.createModelFromState(userUuid, token, state));
+        final int waitRank = await editorRepository.requestCreateWomanHairImage(_createImageRequest(userUuid, token));
         ref.read(editorResultProvider.notifier).fetchDataWhenRequestImage(state.originImageName, state.imageSize, waitRank);
       } catch (e) {
         throw BaseException('서버 오류', '이미지 생성 요청 중\n서버에서 에러가 발생했습니다.');
@@ -208,5 +206,18 @@ class EditorStateNotifier extends Notifier<EditorState> {
       if(e is BaseException) rethrow;
       throw BaseException('이미지 생성 오류', '이미지 생성 요청 중\n오류가 발생하였습니다');
     }
+  }
+
+  /// 현재 에디터 상태로 이미지 생성 요청 모델을 만든다.
+  EditorRequestImageCreateModel _createImageRequest(String userUuid, String token) {
+    return EditorRequestImageCreateModel(
+      imgName: state.originImageName,
+      userName: userUuid,
+      token: token,
+      thumbnailNameList: state.selectedThumbnailName,
+      freeGeneration: state.freeGeneration,
+      imageWidth: state.imageSize.width.toInt(),
+      imageHeight: state.imageSize.height.toInt(),
+    );
   }
 }
