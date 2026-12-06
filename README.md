@@ -1,5 +1,10 @@
 # HairBe
 
+<p align="center">
+  <img src="docs/achievements/swmaestro.png" width="100%" alt="SW마에스트로 14기 우수상">
+  <img src="docs/achievements/google-play.png" width="100%" alt="Google Play 뷰티 카테고리 랭킹 6위">
+</p>
+
 "야, 나 앞머리 있는게 나아, 없는게 나아??"  
 "아... 스타일 좀 바꾸고 싶은데, 머리 어떻게 하지???"
 
