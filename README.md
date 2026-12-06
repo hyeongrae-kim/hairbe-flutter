@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="docs/achievements/swmaestro.png" width="100%" alt="SW마에스트로 14기 우수상">
-  <img src="docs/achievements/google-play.png" width="100%" alt="Google Play 뷰티 카테고리 랭킹 6위">
+  <img src="docs/achievements/hairbe.png" width="100%" alt="누적 다운로드 10만+ (Google Play와 App Store 합산), Google Play 뷰티 카테고리 랭킹 6위">
 </p>
 
 "야, 나 앞머리 있는게 나아, 없는게 나아??"  
