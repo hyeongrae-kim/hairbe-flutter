@@ -1,9 +1,11 @@
 # HairBe
 
 <p align="center">
-  <img src="docs/achievements/swmaestro.png" width="100%" alt="SW마에스트로 14기 우수상">
+  <img src="docs/achievements/swmaestro.png" width="100%" alt="SW마에스트로 14기 우수상, 아남타워건물주팀 헤어비: 얼굴형 분석과 가상 헤어 체험">
   <img src="docs/achievements/hairbe.png" width="100%" alt="누적 다운로드 10만+ (Google Play와 App Store 합산), Google Play 뷰티 카테고리 랭킹 6위">
 </p>
+
+## 서비스 개요
 
 "야, 나 앞머리 있는게 나아, 없는게 나아??"  
 "아... 스타일 좀 바꾸고 싶은데, 머리 어떻게 하지???"
@@ -11,18 +13,19 @@
 여러분, 머리는 바꾸고 싶은데, 나한테 잘 어울릴지는 모르겠고... 직접 해보기에는 망설인 경험이 있으신가요?  
 나에게 어울리는 스타일을 정교하게 추천받고, AI를 사용해 자연스럽게 헤어를 바꿔볼 수 있는 서비스 '헤어비'를 체험해보세요!
 
-## 서비스 개요
-
 ### 문제 인식
 
-- **비싸고 예약하기 어려운 전문가 진단:** 퍼스널 컬러를 시작으로 나에게 맞춘 스타일에 대한 관심이 커지고 있습니다. 하지만 전문가에게 받는 퍼스널 헤어 진단은 최소 20만 원 수준이고, 찾는 사람이 많아 티켓팅하듯 예약해야 합니다.
-- **새로운 스타일에 대한 부담:** 2023년 5월 21일부터 24일까지 120명을 대상으로 한 설문에서 70.2%가 어울리지 않을까 봐 새로운 스타일을 시도하지 못한다고 답했습니다. 81%는 자신에게 어울리는 스타일을 알기 어렵다고 답했습니다.
-- **혼자서는 판단하기 어려운 문제:** 전문가들은 "스타일이 어울리는 정도를 결정하는 요소는 셀 수 없이 많고"(퍼스널 컬러 진단 기업 '톤앤핏' 대표 김혜인), "작은 변화에도 큰 차이가 발생하는 얼굴만으로 개인이 이를 판단하기는 어렵다"(스타일 컨설팅 기업 '스타일 하우' 대표 김송하)고 말합니다. 직접 해 보지 않고 어울리는 스타일을 찾으려면 전문 지식이 필요합니다.
+- 헤어스타일은 직접 해 보기 전에는 어울릴지 알 수 없어, 새로운 스타일을 시도하기 부담스러움
+  - 자체 설문(2023.05.21~05.24, 120명)에서 70.2%가 어울리지 않을까 봐 새로운 스타일을 시도하지 못한다고 답함
+- 스타일의 어울림을 결정하는 요소가 많아, 개인이 판단하기 어려움
+  - 같은 설문에서 81%가 자신에게 어울리는 스타일을 알기 어렵다고 답함
+  - '톤앤핏' 대표 김혜인, '스타일 하우' 대표 김송하 인터뷰
 
-### 기획 의도
+### 해결 방안
 
-- **앱 안의 헤어 컨설팅:** 얼굴형 분석으로 나에게 어울리는 헤어스타일을 추천합니다.
-- **AI 가상 헤어 체험:** AI 생성 기술로 여러 헤어스타일을 사진 같은 품질로 미리 적용해 보고, 궁금했던 스타일이 나에게 어울리는지 직접 확인합니다. 디자이너와 상담할 때도 후보 스타일을 그 자리에서 내 얼굴에 적용해 볼 수 있어 상담의 질이 높아집니다.
+- 얼굴형 분석으로 전문가 수준의 헤어스타일 추천 제공
+- 생성형 AI로 사진 품질의 가상 헤어 체험 제공
+- 어울리는 스타일을 추천받고 다양한 스타일을 미리 체험해 볼 수 있는 환경을 만들어 문제 해결
 
 ## 기술 스택
 
@@ -49,13 +52,6 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
   <img src="docs/architecture.png" width="700" alt="사용자 입력이 View, Notifier를 거쳐 domain의 Repository 인터페이스를 호출하고, datasource의 RepositoryImpl이 그 인터페이스를 구현해 DataSource로 API 서버, S3, RevenueCat을 호출하는 구조. core의 di가 구현체를 만들어 인터페이스로 제공하고, Firebase 푸시 알림은 core의 notification과 router를 거쳐 화면으로 이어진다.">
 </picture>
-
-코드는 역할에 따라 `presentation`, `domain`, `datasource`, `core` 네 계층으로 나뉩니다. `presentation`과 `datasource`는 둘 다 `domain`만 바라보고, 서로를 직접 참조하지 않습니다. 둘을 연결하는 것은 `core/di`입니다.
-
-- **presentation:** 기능마다 폴더를 두고, 그 안을 `view`(화면), `component`(화면 조각), `provider`(Notifier와 상태)로 나눕니다. View는 Notifier의 상태를 구독해 화면을 그리고, 사용자 입력은 Notifier 메서드로 넘깁니다. Notifier는 `ref.read(editorRepositoryProvider)`처럼 Repository를 인터페이스 타입으로 받아 호출합니다.
-- **domain:** 모델과 Repository 인터페이스 6개(AppInfo, Editor, FaceShape, Payment, Photo, User)만 둡니다. 다른 계층을 참조하지 않습니다.
-- **datasource:** DataSource가 API 서버(Retrofit, Dio), S3 업로드, RevenueCat 결제, Firebase Remote Config와 기기 기능(ML Kit, 갤러리, SharedPreferences)을 호출합니다. RepositoryImpl은 DataSource를 사용해 domain 인터페이스를 구현합니다.
-- **core:** `di`에서 RepositoryImpl을 만들어 인터페이스 타입의 Provider로 제공합니다. 라우팅, 네트워크 설정, 저장소, 초기화, 푸시 알림처럼 앱 전체가 쓰는 기능도 여기에 있습니다.
 
 ### 폴더 구조
 
@@ -90,22 +86,6 @@ lib/
 ├── common/              공통 위젯, 상수, 예외, 레이아웃, 유틸, 에러 화면 (env만 참조)
 └── l10n/, generated/    다국어 문자열 (intl)
 ```
-
-### 흐름 예시
-
-**앱 시작**
-
-1. `env/dev.dart` 또는 `env/prod.dart`가 서버 주소를 설정하고, `InitializeUtil`이 Firebase, Crashlytics, FCM 권한, RevenueCat을 초기화합니다.
-2. `appStartupProvider`가 SharedPreferences, 앱 폴더, Remote Config, 점검과 업데이트 확인(`splashProvider`), 사용자 정보(`userProvider`)가 준비될 때까지 기다립니다.
-3. 준비가 끝나면 router의 redirect가 서버 점검, 업데이트, 약관 동의, 홈 중 알맞은 화면으로 보냅니다.
-
-**유료 AI 헤어 생성**
-
-1. 결제 화면의 버튼이 `EditorStateNotifier.requestGeneratePaidImage()`를 호출합니다.
-2. `UserRepository`에서 사용자 ID와 토큰을 읽고, `EditorRepository`로 업로드 URL을 받아 원본 사진을 S3에 올립니다.
-3. `PaymentRepository`가 RevenueCat으로 결제합니다.
-4. `EditorRepository`가 생성 요청을 보내고, 받은 대기 순번을 결과 화면 상태(`editorResultProvider`)에 넘깁니다.
-5. 생성이 끝나면 FCM 알림이 오고, 알림을 누르면 `core/notification`이 router로 결과 화면을 엽니다.
 
 ## 화면
 
