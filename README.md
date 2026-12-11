@@ -95,17 +95,21 @@
 
 > Release (2023.09 ~ 2024.05), 커밋 [a3b8d7a](https://github.com/hyeongrae-kim/hairbe-flutter/commit/a3b8d7a) (서버 확인 로직 추가), [ec6d07e](https://github.com/hyeongrae-kim/hairbe-flutter/commit/ec6d07e) (`reload()` 적용), [f80bf41](https://github.com/hyeongrae-kim/hairbe-flutter/commit/f80bf41) (백그라운드 핸들러 제거)
 
-- 배경
-  - 이미지 생성은 4초 정도 걸리지만, 사용자가 몰리면 대기열 때문에 수십 초 이상 걸릴 수 있음
-  - 그래서 사용자가 생성 대기 화면을 언제든 떠날 수 있게 하고, 생성이 끝나면 서버가 FCM 푸시로 알려주도록 설계함
-    - 푸시를 받으면 FCM 백그라운드 핸들러가 별도의 isolate에서 결과 이미지를 내려받아 기기에 저장하고, SharedPreferences에 완료 상태를 기록함
-    - 사용자가 앱으로 돌아오면 앱 본체가 이 값을 보고 결과 화면을 보여줌
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/problem-solving/fcm-before-dark.png">
   <img src="docs/problem-solving/fcm-before.png" width="100%" alt="FCM 생성 완료 처리의 처음 구조">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/problem-solving/fcm-after-dark.png">
+  <img src="docs/problem-solving/fcm-after.png" width="100%" alt="FCM 생성 완료 처리의 바뀐 구조">
+</picture>
+
+- 배경
+  - 이미지 생성은 4초 정도 걸리지만, 사용자가 몰리면 대기열 때문에 수십 초 이상 걸릴 수 있음
+  - 그래서 사용자가 생성 대기 화면을 언제든 떠날 수 있게 하고, 생성이 끝나면 서버가 FCM 푸시로 알려주도록 설계함
+    - 푸시를 받으면 FCM 백그라운드 핸들러가 별도의 isolate에서 결과 이미지를 내려받아 기기에 저장하고, SharedPreferences에 완료 상태를 기록함
+    - 사용자가 앱으로 돌아오면 앱 본체가 이 값을 보고 결과 화면을 보여줌
 - 문제 1: 생성이 끝났는데 앱에서는 계속 "생성 중"으로 보임
   - 원인
     - SharedPreferences는 처음 읽을 때 값을 전부 메모리에 캐시하고, 이후에는 캐시에서만 읽음
@@ -122,12 +126,6 @@
   - 해결
     - 보조로 두던 서버 확인 로직을 주 경로로 바꾸고, 백그라운드 핸들러는 제거함
     - 앱으로 돌아올 때(`AppLifecycleState.resumed`), 알림을 누를 때, 앱을 다시 켜고 에디터에 들어갈 때 `checkEditorState()`가 서버에 생성 완료 여부를 묻고, 완료됐으면 결과를 내려받아 상태를 갱신함
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/problem-solving/fcm-after-dark.png">
-  <img src="docs/problem-solving/fcm-after.png" width="100%" alt="FCM 생성 완료 처리의 바뀐 구조">
-</picture>
-
 - 결과
   - 푸시 수신 여부와 관계없이, 사용자가 앱을 볼 때 항상 서버의 실제 생성 상태가 반영됨
   - 두 isolate가 같은 저장소를 나눠 쓰는 구조 자체가 사라져서, 문제 1의 근본 원인도 함께 제거됨
