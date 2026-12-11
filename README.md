@@ -58,6 +58,7 @@
   - GA4 이벤트: `HairEditorSelectScreen` → `EditorGetResultScreen`
 
 </details>
+<br>
 
 <details>
 <summary><b>마스크 블러 처리 개선으로 AI 생성 전처리의 블러 단계 처리 시간 98% 단축 (1,505ms → 24ms)</b></summary>
@@ -86,6 +87,7 @@
 </p>
 
 </details>
+<br>
 
 <details>
 <summary><b>FCM 푸시가 누락돼도 생성 결과를 놓치지 않도록 상태 동기화 구조 개선</b></summary>
@@ -119,6 +121,7 @@
   - 두 isolate가 같은 저장소를 나눠 쓰는 구조 자체가 사라져서, 문제 1의 근본 원인도 함께 제거됨
 
 </details>
+<br>
 
 <details>
 <summary><b>앱 시작 로직 통합으로 불필요한 비동기 호출과 분기 정리</b></summary>
