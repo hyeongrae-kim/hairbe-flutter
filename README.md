@@ -27,6 +27,8 @@
 - 생성형 AI로 사진 품질의 가상 헤어 체험 제공
 - 어울리는 스타일을 추천받고 다양한 스타일을 미리 체험해 볼 수 있는 환경을 만들어 문제 해결
 
+<br>
+
 ## 주요 개선 사례
 
 <details>
@@ -58,7 +60,6 @@
   - GA4 이벤트: `HairEditorSelectScreen` → `EditorGetResultScreen`
 
 </details>
-<br>
 
 <details>
 <summary><b>마스크 블러 처리 개선으로 AI 생성 전처리의 블러 단계 처리 시간 98% 단축 (1,505ms → 24ms)</b></summary>
@@ -87,7 +88,6 @@
 </p>
 
 </details>
-<br>
 
 <details>
 <summary><b>FCM 푸시가 누락돼도 생성 결과를 놓치지 않도록 상태 동기화 구조 개선</b></summary>
@@ -121,7 +121,6 @@
   - 두 isolate가 같은 저장소를 나눠 쓰는 구조 자체가 사라져서, 문제 1의 근본 원인도 함께 제거됨
 
 </details>
-<br>
 
 <details>
 <summary><b>앱 시작 로직 통합으로 불필요한 비동기 호출과 분기 정리</b></summary>
@@ -158,6 +157,8 @@
 
 </details>
 
+<br>
+
 ## 기술 스택
 
 **언어, 프레임워크**\
@@ -174,6 +175,8 @@
 
 **얼굴 인식, 결제**\
 ![Google ML Kit](https://img.shields.io/badge/Google%20ML%20Kit-4285F4?style=for-the-badge&logo=google&logoColor=white) ![RevenueCat](https://img.shields.io/badge/RevenueCat-F2545B?style=for-the-badge&logo=revenuecat&logoColor=white)
+
+<br>
 
 ## 아키텍처
 
@@ -217,6 +220,8 @@ lib/
 ├── common/              공통 위젯, 상수, 예외, 레이아웃, 유틸, 에러 화면 (env만 참조)
 └── l10n/, generated/    다국어 문자열 (intl)
 ```
+
+<br>
 
 ## 화면
 
